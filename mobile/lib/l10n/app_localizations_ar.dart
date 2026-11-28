@@ -4089,4 +4089,241 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeAccountUnknown => 'بدون حساب محدد';
+
+  @override
+  String get noticeChannelName => 'تنبيهات المتجر';
+
+  @override
+  String get noticeChannelDescription =>
+      'ملخص الصباح والديون والموردين والمخزون';
+
+  @override
+  String get noticeMorningTitle => 'ملخص الصباح';
+
+  @override
+  String noticeMorningDebts(String total, int count) {
+    return 'ديون الزبائن: $total · الزبائن: $count';
+  }
+
+  @override
+  String noticeMorningDebtsChange(String change) {
+    return 'تغيّر الديون أمس: $change';
+  }
+
+  @override
+  String noticeMorningSales(String total, int count) {
+    return 'مبيعات أمس: $total · الفواتير: $count';
+  }
+
+  @override
+  String noticeMorningSuppliers(String amount) {
+    return 'عليك للموردين: $amount';
+  }
+
+  @override
+  String get noticeDebtsTitle => 'ديون مستحقة';
+
+  @override
+  String noticeDebtsDueToday(int count, String amount) {
+    return 'مستحق اليوم: $count · $amount';
+  }
+
+  @override
+  String noticeDebtsOverdue(int customers, String amount) {
+    return 'زبائن متأخرون: $customers · $amount';
+  }
+
+  @override
+  String get noticeSuppliersTitle => 'فواتير موردين لم تُسدَّد';
+
+  @override
+  String noticeSupplierLine(String name, String amount, int days) {
+    return '$name: $amount · منذ $days يوم';
+  }
+
+  @override
+  String noticeSuppliersMore(int count) {
+    return 'وموردون آخرون: $count';
+  }
+
+  @override
+  String get noticeLowStockTitle => 'بضاعة قاربت على النفاد';
+
+  @override
+  String noticeLowStockNew(int count) {
+    return 'أصناف نزلت تحت الحد الأدنى: $count';
+  }
+
+  @override
+  String noticeLowStockTotals(int low, int out) {
+    return 'تحت الحد الآن: $low · نفد: $out';
+  }
+
+  @override
+  String get noticeSubscriptionTitle => 'الاشتراك ينتهي قريبًا';
+
+  @override
+  String noticeSubscriptionBody(int days) {
+    return 'الأيام الباقية في اشتراك المتجر: $days. جدّده ليبقى المتجر يعمل بلا توقف.';
+  }
+
+  @override
+  String get noticeUnsyncedTitle => 'مبيعات لم تُرسل بعد';
+
+  @override
+  String noticeUnsyncedBody(int count, int hours) {
+    return 'عمليات محفوظة على الهاتف: $count، أقدمها منذ $hours ساعة. افتح التطبيق وهو متصل بالإنترنت لإرسالها.';
+  }
+
+  @override
+  String get noticeHeldTitle => 'سلات معلقة';
+
+  @override
+  String noticeHeldBody(int count) {
+    return 'سلات ما زالت معلقة على الصندوق: $count. أكملها أو احذفها قبل الإغلاق.';
+  }
+
+  @override
+  String get noticeEveningTitle => 'ملخص اليوم';
+
+  @override
+  String noticeEveningSales(String total, int count) {
+    return 'مبيعات اليوم: $total · الفواتير: $count';
+  }
+
+  @override
+  String noticeEveningProfit(String amount) {
+    return 'صافي الربح: $amount';
+  }
+
+  @override
+  String noticeEveningCollected(String amount) {
+    return 'المحصَّل اليوم: $amount';
+  }
+
+  @override
+  String get alertsTitle => 'التنبيهات';
+
+  @override
+  String get alertsDebtsTotal => 'ديون الزبائن';
+
+  @override
+  String get alertsOwedSuppliers => 'عليك للموردين';
+
+  @override
+  String get alertsSuppliersSection => 'موردون لم تُسدَّد فواتيرهم';
+
+  @override
+  String alertsSupplierSince(int days) {
+    return 'أقدم فاتورة منذ $days يوم';
+  }
+
+  @override
+  String get alertsNeedsAttention => 'يحتاج انتباهك';
+
+  @override
+  String alertsOutOfStock(int count) {
+    return 'نفد من المخزون: $count';
+  }
+
+  @override
+  String alertsSubscription(int days) {
+    return 'الأيام الباقية في الاشتراك: $days';
+  }
+
+  @override
+  String alertsUnsynced(int count) {
+    return 'عمليات لم تُرسل: $count';
+  }
+
+  @override
+  String alertsHeld(int count) {
+    return 'سلات معلقة: $count';
+  }
+
+  @override
+  String get alertsLoadError => 'تعذّر تحميل التنبيهات.';
+
+  @override
+  String get alertsPermissionOff =>
+      'الإشعارات متوقفة على هذا الهاتف، فلن تصلك التنبيهات.';
+
+  @override
+  String get alertsPermissionAllow => 'السماح بالإشعارات';
+
+  @override
+  String get noticeSettingsTitle => 'إعدادات الإشعارات';
+
+  @override
+  String get noticeSettingsMorning => 'الصباح';
+
+  @override
+  String get noticeSettingsEvening => 'المساء';
+
+  @override
+  String get noticeSettingsAnytime => 'في أي وقت';
+
+  @override
+  String get noticeSettingsTime => 'وقت الإشعار';
+
+  @override
+  String get noticeSettingsNote =>
+      'تصل الإشعارات حتى والتطبيق مغلق. قد يؤخّرها توفير البطارية قليلًا في بعض الهواتف، وتصل عند فتح التطبيق إن تأخرت.';
+
+  @override
+  String get noticeKindMorning => 'ملخص الصباح';
+
+  @override
+  String get noticeKindMorningSub =>
+      'ديون الزبائن ومبيعات أمس وما عليك للموردين';
+
+  @override
+  String get noticeKindDebtsDue => 'ديون مستحقة ومتأخرة';
+
+  @override
+  String get noticeKindDebtsDueSub => 'الزبائن المستحق عليهم اليوم والمتأخرون';
+
+  @override
+  String get noticeKindSuppliers => 'فواتير الموردين';
+
+  @override
+  String get noticeKindSuppliersSub =>
+      'كل مورد لم تُسدَّد فاتورته منذ أسبوع، مرة في الأسبوع';
+
+  @override
+  String get noticeKindLowStock => 'بضاعة قاربت على النفاد';
+
+  @override
+  String get noticeKindLowStockSub => 'عند نزول صنف تحت الحد الأدنى';
+
+  @override
+  String get noticeKindSubscription => 'انتهاء الاشتراك';
+
+  @override
+  String get noticeKindSubscriptionSub =>
+      'في الأيام الأخيرة قبل انتهاء الاشتراك';
+
+  @override
+  String get noticeKindUnsynced => 'مبيعات لم تُرسل';
+
+  @override
+  String get noticeKindUnsyncedSub => 'إذا بقيت على الهاتف أكثر من 3 ساعات';
+
+  @override
+  String get noticeKindHeldCarts => 'سلات معلقة';
+
+  @override
+  String get noticeKindHeldCartsSub => 'إذا بقيت سلات معلقة في المساء';
+
+  @override
+  String get noticeKindEvening => 'ملخص آخر اليوم';
+
+  @override
+  String get noticeKindEveningSub => 'مبيعات اليوم وصافي الربح والمحصَّل';
+
+  @override
+  String get moreNotifications => 'الإشعارات';
+
+  @override
+  String get moreNotificationsSub => 'ملخص الصباح، الديون، الموردين، المخزون';
 }

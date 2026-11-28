@@ -4122,4 +4122,242 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAccountUnknown => 'No account named';
+
+  @override
+  String get noticeChannelName => 'Store alerts';
+
+  @override
+  String get noticeChannelDescription =>
+      'Morning summary, debts, suppliers and stock';
+
+  @override
+  String get noticeMorningTitle => 'Morning summary';
+
+  @override
+  String noticeMorningDebts(String total, int count) {
+    return 'Customer debts: $total · customers: $count';
+  }
+
+  @override
+  String noticeMorningDebtsChange(String change) {
+    return 'Debts changed yesterday: $change';
+  }
+
+  @override
+  String noticeMorningSales(String total, int count) {
+    return 'Yesterday\'s sales: $total · invoices: $count';
+  }
+
+  @override
+  String noticeMorningSuppliers(String amount) {
+    return 'You owe suppliers: $amount';
+  }
+
+  @override
+  String get noticeDebtsTitle => 'Debts due';
+
+  @override
+  String noticeDebtsDueToday(int count, String amount) {
+    return 'Due today: $count · $amount';
+  }
+
+  @override
+  String noticeDebtsOverdue(int customers, String amount) {
+    return 'Overdue customers: $customers · $amount';
+  }
+
+  @override
+  String get noticeSuppliersTitle => 'Unpaid supplier invoices';
+
+  @override
+  String noticeSupplierLine(String name, String amount, int days) {
+    return '$name: $amount · $days days';
+  }
+
+  @override
+  String noticeSuppliersMore(int count) {
+    return 'and $count more suppliers';
+  }
+
+  @override
+  String get noticeLowStockTitle => 'Stock running low';
+
+  @override
+  String noticeLowStockNew(int count) {
+    return 'Products now under their minimum: $count';
+  }
+
+  @override
+  String noticeLowStockTotals(int low, int out) {
+    return 'Under minimum: $low · out of stock: $out';
+  }
+
+  @override
+  String get noticeSubscriptionTitle => 'Subscription ending soon';
+
+  @override
+  String noticeSubscriptionBody(int days) {
+    return 'Days left in the store\'s subscription: $days. Renew it to keep the store running.';
+  }
+
+  @override
+  String get noticeUnsyncedTitle => 'Sales not sent yet';
+
+  @override
+  String noticeUnsyncedBody(int count, int hours) {
+    return 'Operations kept on this phone: $count, the oldest $hours hours ago. Open the app while online to send them.';
+  }
+
+  @override
+  String get noticeHeldTitle => 'Held carts';
+
+  @override
+  String noticeHeldBody(int count) {
+    return 'Carts still held at the till: $count. Finish or remove them before closing.';
+  }
+
+  @override
+  String get noticeEveningTitle => 'Today\'s summary';
+
+  @override
+  String noticeEveningSales(String total, int count) {
+    return 'Today\'s sales: $total · invoices: $count';
+  }
+
+  @override
+  String noticeEveningProfit(String amount) {
+    return 'Net profit: $amount';
+  }
+
+  @override
+  String noticeEveningCollected(String amount) {
+    return 'Collected today: $amount';
+  }
+
+  @override
+  String get alertsTitle => 'Alerts';
+
+  @override
+  String get alertsDebtsTotal => 'Customer debts';
+
+  @override
+  String get alertsOwedSuppliers => 'Owed to suppliers';
+
+  @override
+  String get alertsSuppliersSection => 'Suppliers waiting to be paid';
+
+  @override
+  String alertsSupplierSince(int days) {
+    return 'Oldest invoice $days days ago';
+  }
+
+  @override
+  String get alertsNeedsAttention => 'Needs your attention';
+
+  @override
+  String alertsOutOfStock(int count) {
+    return 'Out of stock: $count';
+  }
+
+  @override
+  String alertsSubscription(int days) {
+    return 'Days left in the subscription: $days';
+  }
+
+  @override
+  String alertsUnsynced(int count) {
+    return 'Not sent yet: $count';
+  }
+
+  @override
+  String alertsHeld(int count) {
+    return 'Held carts: $count';
+  }
+
+  @override
+  String get alertsLoadError => 'Could not load the alerts.';
+
+  @override
+  String get alertsPermissionOff =>
+      'Notifications are off on this phone, so alerts will not reach you.';
+
+  @override
+  String get alertsPermissionAllow => 'Allow notifications';
+
+  @override
+  String get noticeSettingsTitle => 'Notification settings';
+
+  @override
+  String get noticeSettingsMorning => 'Morning';
+
+  @override
+  String get noticeSettingsEvening => 'Evening';
+
+  @override
+  String get noticeSettingsAnytime => 'Any time';
+
+  @override
+  String get noticeSettingsTime => 'Time';
+
+  @override
+  String get noticeSettingsNote =>
+      'Notices arrive even with the app closed. Battery saving may delay them on some phones; they arrive when the app is opened.';
+
+  @override
+  String get noticeKindMorning => 'Morning summary';
+
+  @override
+  String get noticeKindMorningSub =>
+      'Customer debts, yesterday\'s sales and what you owe suppliers';
+
+  @override
+  String get noticeKindDebtsDue => 'Debts due and overdue';
+
+  @override
+  String get noticeKindDebtsDueSub => 'Customers due today and overdue';
+
+  @override
+  String get noticeKindSuppliers => 'Supplier invoices';
+
+  @override
+  String get noticeKindSuppliersSub =>
+      'Each supplier unpaid for a week, once a week';
+
+  @override
+  String get noticeKindLowStock => 'Stock running low';
+
+  @override
+  String get noticeKindLowStockSub => 'When a product goes under its minimum';
+
+  @override
+  String get noticeKindSubscription => 'Subscription ending';
+
+  @override
+  String get noticeKindSubscriptionSub => 'In the last days before it ends';
+
+  @override
+  String get noticeKindUnsynced => 'Unsent sales';
+
+  @override
+  String get noticeKindUnsyncedSub => 'When kept on the phone for over 3 hours';
+
+  @override
+  String get noticeKindHeldCarts => 'Held carts';
+
+  @override
+  String get noticeKindHeldCartsSub =>
+      'When carts are still held in the evening';
+
+  @override
+  String get noticeKindEvening => 'End of day summary';
+
+  @override
+  String get noticeKindEveningSub =>
+      'Today\'s sales, net profit and money taken';
+
+  @override
+  String get moreNotifications => 'Notifications';
+
+  @override
+  String get moreNotificationsSub => 'Morning summary, debts, suppliers, stock';
 }

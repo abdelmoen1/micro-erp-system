@@ -22,6 +22,8 @@ import '../more/presentation/obligations_screen.dart';
 import '../more/presentation/staff_screen.dart';
 import '../more/presentation/store_settings_screen.dart';
 import '../more/presentation/support_screen.dart';
+import '../notifications/presentation/alerts_screen.dart';
+import '../notifications/presentation/notice_settings_screen.dart';
 import '../sync/application/sync_engine.dart';
 import '../sync/presentation/sync_screen.dart';
 import '../goods/presentation/purchases_screen.dart';
@@ -75,7 +77,13 @@ class TabRootScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: tab == AppTab.home
-            ? RefreshIndicator(onRefresh: () => ref.refresh(dashboardProvider.future), child: list)
+            ? RefreshIndicator(
+                onRefresh: () {
+                  ref.invalidate(alertsProvider);
+                  return ref.refresh(dashboardProvider.future);
+                },
+                child: list,
+              )
             : list,
       ),
     );
@@ -118,7 +126,9 @@ class TabHeader extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 4),
+        const AlertsBell(),
+        const SizedBox(width: 4),
         // Shrinks before the title does on a narrow phone; the label ellipsizes.
         Flexible(
           child: Semantics(
@@ -388,6 +398,13 @@ class _MoreTab extends ConsumerWidget {
           title: t.moreSectionSettings,
           tiles: [
             const _SubscriptionTile(),
+            MoreTile(
+              key: const Key('more.notifications'),
+              icon: Icons.notifications_none_rounded,
+              title: t.moreNotifications,
+              subtitle: user.role == UserRole.employee ? null : t.moreNotificationsSub,
+              onTap: () => pushScreen<void>(context, const NoticeSettingsScreen()),
+            ),
             MoreTile(
               key: const Key('more.phone'),
               icon: Icons.phone_iphone_rounded,
