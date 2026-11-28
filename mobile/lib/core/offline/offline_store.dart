@@ -416,6 +416,13 @@ class OfflineStore {
     );
   }
 
+  /// When the oldest sale or payment still waiting to be sent happened (null: nothing waits).
+  Future<DateTime?> oldestPendingAt() async {
+    final rows = await (await _database).rawQuery("SELECT MIN(occurred_at) AS oldest FROM outbox WHERE state = 'pending'");
+    final oldest = rows.first['oldest'] as String?;
+    return oldest == null ? null : DateTime.tryParse(oldest)?.toLocal();
+  }
+
   /// The server answered for this item: applied / duplicate / flagged → done; held → review.
   Future<void> settle(String clientTransactionId, {required OutboxState state, String? serverId, List<String> flags = const [], String? error}) async {
     await (await _database).update(

@@ -50,11 +50,14 @@ class HeldCartsController extends Notifier<List<HeldCart>> {
   List<HeldCart> build() {
     final session = ref.watch(sessionProvider);
     final storeId = session is SignedIn ? session.user.storeId : null;
-    _key = storeId == null ? null : 'held_carts.store.$storeId';
+    _key = storeId == null ? null : storageKey(storeId);
     _loaded = false;
     unawaited(_restore());
     return const [];
   }
+
+  /// Where a store's held carts are kept on this phone (also read by the notifications check).
+  static String storageKey(int storeId) => 'held_carts.store.$storeId';
 
   String? _key;
 

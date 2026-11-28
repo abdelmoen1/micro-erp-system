@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\InvitationController;
 use App\Http\Controllers\Api\StoreSettingsController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PurchaseController;
@@ -111,6 +112,7 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     // Business routes: need a running trial or a valid paid subscription (403 SUBSCRIPTION_EXPIRED).
     Route::middleware('subscribed')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/alerts', [AlertController::class, 'index']);
     Route::post('/invitations', [InvitationController::class, 'store'])->middleware('entitled:staff');
     Route::get('/users', [UserController::class, 'index']);
 

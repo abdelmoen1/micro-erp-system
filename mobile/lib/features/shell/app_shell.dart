@@ -8,6 +8,7 @@ import '../../core/motion/motion.dart';
 import '../../core/theme/hisbah_tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../guide/coach_tour.dart';
+import '../notifications/presentation/notice_host.dart';
 import '../sync/application/sync_engine.dart';
 import '../sync/presentation/sync_screen.dart';
 
@@ -50,30 +51,32 @@ class AppShell extends ConsumerWidget {
       // The body runs under the raised centre button; Scaffold pads it by the bar height.
       extendBody: true,
       body: _SyncOnResume(
-        child: Column(
-          children: [
-            // Slides down when the connection drops and folds away when it is back.
-            FadeSwitcher(size: true, child: banner ? const OfflineBanner() : const SizedBox(width: double.infinity)),
-            Expanded(
-              // The body's own context: its MediaQuery bottom padding includes the bar height
-              // (extendBody), so the end of every tab can scroll clear of the bar.
-              child: Builder(
-                builder: (body) => MediaQuery.removePadding(
-                  context: body,
-                  removeTop: banner,
-                  child: _SwipeTabs(
-                    onStep: (step) {
-                      final next = shell.currentIndex + step;
-                      if (next < 0 || next >= AppTab.values.length) return;
-                      Haptics.select();
-                      shell.goBranch(next);
-                    },
-                    child: _TabFade(index: shell.currentIndex, child: shell),
+        child: NoticeHost(
+          child: Column(
+            children: [
+              // Slides down when the connection drops and folds away when it is back.
+              FadeSwitcher(size: true, child: banner ? const OfflineBanner() : const SizedBox(width: double.infinity)),
+              Expanded(
+                // The body's own context: its MediaQuery bottom padding includes the bar height
+                // (extendBody), so the end of every tab can scroll clear of the bar.
+                child: Builder(
+                  builder: (body) => MediaQuery.removePadding(
+                    context: body,
+                    removeTop: banner,
+                    child: _SwipeTabs(
+                      onStep: (step) {
+                        final next = shell.currentIndex + step;
+                        if (next < 0 || next >= AppTab.values.length) return;
+                        Haptics.select();
+                        shell.goBranch(next);
+                      },
+                      child: _TabFade(index: shell.currentIndex, child: shell),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: HisbahNavBar(
@@ -428,7 +431,8 @@ class OfflineBanner extends ConsumerWidget {
   const OfflineBanner({super.key});
 
   /// Whether any banner shows, so the screen under it gives up its top inset.
-  static bool shows(WidgetRef ref) => !ref.watch(serverReachableProvider) || ref.watch(syncEngineProvider.select((s) => s.nearLimit));
+  static bool shows(WidgetRef ref) =>
+      !ref.watch(serverReachableProvider) || ref.watch(syncEngineProvider.select((s) => s.nearLimit));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -460,7 +464,10 @@ class OfflineBanner extends ConsumerWidget {
                 Icon(online ? Icons.cloud_upload_outlined : Icons.wifi_off_rounded, size: 20, color: tone.fg),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(text, style: TextStyle(color: tone.fg, fontSize: 14, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    text,
+                    style: TextStyle(color: tone.fg, fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
                 ),
                 if (sync.available && sync.pending > 0)
                   TextButton(

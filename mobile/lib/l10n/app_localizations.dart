@@ -7225,6 +7225,384 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بدون حساب محدد'**
   String get homeAccountUnknown;
+
+  /// No description provided for @noticeChannelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات المتجر'**
+  String get noticeChannelName;
+
+  /// No description provided for @noticeChannelDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الصباح والديون والموردين والمخزون'**
+  String get noticeChannelDescription;
+
+  /// No description provided for @noticeMorningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الصباح'**
+  String get noticeMorningTitle;
+
+  /// No description provided for @noticeMorningDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون الزبائن: {total} · الزبائن: {count}'**
+  String noticeMorningDebts(String total, int count);
+
+  /// No description provided for @noticeMorningDebtsChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّر الديون أمس: {change}'**
+  String noticeMorningDebtsChange(String change);
+
+  /// No description provided for @noticeMorningSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات أمس: {total} · الفواتير: {count}'**
+  String noticeMorningSales(String total, int count);
+
+  /// No description provided for @noticeMorningSuppliers.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للموردين: {amount}'**
+  String noticeMorningSuppliers(String amount);
+
+  /// No description provided for @noticeDebtsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون مستحقة'**
+  String get noticeDebtsTitle;
+
+  /// No description provided for @noticeDebtsDueToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق اليوم: {count} · {amount}'**
+  String noticeDebtsDueToday(int count, String amount);
+
+  /// No description provided for @noticeDebtsOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبائن متأخرون: {customers} · {amount}'**
+  String noticeDebtsOverdue(int customers, String amount);
+
+  /// No description provided for @noticeSuppliersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير موردين لم تُسدَّد'**
+  String get noticeSuppliersTitle;
+
+  /// No description provided for @noticeSupplierLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {amount} · منذ {days} يوم'**
+  String noticeSupplierLine(String name, String amount, int days);
+
+  /// No description provided for @noticeSuppliersMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'وموردون آخرون: {count}'**
+  String noticeSuppliersMore(int count);
+
+  /// No description provided for @noticeLowStockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بضاعة قاربت على النفاد'**
+  String get noticeLowStockTitle;
+
+  /// No description provided for @noticeLowStockNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف نزلت تحت الحد الأدنى: {count}'**
+  String noticeLowStockNew(int count);
+
+  /// No description provided for @noticeLowStockTotals.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت الحد الآن: {low} · نفد: {out}'**
+  String noticeLowStockTotals(int low, int out);
+
+  /// No description provided for @noticeSubscriptionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراك ينتهي قريبًا'**
+  String get noticeSubscriptionTitle;
+
+  /// No description provided for @noticeSubscriptionBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام الباقية في اشتراك المتجر: {days}. جدّده ليبقى المتجر يعمل بلا توقف.'**
+  String noticeSubscriptionBody(int days);
+
+  /// No description provided for @noticeUnsyncedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات لم تُرسل بعد'**
+  String get noticeUnsyncedTitle;
+
+  /// No description provided for @noticeUnsyncedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات محفوظة على الهاتف: {count}، أقدمها منذ {hours} ساعة. افتح التطبيق وهو متصل بالإنترنت لإرسالها.'**
+  String noticeUnsyncedBody(int count, int hours);
+
+  /// No description provided for @noticeHeldTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلات معلقة'**
+  String get noticeHeldTitle;
+
+  /// No description provided for @noticeHeldBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلات ما زالت معلقة على الصندوق: {count}. أكملها أو احذفها قبل الإغلاق.'**
+  String noticeHeldBody(int count);
+
+  /// No description provided for @noticeEveningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص اليوم'**
+  String get noticeEveningTitle;
+
+  /// No description provided for @noticeEveningSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات اليوم: {total} · الفواتير: {count}'**
+  String noticeEveningSales(String total, int count);
+
+  /// No description provided for @noticeEveningProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الربح: {amount}'**
+  String noticeEveningProfit(String amount);
+
+  /// No description provided for @noticeEveningCollected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحصَّل اليوم: {amount}'**
+  String noticeEveningCollected(String amount);
+
+  /// No description provided for @alertsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات'**
+  String get alertsTitle;
+
+  /// No description provided for @alertsDebtsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون الزبائن'**
+  String get alertsDebtsTotal;
+
+  /// No description provided for @alertsOwedSuppliers.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للموردين'**
+  String get alertsOwedSuppliers;
+
+  /// No description provided for @alertsSuppliersSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'موردون لم تُسدَّد فواتيرهم'**
+  String get alertsSuppliersSection;
+
+  /// No description provided for @alertsSupplierSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقدم فاتورة منذ {days} يوم'**
+  String alertsSupplierSince(int days);
+
+  /// No description provided for @alertsNeedsAttention.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج انتباهك'**
+  String get alertsNeedsAttention;
+
+  /// No description provided for @alertsOutOfStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد من المخزون: {count}'**
+  String alertsOutOfStock(int count);
+
+  /// No description provided for @alertsSubscription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام الباقية في الاشتراك: {days}'**
+  String alertsSubscription(int days);
+
+  /// No description provided for @alertsUnsynced.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات لم تُرسل: {count}'**
+  String alertsUnsynced(int count);
+
+  /// No description provided for @alertsHeld.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلات معلقة: {count}'**
+  String alertsHeld(int count);
+
+  /// No description provided for @alertsLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل التنبيهات.'**
+  String get alertsLoadError;
+
+  /// No description provided for @alertsPermissionOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات متوقفة على هذا الهاتف، فلن تصلك التنبيهات.'**
+  String get alertsPermissionOff;
+
+  /// No description provided for @alertsPermissionAllow.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالإشعارات'**
+  String get alertsPermissionAllow;
+
+  /// No description provided for @noticeSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات الإشعارات'**
+  String get noticeSettingsTitle;
+
+  /// No description provided for @noticeSettingsMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح'**
+  String get noticeSettingsMorning;
+
+  /// No description provided for @noticeSettingsEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساء'**
+  String get noticeSettingsEvening;
+
+  /// No description provided for @noticeSettingsAnytime.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أي وقت'**
+  String get noticeSettingsAnytime;
+
+  /// No description provided for @noticeSettingsTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الإشعار'**
+  String get noticeSettingsTime;
+
+  /// No description provided for @noticeSettingsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصل الإشعارات حتى والتطبيق مغلق. قد يؤخّرها توفير البطارية قليلًا في بعض الهواتف، وتصل عند فتح التطبيق إن تأخرت.'**
+  String get noticeSettingsNote;
+
+  /// No description provided for @noticeKindMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الصباح'**
+  String get noticeKindMorning;
+
+  /// No description provided for @noticeKindMorningSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون الزبائن ومبيعات أمس وما عليك للموردين'**
+  String get noticeKindMorningSub;
+
+  /// No description provided for @noticeKindDebtsDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون مستحقة ومتأخرة'**
+  String get noticeKindDebtsDue;
+
+  /// No description provided for @noticeKindDebtsDueSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبائن المستحق عليهم اليوم والمتأخرون'**
+  String get noticeKindDebtsDueSub;
+
+  /// No description provided for @noticeKindSuppliers.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير الموردين'**
+  String get noticeKindSuppliers;
+
+  /// No description provided for @noticeKindSuppliersSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل مورد لم تُسدَّد فاتورته منذ أسبوع، مرة في الأسبوع'**
+  String get noticeKindSuppliersSub;
+
+  /// No description provided for @noticeKindLowStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'بضاعة قاربت على النفاد'**
+  String get noticeKindLowStock;
+
+  /// No description provided for @noticeKindLowStockSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند نزول صنف تحت الحد الأدنى'**
+  String get noticeKindLowStockSub;
+
+  /// No description provided for @noticeKindSubscription.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهاء الاشتراك'**
+  String get noticeKindSubscription;
+
+  /// No description provided for @noticeKindSubscriptionSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الأيام الأخيرة قبل انتهاء الاشتراك'**
+  String get noticeKindSubscriptionSub;
+
+  /// No description provided for @noticeKindUnsynced.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات لم تُرسل'**
+  String get noticeKindUnsynced;
+
+  /// No description provided for @noticeKindUnsyncedSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا بقيت على الهاتف أكثر من 3 ساعات'**
+  String get noticeKindUnsyncedSub;
+
+  /// No description provided for @noticeKindHeldCarts.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلات معلقة'**
+  String get noticeKindHeldCarts;
+
+  /// No description provided for @noticeKindHeldCartsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا بقيت سلات معلقة في المساء'**
+  String get noticeKindHeldCartsSub;
+
+  /// No description provided for @noticeKindEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص آخر اليوم'**
+  String get noticeKindEvening;
+
+  /// No description provided for @noticeKindEveningSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات اليوم وصافي الربح والمحصَّل'**
+  String get noticeKindEveningSub;
+
+  /// No description provided for @moreNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get moreNotifications;
+
+  /// No description provided for @moreNotificationsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الصباح، الديون، الموردين، المخزون'**
+  String get moreNotificationsSub;
 }
 
 class _AppLocalizationsDelegate

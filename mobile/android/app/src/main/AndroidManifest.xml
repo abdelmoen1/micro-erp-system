@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
+    <!-- Store notices (morning summary, debts due, suppliers, stock, unsent sales). Android 13+ asks
+         once, after sign-in; each kind can be turned off in «إعدادات الإشعارات». -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- No Google backup or device-to-device copy: the offline sales database and the Keystore-
          encrypted session would be restored onto another phone without its key (data_extraction_rules.xml). -->
     <application

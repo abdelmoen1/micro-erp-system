@@ -23,6 +23,9 @@ import 'package:smartshop/features/sync/application/sync_engine.dart';
 import 'package:smartshop/l10n/app_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:smartshop/features/notifications/domain/store_alerts.dart';
+import 'package:smartshop/features/notifications/presentation/alerts_screen.dart' show alertsProvider;
+
 import '../support/fake_api.dart';
 import 'products_test.dart' show productJson;
 import 'sale_flow_test.dart' show customerJson, milk, milkCode;
@@ -335,6 +338,8 @@ void main() {
           overrides: [
             syncEngineProvider.overrideWith(() => _FixedSync(status)),
             serverReachableProvider.overrideWith(() => _FixedReachable(online)),
+            // The header's bell, with no server behind this test.
+            alertsProvider.overrideWith((ref) async => StoreAlerts.fromJson(const {})),
           ],
           child: const MaterialApp(
             locale: Locale('ar'),

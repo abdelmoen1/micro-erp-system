@@ -97,6 +97,51 @@ FakeResponse dashboardOk({List<Map<String, dynamic>> recentInvoices = const []})
   },
 });
 
+/// `GET /alerts` as AlertService renders it. [money] false: a staff phone (stock only).
+FakeResponse alertsOk({
+  bool money = true,
+  Map<String, dynamic>? debts,
+  Map<String, dynamic>? sales,
+  Map<String, dynamic>? suppliers,
+  Map<String, dynamic>? stock,
+  Map<String, dynamic>? subscription,
+}) => FakeResponse(200, {
+  'data': {
+    'date': '2026-11-29',
+    'timezone': 'Asia/Gaza',
+    'debts': money
+        ? debts ??
+              {
+                'total_remaining': '0.00',
+                'customers': 0,
+                'yesterday': {'added': '0.00', 'collected': '0.00', 'returned': '0.00', 'net': '0.00'},
+                'due_today': {'count': 0, 'amount': '0.00'},
+                'overdue': {'count': 0, 'amount': '0.00', 'customers': 0},
+              }
+        : null,
+    'sales': money
+        ? sales ??
+              {
+                'yesterday': {'total': '0.00', 'count': 0},
+                'today': {'total': '0.00', 'count': 0, 'collected': '0.00', 'net_profit': '0.00', 'uncosted_lines': 0},
+              }
+        : null,
+    'suppliers': money
+        ? suppliers ??
+              {
+                'owed_total': '0.00',
+                'owing_count': 0,
+                'late_after_days': 7,
+                'late_count': 0,
+                'late_amount': '0.00',
+                'late': <Object>[],
+              }
+        : null,
+    'stock': stock ?? {'low_count': 0, 'out_count': 0, 'items': <Object>[], 'low_ids': <Object>[]},
+    'subscription': money ? subscription ?? {'state': 'active', 'lifecycle': 'active', 'days_left': 200} : null,
+  },
+});
+
 /// Routes `METHOD /path` to a response (or a queue of responses), records every
 /// request, and simulates a dropped connection for [FakeApi.offline] routes.
 class FakeApi implements HttpClientAdapter {
@@ -107,6 +152,8 @@ class FakeApi implements HttpClientAdapter {
         'data': {'login': 'phone', 'otp': false},
       }),
     ],
+    // The header's bell asks on every tab; nothing needs attention unless a test says so.
+    'GET /alerts': [alertsOk()],
   };
   final Set<String> _offline = {};
   final Set<String> _timeouts = {};
