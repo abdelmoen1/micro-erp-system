@@ -3886,7 +3886,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rxSave => 'احفظ واختره';
 
   @override
-  String get rxRequired => 'اكتب اسم الحساب ورقمه.';
+  String get rxRequired =>
+      'اختر الحساب الذي حُوّل إليه المبلغ قبل إتمام البيع.';
 
   @override
   String rxEmpty(String provider) {

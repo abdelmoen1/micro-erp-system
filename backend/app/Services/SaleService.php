@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\Debt;
 use App\Models\Invoice;
 use App\Models\Product;
+use App\Models\ReceivingAccount;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Support\BusinessClock;
@@ -88,6 +89,16 @@ class SaleService
                 ? $this->creditLimit($actor, $customer, $debtAmount, (bool) ($data['confirm_over_limit'] ?? false), $offline, $warnings)
                 : null;
 
+            // The store's account a transfer went to (the app requires it; older apps send none).
+            $account = Money::isPositive($paid)
+                ? ReceivingAccount::forTransfer(
+                    $actor->store_id,
+                    $data['payment_method'] ?? null,
+                    isset($data['receiving_account_id']) ? (int) $data['receiving_account_id'] : null,
+                    lenient: $offline !== null,
+                )
+                : null;
+
             $invoice = new Invoice([
                 'store_id' => $actor->store_id,
                 'customer_id' => $customer?->id,
@@ -97,6 +108,9 @@ class SaleService
                 'status' => Invoice::STATUS_ACTIVE,
                 'has_debt' => Money::isPositive($debtAmount),
                 'payment_method' => Money::isPositive($paid) ? $data['payment_method'] : null,
+                'receiving_account_id' => $account?->id,
+                'account_snapshot_name' => $account?->account_name,
+                'account_snapshot_identifier' => $account?->account_identifier,
                 'source' => InvoiceSource::SALE,
                 'notes' => $data['notes'] ?? null,
                 'created_by' => $actor->id,

@@ -44,6 +44,8 @@ class StoreSaleRequest extends FormRequest
             'discount_amount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:' . Money::MAX],
             'paid_amount' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:' . Money::MAX],
             'payment_method' => ['nullable', 'string', Rule::in(PaymentMethods::ALL)],
+            // The store's account a transfer went to (checked against the store and the method).
+            'receiving_account_id' => ['nullable', 'integer'],
             'due_date' => ['nullable', 'date_format:Y-m-d'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'confirm_over_limit' => ['sometimes', 'boolean'],

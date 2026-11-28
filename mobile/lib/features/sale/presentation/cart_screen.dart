@@ -12,7 +12,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
-import '../../more/presentation/more_widgets.dart' show MoreField, FormSheet, confirmDanger, pushScreen, showNote;
+import '../../more/presentation/more_widgets.dart' show MoreField, FormSheet, confirmDanger, showNote;
 import '../../products/domain/product.dart';
 import '../../shell/tab_screens.dart';
 import '../application/cart_controller.dart';
@@ -24,18 +24,7 @@ import 'product_search_sheet.dart';
 import 'sale_scanner_screen.dart';
 import 'sale_widgets.dart';
 import 'sell_and_count.dart';
-import 'suspended_invoices_screen.dart';
 import 'weight_sheet.dart';
-
-/// Sales waiting for a bank transfer to land (server-side suspended invoices). Zero when the
-/// server cannot be asked (offline, or a role that may not list them): the chip just hides.
-final pendingTransfersProvider = FutureProvider.autoDispose<int>((ref) async {
-  try {
-    return (await ref.watch(moreRepositoryProvider).suspendedInvoices('pending_transfer')).length;
-  } on ApiFailure {
-    return 0;
-  }
-});
 
 final _heldTime = DateFormat.Hm('en');
 
@@ -152,9 +141,8 @@ class _CartScreenState extends ConsumerState<CartScreen> with TillActions<CartSc
 
   String _labelOf(HeldCart held) {
     final t = AppLocalizations.of(context);
-    if (held.label.isNotEmpty) return held.label;
-    final index = ref.read(heldCartsProvider).indexWhere((h) => h.id == held.id);
-    return t.heldUnnamed(index < 0 ? ref.read(heldCartsProvider).length + 1 : index + 1);
+    // Its own number, given when held: taking another back never renumbers it.
+    return held.label.isNotEmpty ? held.label : t.heldUnnamed(held.number);
   }
 
   /// «علّق»: the customer's cart goes aside under a name, and the till is free for the next one.
@@ -168,7 +156,8 @@ class _CartScreenState extends ConsumerState<CartScreen> with TillActions<CartSc
     showNote(context, t.holdDone(_labelOf(held)));
   }
 
-  /// Takes [held] back. A cart on the till is held first, under a name asked for here.
+  /// Takes [held] back and goes straight to payment. A cart on the till is held first, under a
+  /// name asked for here.
   Future<void> _resume(HeldCart held) async {
     final t = AppLocalizations.of(context);
     final name = _labelOf(held);
@@ -181,8 +170,8 @@ class _CartScreenState extends ConsumerState<CartScreen> with TillActions<CartSc
     showFeedback(null);
     setState(() => _justId = null);
     ref.read(heldCartsProvider.notifier).resume(held, labelForCurrent: labelForCurrent);
-    showNote(context, t.heldOpened(name));
     unawaited(_refreshTill(held.cart));
+    _checkout();
   }
 
   /// The products of a cart taken back, as the server holds them now: a held cart may wait an
@@ -225,17 +214,11 @@ class _CartScreenState extends ConsumerState<CartScreen> with TillActions<CartSc
         builder: (_) => _HoldSheet(title: title, body: body, confirm: confirm),
       );
 
-  Future<void> _openTransfers() async {
-    await pushScreen<void>(context, const SuspendedInvoicesScreen());
-    if (mounted) ref.invalidate(pendingTransfersProvider);
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final cart = ref.watch(cartControllerProvider);
     final held = ref.watch(heldCartsProvider);
-    final transfers = ref.watch(pendingTransfersProvider).value ?? 0;
     final session = ref.watch(sessionProvider);
     final storeName = session is SignedIn ? session.user.storeName : '';
     final bottomInset = MediaQuery.paddingOf(context).bottom;
@@ -282,14 +265,12 @@ class _CartScreenState extends ConsumerState<CartScreen> with TillActions<CartSc
                 ],
               ),
             ),
-            if (held.isNotEmpty || transfers > 0)
+            if (held.isNotEmpty)
               _HeldStrip(
                 held: held,
-                transfers: transfers,
                 labelOf: _labelOf,
                 onOpen: _resume,
                 onDiscard: _discard,
-                onTransfers: _openTransfers,
               ),
             // Each scan's message cross-fades over the last one; the slot folds away when it clears.
             FadeSwitcher(
@@ -427,59 +408,71 @@ class _CartScreenState extends ConsumerState<CartScreen> with TillActions<CartSc
   }
 }
 
-/// The carts waiting at the till, one tap from coming back, plus the sales waiting for a transfer.
+/// The carts waiting at the till, as a grid of cards: whose it is, how much, how many lines and
+/// since when. A tap takes it straight to payment; × throws it away.
 class _HeldStrip extends StatelessWidget {
   const _HeldStrip({
     required this.held,
-    required this.transfers,
     required this.labelOf,
     required this.onOpen,
     required this.onDiscard,
-    required this.onTransfers,
   });
 
   final List<HeldCart> held;
-  final int transfers;
   final String Function(HeldCart) labelOf;
   final ValueChanged<HeldCart> onOpen;
   final ValueChanged<HeldCart> onDiscard;
-  final VoidCallback onTransfers;
+
+  /// One card's height; two rows show at once and more scroll inside the grid.
+  static const _cardHeight = 88.0;
+  static const _gap = 8.0;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final rows = (held.length / 2).ceil();
+    final height = rows <= 2 ? rows * _cardHeight + (rows - 1) * _gap : 2 * _cardHeight + _gap + _cardHeight / 2;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (held.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-              child: Row(
-                children: [
-                  const Icon(Icons.pause_circle_outline_rounded, size: 16, color: HisbahColors.inkMuted),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${t.heldTitle} · ${held.length}',
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: HisbahColors.inkMuted),
-                  ),
-                ],
-              ),
-            ),
-          SizedBox(
-            height: 64,
-            child: ListView(
-              key: const Key('cart.held'),
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+            child: Row(
               children: [
-                for (final h in held) ...[
-                  _HeldChip(held: h, label: labelOf(h), onOpen: () => onOpen(h), onDiscard: () => onDiscard(h)),
-                  const SizedBox(width: 8),
-                ],
-                if (transfers > 0) _TransfersChip(count: transfers, onTap: onTransfers),
+                const Icon(Icons.pause_circle_outline_rounded, size: 16, color: HisbahColors.inkMuted),
+                const SizedBox(width: 6),
+                Text(
+                  '${t.heldTitle} · ${held.length}',
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: HisbahColors.inkMuted),
+                ),
               ],
+            ),
+          ),
+          SizedBox(
+            height: height,
+            child: GridView.builder(
+              key: const Key('cart.held'),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              physics: rows <= 2 ? const NeverScrollableScrollPhysics() : null,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisExtent: _cardHeight,
+                mainAxisSpacing: _gap,
+                crossAxisSpacing: _gap,
+              ),
+              itemCount: held.length,
+              itemBuilder: (_, i) => GrowIn(
+                key: ValueKey(held[i].id),
+                child: _HeldCard(
+                  held: held[i],
+                  label: labelOf(held[i]),
+                  onOpen: () => onOpen(held[i]),
+                  onDiscard: () => onDiscard(held[i]),
+                ),
+              ),
             ),
           ),
         ],
@@ -488,8 +481,8 @@ class _HeldStrip extends StatelessWidget {
   }
 }
 
-class _HeldChip extends StatelessWidget {
-  const _HeldChip({required this.held, required this.label, required this.onOpen, required this.onDiscard});
+class _HeldCard extends StatelessWidget {
+  const _HeldCard({required this.held, required this.label, required this.onOpen, required this.onDiscard});
 
   final HeldCart held;
   final String label;
@@ -499,85 +492,56 @@ class _HeldChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    return Material(
-      key: Key('cart.held.${held.id}'),
-      color: HisbahColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: HisbahColors.primary, width: 1.5),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onOpen,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 2, 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 150),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: HisbahColors.ink),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Num(shekel(held.cart.total), size: 13, weight: FontWeight.w700, color: HisbahColors.primary),
-                        const SizedBox(width: 6),
-                        Num(_heldTime.format(held.heldAt), size: 12, weight: FontWeight.w500, color: HisbahColors.inkMuted),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                key: Key('cart.held.${held.id}.discard'),
-                tooltip: t.heldDiscard,
-                visualDensity: VisualDensity.compact,
-                onPressed: onDiscard,
-                icon: const Icon(Icons.close_rounded, size: 18, color: HisbahColors.inkMuted),
-              ),
-            ],
-          ),
+    return PressScale(
+      child: Material(
+        key: Key('cart.held.${held.id}'),
+        color: HisbahColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: HisbahColors.primary, width: 1.5),
         ),
-      ),
-    );
-  }
-}
-
-class _TransfersChip extends StatelessWidget {
-  const _TransfersChip({required this.count, required this.onTap});
-
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final tone = StatusTone.info;
-    return Material(
-      key: const Key('cart.transfers'),
-      color: tone.bg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: tone.line)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.hourglass_top_rounded, size: 18, color: tone.fg),
-              const SizedBox(width: 6),
-              Text(t.transfersPending(count), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: tone.fg)),
-            ],
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpen,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 2, 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 15, height: 1.35, fontWeight: FontWeight.w700, color: HisbahColors.ink),
+                      ),
+                      Num(shekel(held.cart.total), size: 15, weight: FontWeight.w700, color: HisbahColors.primary),
+                      Text(
+                        '${t.linesCount(held.cart.lines.length)} · ${_heldTime.format(held.heldAt)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, height: 1.35, color: HisbahColors.inkMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: IconButton(
+                    key: Key('cart.held.${held.id}.discard'),
+                    tooltip: t.heldDiscard,
+                    padding: EdgeInsets.zero,
+                    onPressed: onDiscard,
+                    icon: const Icon(Icons.close_rounded, size: 18, color: HisbahColors.inkMuted),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

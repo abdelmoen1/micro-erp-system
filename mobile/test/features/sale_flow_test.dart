@@ -148,6 +148,8 @@ void main() {
     beep = CountingBeep();
     cue = ScanCue(beep: beep, haptic: () async {}, minGap: Duration.zero);
     api.on('GET /dashboard', dashboardOk());
+    // The store has one PalPay account: checkout fills it in, as on a real phone.
+    api.on('GET /receiving-accounts', const FakeResponse(200, {'data': [{'id': 9, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000000', 'active': true}]}));
   });
 
   group('M-02 cart', () {
@@ -229,6 +231,7 @@ void main() {
         ],
         'paid_amount': '19.50',
         'payment_method': 'palpay', // PalPay is selected by default
+        'receiving_account_id': 9,
       });
       expect(api.requestsTo('POST /sales').single.headers['Idempotency-Key'], isNotNull);
       expect(find.byType(ReceiptScreen), findsOneWidget);
@@ -262,6 +265,7 @@ void main() {
         'discount_amount': '0.50',
         'paid_amount': '19.00',
         'payment_method': 'palpay',
+        'receiving_account_id': 9,
       });
 
       expect(find.byType(ReceiptScreen), findsOneWidget);
@@ -384,6 +388,7 @@ void main() {
         ],
         'paid_amount': '22.50',
         'payment_method': 'palpay',
+        'receiving_account_id': 9,
       });
     });
 
@@ -425,6 +430,7 @@ void main() {
         'discount_amount': '1.00',
         'paid_amount': '17.00',
         'payment_method': 'palpay',
+        'receiving_account_id': 9,
       });
     });
   });

@@ -22,6 +22,10 @@ class InvoiceResource extends JsonResource
             'status' => $this->status,
             'has_debt' => (bool) $this->has_debt,
             'payment_method' => $this->payment_method,
+            'receiving_account' => $this->account_snapshot_name === null ? null : [
+                'name' => $this->account_snapshot_name,
+                'identifier' => $this->account_snapshot_identifier,
+            ],
             // What the customer owes: the lines' sum (`subtotal_amount`) less `discount_amount`.
             'total_amount' => Money::of($this->total_amount),
             'discount_amount' => Money::of($this->discount_amount),

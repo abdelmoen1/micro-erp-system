@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -387,6 +388,7 @@ void main() {
       api = FakeApi()
         ..on('GET /me', meOk(role: 'employee'))
         ..on('GET /dashboard', dashboardOk())
+        ..on('GET /receiving-accounts', const FakeResponse(200, {'data': [{'id': 9, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000000', 'active': true}]}))
         ..onSequence('GET /sync/bootstrap', [page([milk]), page([customerJson(id: 1, balance: '0.00')])]);
       server = FakeSyncServer();
       api.handle('POST /sync/batch', server.call);
@@ -403,7 +405,13 @@ void main() {
         ProviderScope(
           retry: (_, _) => null,
           overrides: [
-            keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore({AuthRepository.tokenKey: '1|tok'})),
+            keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore({
+              AuthRepository.tokenKey: '1|tok',
+              // An earlier online sale left the store's PalPay account on the phone.
+              'receiving_accounts.palpay': jsonEncode([
+                {'id': 9, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000000', 'active': true},
+              ]),
+            })),
             httpAdapterProvider.overrideWithValue(api),
             offlineStoreProvider.overrideWithValue(store),
             syncAutoProvider.overrideWithValue(false),
@@ -458,7 +466,7 @@ void main() {
       final container = await pumpApp(tester);
       expect(await settled(tester, store.productByBarcode(milkCode)), isNotNull, reason: 'the cache was filled at sign-in');
 
-      for (final route in ['GET /products/lookup', 'POST /sales', 'POST /sync/batch', 'GET /sync/bootstrap']) {
+      for (final route in ['GET /products/lookup', 'POST /sales', 'POST /sync/batch', 'GET /sync/bootstrap', 'GET /receiving-accounts']) {
         api.offline(route);
       }
 
@@ -499,6 +507,7 @@ void main() {
         ],
         'paid_amount': '13.00',
         'payment_method': 'palpay',
+        'receiving_account_id': 9,
       });
       expect(sent['charged'], [
         {'product_id': 7, 'sale_unit': null, 'unit_price': '6.50'},

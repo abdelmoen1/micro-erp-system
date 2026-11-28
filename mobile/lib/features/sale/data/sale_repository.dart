@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/idempotency_key_store.dart';
+import '../../../core/storage/key_value_store.dart';
 import '../../../core/money/fixed_point.dart';
 import '../../../core/offline/offline_store.dart';
 import '../../returns/domain/returns.dart';
@@ -16,10 +17,14 @@ class SaleDraft {
     this.discount = Money.zero,
     this.customerId,
     this.paymentMethod,
+    this.receivingAccountId,
     this.dueDate,
     this.notes,
     this.confirmOverLimit = false,
   });
+
+  /// The store's account a transfer went to (required at the till for a transfer).
+  final int? receivingAccountId;
 
   final Cart cart;
   final Money paidAmount;
@@ -51,6 +56,7 @@ class SaleDraft {
     if (discount.isPositive) 'discount_amount': discount.toApi(),
     'paid_amount': paidAmount.toApi(),
     'payment_method': ?paymentMethod,
+    'receiving_account_id': ?receivingAccountId,
     'due_date': ?dueDate,
     'notes': ?notes,
     if (confirmOverLimit) 'confirm_over_limit': true,
@@ -277,10 +283,13 @@ class SalesPage {
 /// same checkout can never record two sales. The key is released only when the server has given a
 /// final answer. A changed request (e.g. the confirmed credit-limit override) is a NEW operation.
 class SaleRepository {
-  SaleRepository(this._api, this._keys);
+  SaleRepository(this._api, this._keys, [this._cache]);
 
   final ApiClient _api;
   final IdempotencyKeyStore _keys;
+
+  /// Phone storage for the last receiving accounts (offline transfer sales).
+  final KeyValueStore? _cache;
 
   /// GET /sales: the store's sales (voided ones too, marked), newest first, 20 a page. [from] and
   /// [to] are store days `YYYY-MM-DD`; the server reads them in the store's timezone.
@@ -350,34 +359,24 @@ class SaleRepository {
     }
   }
 
-  /// POST /suspended-invoices: reserve server-side stock and persist the transfer destination.
-  Future<Map<String, dynamic>> suspend({
-    required SaleDraft draft,
-    required int receivingAccountId,
-  }) async {
-    final body = <String, Object?>{
-      'customer_id': draft.customerId,
-      'items': draft.cart.toSaleItems(),
-      if (draft.discount.isPositive) 'discount_amount': draft.discount.toApi(),
-      'payment_method': draft.paymentMethod,
-      'receiving_account_id': receivingAccountId,
-      'notes': draft.notes,
-    };
-    final operationId = 'suspended-${stableHash(jsonEncode(body))}';
-    final key = await _keys.keyFor(operationId);
-    try {
-      final answer = await _api.post('/suspended-invoices', body: body, idempotencyKey: key);
-      await _keys.complete(operationId);
-      return answer['data'] as Map<String, dynamic>;
-    } on ApiFailure catch (failure) {
-      if (isFinalAnswer(failure)) await _keys.complete(operationId);
-      rethrow;
-    }
-  }
-
+  /// The store's active accounts for [provider]. The last answer is kept on the phone, so a
+  /// transfer sale can still name its (required) account without internet.
   Future<List<Map<String, dynamic>>> receivingAccounts(String provider) async {
-    final body = await _api.get('/receiving-accounts', query: {'provider': provider});
-    return [for (final row in body['data'] as List<dynamic>? ?? const []) Map<String, dynamic>.from(row as Map)];
+    final key = 'receiving_accounts.$provider';
+    try {
+      final body = await _api.get('/receiving-accounts', query: {'provider': provider});
+      final rows = [for (final row in body['data'] as List<dynamic>? ?? const []) Map<String, dynamic>.from(row as Map)];
+      try {
+        await _cache?.write(key, jsonEncode(rows));
+      } on Object {
+        // Not kept: the next offline sale asks the server again.
+      }
+      return rows;
+    } on NetworkFailure {
+      final saved = await _cache?.read(key);
+      if (saved == null || saved.isEmpty) rethrow;
+      return [for (final row in jsonDecode(saved) as List<dynamic>) Map<String, dynamic>.from(row as Map)];
+    }
   }
 
   /// US-1103 offline sale: committed on the phone in one transaction (the queued request and the
