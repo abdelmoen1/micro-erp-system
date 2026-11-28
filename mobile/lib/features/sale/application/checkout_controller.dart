@@ -76,7 +76,18 @@ class CheckoutState {
     this.reference,
     this.operationId,
     this.afterUncertain = false,
+    this.receivingAccountId,
+    this.accountMissing = false,
   });
+
+  /// The store's account a transfer went to, recorded with the sale (never for cash).
+  final int? receivingAccountId;
+
+  /// «تأكيد» was pressed on a transfer without its account.
+  final bool accountMissing;
+
+  /// Money is taken now by a transfer method: the account must be chosen.
+  bool get needsAccount => mode != SaleMode.credit && method != 'cash';
 
   final SaleMode mode;
   final String paidText;
@@ -133,7 +144,12 @@ class CheckoutState {
     String? operationId,
     bool clearOperation = false,
     bool? afterUncertain,
+    int? receivingAccountId,
+    bool clearAccount = false,
+    bool? accountMissing,
   }) => CheckoutState(
+    receivingAccountId: clearAccount ? null : (receivingAccountId ?? this.receivingAccountId),
+    accountMissing: accountMissing ?? this.accountMissing,
     mode: mode ?? this.mode,
     paidText: paidText ?? this.paidText,
     discountText: discountText ?? this.discountText,
@@ -284,7 +300,15 @@ class CheckoutController extends Notifier<CheckoutState> {
 
   void setMethod(String method) {
     if (state.locked) return;
-    state = _edited(state.copyWith(method: method));
+    // The account picked for the old method does not belong to the new one.
+    state = _edited(state.copyWith(method: method, clearAccount: true, accountMissing: false));
+  }
+
+  void setReceivingAccount(int? id) {
+    if (state.locked) return;
+    state = _edited(
+      id == null ? state.copyWith(clearAccount: true) : state.copyWith(receivingAccountId: id, accountMissing: false),
+    );
   }
 
   void setCustomer(Customer? customer) {
@@ -323,14 +347,17 @@ class CheckoutController extends Notifier<CheckoutState> {
       }
     }
     final customerMissing = state.mode != SaleMode.cash && state.customer == null;
+    // A transfer is never recorded without the store's account it went to.
+    final accountMissing = state.needsAccount && state.receivingAccountId == null;
     state = state.copyWith(
       customerMissing: customerMissing,
+      accountMissing: accountMissing,
       paidError: paidError,
       clearPaidError: paidError == null,
       discountError: discountError,
       clearDiscountError: discountError == null,
     );
-    return paidError == null && discountError == null && !customerMissing;
+    return paidError == null && discountError == null && !customerMissing && !accountMissing;
   }
 
   Future<CheckoutOutcome> confirm(Cart cart, AppUser? user) async {
@@ -368,6 +395,7 @@ class CheckoutController extends Notifier<CheckoutState> {
       paidAmount: summary.paid,
       customerId: state.customer?.id,
       paymentMethod: summary.paid.isPositive ? state.method : null,
+      receivingAccountId: summary.paid.isPositive && state.method != 'cash' ? state.receivingAccountId : null,
       dueDate: dueDate == null ? null : _isoDate(dueDate),
       confirmOverLimit: override,
     );

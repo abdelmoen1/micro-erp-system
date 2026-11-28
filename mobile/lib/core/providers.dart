@@ -96,7 +96,11 @@ final idempotencyKeyStoreProvider = Provider<IdempotencyKeyStore>(
 );
 
 final saleRepositoryProvider = Provider<SaleRepository>(
-  (ref) => SaleRepository(ref.watch(apiClientProvider), ref.watch(idempotencyKeyStoreProvider)),
+  (ref) => SaleRepository(
+    ref.watch(apiClientProvider),
+    ref.watch(idempotencyKeyStoreProvider),
+    ref.watch(keyValueStoreProvider),
+  ),
 );
 
 final stockRepositoryProvider = Provider<StockRepository>(
@@ -112,7 +116,7 @@ final customerRepositoryProvider = Provider<CustomerRepository>(
 );
 
 final moreRepositoryProvider = Provider<MoreRepository>(
-  (ref) => MoreRepository(ref.watch(apiClientProvider), ref.watch(idempotencyKeyStoreProvider)),
+  (ref) => MoreRepository(ref.watch(apiClientProvider)),
 );
 
 final sessionProvider = NotifierProvider<SessionController, SessionState>(SessionController.new);

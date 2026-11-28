@@ -6875,7 +6875,7 @@ abstract class AppLocalizations {
   /// No description provided for @rxRequired.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب اسم الحساب ورقمه.'**
+  /// **'اختر الحساب الذي حُوّل إليه المبلغ قبل إتمام البيع.'**
   String get rxRequired;
 
   /// No description provided for @rxEmpty.

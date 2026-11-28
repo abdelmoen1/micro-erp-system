@@ -557,61 +557,6 @@ void main() {
       },
     );
 
-    test(
-      'suspending the same checkout reuses its persistent UUID after restart',
-      () async {
-        final draft = SaleDraft(
-          cart: cart,
-          paidAmount: cart.total,
-          paymentMethod: 'palpay',
-        );
-        api.offline('POST /suspended-invoices');
-
-        await expectLater(
-          sales.suspend(draft: draft, receivingAccountId: 7),
-          throwsA(isA<NetworkFailure>()),
-        );
-        final originalKey = api
-            .requestsTo('POST /suspended-invoices')
-            .single
-            .headers['Idempotency-Key'];
-        expect(
-          originalKey,
-          matches(
-            RegExp(
-              r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-            ),
-          ),
-        );
-
-        final retryApi = FakeApi()
-          ..on(
-            'POST /suspended-invoices',
-            const FakeResponse(201, {
-              'data': {'id': 52},
-            }),
-          );
-        final restartedStore = MemoryKeyValueStore(store.values);
-        final resumed = await SaleRepository(
-          _client(retryApi),
-          IdempotencyKeyStore(restartedStore),
-        ).suspend(draft: draft, receivingAccountId: 7);
-
-        expect(resumed['id'], 52);
-        expect(
-          retryApi
-              .requestsTo('POST /suspended-invoices')
-              .single
-              .headers['Idempotency-Key'],
-          originalKey,
-        );
-        expect(
-          await IdempotencyKeyStore(restartedStore).pendingOperations(),
-          isEmpty,
-        );
-      },
-    );
-
     test('a credit-limit refusal is final and carries the amounts', () async {
       api.on(
         'POST /sales',

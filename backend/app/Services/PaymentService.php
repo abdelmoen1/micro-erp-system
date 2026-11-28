@@ -12,7 +12,6 @@ use App\Support\Money;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 /**
  * US-0703 payments v1 (D-10, D-11, DEF-10). Every payment names its store, customer and creator;
@@ -70,7 +69,7 @@ class PaymentService
         ?string $notes = null,
         ?int $receivingAccountId = null,
     ): array {
-        $account = $this->receivingAccount($actor, $method, $receivingAccountId);
+        $account = ReceivingAccount::forTransfer($actor->store_id, $method, $receivingAccountId);
 
         return DB::transaction(function () use ($actor, $customer, $amount, $method, $paidAt, $notes, $account) {
             $debts = $this->openDebts($actor->store_id, $customer->id);
@@ -243,23 +242,6 @@ class PaymentService
             'created_by' => $actor->id,
             'payment_group_id' => $groupId,
         ]);
-    }
-
-    /** A transfer repayment may name the store's account it arrived on; cash never does. */
-    private function receivingAccount(User $actor, string $method, ?int $id): ?ReceivingAccount
-    {
-        if ($id === null || $method === 'cash') {
-            return null;
-        }
-
-        $account = ReceivingAccount::query()->forStore($actor->store_id)->where('active', true)->find($id);
-        if ($account === null || $account->provider !== $method) {
-            throw ValidationException::withMessages([
-                'receiving_account_id' => ['اختر حسابًا فعّالًا لطريقة الدفع نفسها.'],
-            ]);
-        }
-
-        return $account;
     }
 
     private function markReversed(User $actor, Payment $payment, string $reason): void

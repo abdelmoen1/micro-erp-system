@@ -11,16 +11,23 @@ import 'cart_controller.dart';
 /// A customer's cart put aside at the till («علّق») while the cashier serves someone else. Lives on
 /// this phone only: nothing is sent and no stock is reserved until it is taken back and paid.
 class HeldCart {
-  const HeldCart({required this.id, required this.label, required this.heldAt, required this.cart});
+  const HeldCart({required this.id, required this.label, required this.heldAt, required this.cart, this.number = 0});
 
   factory HeldCart.fromJson(Map<String, dynamic> json) => HeldCart(
     id: json['id'] as String,
+    number: (json['number'] as num?)?.toInt() ?? 0,
     label: json['label'] as String? ?? '',
     heldAt: DateTime.tryParse(json['held_at'] as String? ?? '') ?? DateTime.now(),
     cart: Cart.fromJson(json['lines'] as List<dynamic>),
   );
 
   final String id;
+
+  /// Its own number at this till, given when held and kept until it is sold or thrown away:
+  /// an unnamed cart is always «زبون {number}». 0 only in copies saved before numbers existed.
+  final int number;
+
+  HeldCart withNumber(int n) => HeldCart(id: id, label: label, heldAt: heldAt, cart: cart, number: n);
 
   /// What the cashier typed to know whose it is (a name, «أبو أحمد», «الطاولة»); may be empty.
   final String label;
@@ -29,6 +36,7 @@ class HeldCart {
 
   Map<String, Object?> toJson() => {
     'id': id,
+    'number': number,
     'label': label,
     'held_at': heldAt.toIso8601String(),
     'lines': cart.toJson(),
@@ -70,13 +78,27 @@ class HeldCartsController extends Notifier<List<HeldCart>> {
     if (!ref.mounted || key != _key) return;
     _loaded = true;
     if (state.isEmpty) {
-      state = saved;
+      state = _numbered(saved);
       return;
     }
     final known = {for (final h in state) h.id};
-    state = [...saved.where((h) => !known.contains(h.id)), ...state];
+    state = _numbered([...saved.where((h) => !known.contains(h.id)), ...state]);
     await _save();
   }
+
+  /// Copies saved before numbers existed get the next free ones, in the order they were held.
+  static List<HeldCart> _numbered(List<HeldCart> carts) {
+    var next = carts.fold(0, (m, h) => h.number > m ? h.number : m);
+    final seen = <int>{};
+    return [
+      for (final h in carts)
+        if (h.number > 0 && seen.add(h.number)) h else h.withNumber(++next),
+    ];
+  }
+
+  /// The number the next held cart takes: one past the highest held now, so a number is never
+  /// shared by two carts at the till.
+  int get _nextNumber => state.fold(0, (m, h) => h.number > m ? h.number : m) + 1;
 
   Future<void> _save() async {
     final key = _key;
@@ -100,6 +122,7 @@ class HeldCartsController extends Notifier<List<HeldCart>> {
     final cart = ref.read(cartControllerProvider);
     final held = HeldCart(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
+      number: _nextNumber,
       label: label.trim(),
       heldAt: DateTime.now(),
       cart: cart,
@@ -118,6 +141,7 @@ class HeldCartsController extends Notifier<List<HeldCart>> {
       rest.add(
         HeldCart(
           id: DateTime.now().microsecondsSinceEpoch.toString(),
+          number: _nextNumber,
           label: labelForCurrent.trim(),
           heldAt: DateTime.now(),
           cart: current,

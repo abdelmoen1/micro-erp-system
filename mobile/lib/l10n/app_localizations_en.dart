@@ -3920,7 +3920,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rxSave => 'Save and use it';
 
   @override
-  String get rxRequired => 'Type the account name and number.';
+  String get rxRequired =>
+      'Choose the account the money was sent to before completing the sale.';
 
   @override
   String rxEmpty(String provider) {

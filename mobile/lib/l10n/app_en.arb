@@ -1367,5 +1367,6 @@
   "obSaveError": "Could not save the obligation. Try again.",
   "payAccount": "Account the transfer arrived on",
   "payAccountPick": "Choose the account (optional)",
-  "payAccountChange": "Change"
+  "payAccountChange": "Change",
+  "rxRequired": "Choose the account the money was sent to before completing the sale."
 }

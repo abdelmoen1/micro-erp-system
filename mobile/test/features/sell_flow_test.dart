@@ -176,6 +176,42 @@ void main() {
       await pumpEventQueue();
       expect(await store.read('held_carts.store.1'), isNull);
     });
+
+    test('a held cart keeps its own number: taking cart 1 back never turns another into «1»', () async {
+      final c = signedIn();
+      c.listen(heldCartsProvider, (_, _) {});
+      await pumpEventQueue();
+      final till = c.read(cartControllerProvider.notifier);
+      final held = c.read(heldCartsProvider.notifier);
+      List<int> numbers() => [for (final h in c.read(heldCartsProvider)) h.number];
+
+      till.addProduct(product(id: 1, stock: '5'));
+      final one = held.hold();
+      till.addProduct(product(id: 2, stock: '5'));
+      held.hold();
+      till.addProduct(product(id: 3, stock: '5'));
+      held.hold();
+      expect(numbers(), [1, 2, 3]);
+
+      // Cart 1 comes back to the till with its own products; 2 and 3 keep their numbers.
+      held.resume(one);
+      expect(c.read(cartControllerProvider).lineFor(1), isNotNull);
+      expect(numbers(), [2, 3]);
+
+      // Held again, it takes a number nobody has, never one that is already shown.
+      held.hold();
+      expect(numbers(), [2, 3, 4]);
+    });
+
+    test('copies saved before numbers existed get numbers in the order they were held', () async {
+      Map<String, Object?> old(String id) => {'id': id, 'label': '', 'held_at': '2026-11-27T10:00:00', 'lines': <Object>[]};
+      await store.write('held_carts.store.1', jsonEncode([old('a'), old('b')]));
+
+      final c = signedIn();
+      c.listen(heldCartsProvider, (_, _) {});
+      await pumpEventQueue();
+      expect([for (final h in c.read(heldCartsProvider)) h.number], [1, 2]);
+    });
   });
 }
 

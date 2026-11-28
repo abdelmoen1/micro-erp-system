@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/api/api_failure.dart';
 import '../../../core/money/fixed_point.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
@@ -15,7 +14,6 @@ import '../../auth/domain/app_user.dart';
 import '../../products/application/stock_value.dart';
 import '../application/cart_controller.dart';
 import '../application/checkout_controller.dart';
-import '../data/sale_repository.dart';
 import '../domain/cart.dart';
 import 'customer_picker_sheet.dart';
 import 'price_editing.dart';
@@ -53,9 +51,7 @@ String paymentMethodLabel(AppLocalizations t, String? method) =>
 /// SCR-M-04 · checkout (US-0506): sale mode, paid amount, method, customer, due date, the
 /// warnings that let the sale continue and the restrictions that stop it, then one confirm.
 class CheckoutScreen extends ConsumerStatefulWidget {
-  const CheckoutScreen({super.key, this.suspendedInvoice});
-
-  final Map<String, dynamic>? suspendedInvoice;
+  const CheckoutScreen({super.key});
 
   @override
   ConsumerState<CheckoutScreen> createState() => _CheckoutScreenState();
@@ -64,10 +60,33 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _paid = TextEditingController();
   final _discount = TextEditingController();
+
+  /// Shown in the account row; its id goes with the sale through the controller.
   Map<String, dynamic>? _selectedReceivingAccount;
-  bool _suspendBusy = false;
-  bool _suspendUncertain = false;
-  String? _suspendError;
+
+  @override
+  void initState() {
+    super.initState();
+    // PalPay is the default method: its account is filled in when there is only one.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_autoPickAccount(ref.read(checkoutControllerProvider).method));
+    });
+  }
+
+  /// One account for [method] at this store: chosen for the cashier. Several: the cashier picks.
+  /// Offline or failing: nothing is chosen, and «تأكيد» asks for it.
+  Future<void> _autoPickAccount(String method) async {
+    if (method == 'cash' || _selectedReceivingAccount != null) return;
+    try {
+      final accounts = await ref.read(saleRepositoryProvider).receivingAccounts(method);
+      final state = ref.read(checkoutControllerProvider);
+      if (!mounted || accounts.length != 1 || state.method != method || _selectedReceivingAccount != null) return;
+      setState(() => _selectedReceivingAccount = accounts.single);
+      _controller.setReceivingAccount((accounts.single['id'] as num).toInt());
+    } on Object {
+      // Not reachable now: the row stays empty and is required at «تأكيد».
+    }
+  }
 
   @override
   void dispose() {
@@ -108,13 +127,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   void _setPaymentMethod(String method) {
-    if (_suspendBusy || _suspendUncertain) return;
+    if (ref.read(checkoutControllerProvider).locked) return;
     setState(() => _selectedReceivingAccount = null);
     _controller.setMethod(method);
+    unawaited(_autoPickAccount(method));
   }
 
-  /// The account the transfer goes to, picked (or added) like a customer. Null when left.
-  Future<Map<String, dynamic>?> _pickAccount(String method) async {
+  /// The account the transfer went to, picked (or added) like a customer. Required for a
+  /// transfer: «تأكيد» stays on the screen and marks this row until it is chosen.
+  Future<void> _pickAccount(String method) async {
     final account = await showReceivingAccountPicker(
       context,
       provider: method,
@@ -122,75 +143,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       selectedId: (_selectedReceivingAccount?['id'] as num?)?.toInt(),
     );
     if (account != null && mounted) {
-      setState(() {
-        _selectedReceivingAccount = account;
-        _suspendError = null;
-      });
+      setState(() => _selectedReceivingAccount = account);
+      _controller.setReceivingAccount((account['id'] as num).toInt());
     }
-    return account;
   }
 
   Future<void> _confirm(Cart cart) async {
     final outcome = await _controller.confirm(cart, _user);
     if (!mounted) return;
-    await _handle(outcome, cart);
-  }
-
-  Future<void> _suspend(Cart cart) async {
-    if (_suspendBusy || cart.isEmpty) return;
+    // A transfer without its account: the picker opens right away, wherever the row is scrolled.
     final state = ref.read(checkoutControllerProvider);
-    if (state.mode != SaleMode.cash || state.method == 'cash') return;
-
-    setState(() {
-      _suspendBusy = true;
-      _suspendError = null;
-    });
-    try {
-      var account = _selectedReceivingAccount;
-      if (account == null) {
-        // Not picked yet: the same picker as the row above, with «add» right there.
-        account = await _pickAccount(state.method);
-        if (!mounted) return;
-        if (account == null) {
-          setState(() => _suspendBusy = false);
-          return;
-        }
-      }
-
-      final current = ref.read(checkoutControllerProvider);
-      final summary = CheckoutSummary(cart, current, _user);
-      final draft = SaleDraft(
-        cart: cart,
-        discount: summary.discount,
-        paidAmount: summary.total,
-        customerId: current.customer?.id,
-        paymentMethod: current.method,
-      );
-      await ref
-          .read(saleRepositoryProvider)
-          .suspend(
-            draft: draft,
-            receivingAccountId: (account['id'] as num).toInt(),
-          );
-      if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
-      ref.read(cartControllerProvider.notifier).clear();
-      Navigator.of(context).pop();
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('تم تعليق الفاتورة وحجز الكميات؛ يمكنك بدء بيع جديد.'),
-        ),
-      );
-    } on ApiFailure catch (failure) {
-      if (!mounted) return;
-      final uncertain = !SaleRepository.isFinalAnswer(failure);
-      setState(() {
-        _suspendBusy = false;
-        _suspendUncertain = uncertain;
-        _suspendError = failure.message ?? 'تعذر تعليق الفاتورة. أعد المحاولة.';
-        if (!uncertain) _selectedReceivingAccount = null;
-      });
+    if (outcome is CheckoutStayed && state.accountMissing) {
+      await _pickAccount(state.method);
+      return;
     }
+    await _handle(outcome, cart);
   }
 
   Future<void> _handle(CheckoutOutcome outcome, Cart cart) async {
@@ -233,14 +200,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final session = ref.watch(sessionProvider);
     final user = session is SignedIn ? session.user : null;
     final s = CheckoutSummary(cart, state, user);
-    final locked = state.locked || _suspendBusy || _suspendUncertain;
-
-    if (widget.suspendedInvoice case final invoice?) {
-      return _ResumedInvoiceCheckoutScreen(invoice: invoice);
-    }
+    final locked = state.locked;
 
     return PopScope(
-      canPop: !state.locked && !_suspendBusy,
+      canPop: !state.locked,
       child: Scaffold(
         body: SafeArea(
           child: Column(
@@ -386,11 +349,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         ),
                       ],
                     ],
-                    if (state.mode == SaleMode.cash && state.method != 'cash') ...[
+                    // A transfer names the store's account it went to; the sale waits for it.
+                    if (state.needsAccount) ...[
                       const SizedBox(height: 14),
                       _AccountSection(
                         account: _selectedReceivingAccount,
-                        locked: locked || _suspendBusy,
+                        locked: locked,
+                        missing: state.accountMissing,
                         onPick: () => _pickAccount(state.method),
                       ),
                     ],
@@ -416,49 +381,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 ),
               ),
               ActionBar(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (state.mode == SaleMode.cash &&
-                        state.method != 'cash') ...[
-                      if (_suspendError != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              _suspendError!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            ),
-                          ),
-                        ),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed:
-                              cart.isEmpty || _suspendBusy || state.locked
-                              ? null
-                              : () => _suspend(cart),
-                          child: BusyLabel(
-                            busy: _suspendBusy,
-                            label: _suspendUncertain
-                                ? 'إعادة المحاولة بأمان'
-                                : 'تعليق بانتظار التحويل',
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    _ConfirmBar(
-                      summary: s,
-                      state: state,
-                      disabled: _suspendBusy || _suspendUncertain,
-                      onConfirm: () => _confirm(cart),
-                    ),
-                  ],
+                child: _ConfirmBar(
+                  summary: s,
+                  state: state,
+                  disabled: false,
+                  onConfirm: () => _confirm(cart),
                 ),
               ),
             ],
@@ -1236,11 +1163,14 @@ class _AmountInput extends StatelessWidget {
 
 /// «حساب استقبال الحوالة»: the chosen account with «تغيير», or one row that opens the picker.
 class _AccountSection extends StatelessWidget {
-  const _AccountSection({required this.account, required this.locked, required this.onPick});
+  const _AccountSection({required this.account, required this.locked, required this.onPick, this.missing = false});
 
   final Map<String, dynamic>? account;
   final bool locked;
   final VoidCallback onPick;
+
+  /// «تأكيد» was pressed without it: the row turns red and says what is needed.
+  final bool missing;
 
   @override
   Widget build(BuildContext context) {
@@ -1249,13 +1179,13 @@ class _AccountSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GroupLabel(t.rxLabel),
+        GroupLabel(t.rxLabel, note: t.requiredWord, noteColor: missing ? StatusTone.error.fg : HisbahColors.inkMuted),
         const SizedBox(height: 8),
         Material(
           color: chosen == null ? HisbahColors.raised : HisbahColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: HisbahColors.borderStrong, width: 1.5),
+            side: BorderSide(color: missing ? StatusTone.error.fg : HisbahColors.borderStrong, width: missing ? 2 : 1.5),
           ),
           child: InkWell(
             key: const Key('checkout.pickAccount'),
@@ -1296,6 +1226,14 @@ class _AccountSection extends StatelessWidget {
             ),
           ),
         ),
+        if (missing) ...[
+          const SizedBox(height: 6),
+          Text(
+            t.rxRequired,
+            key: const Key('checkout.accountMissing'),
+            style: TextStyle(fontSize: 14, height: 1.4, color: StatusTone.error.fg),
+          ),
+        ],
       ],
     );
   }
@@ -1802,183 +1740,6 @@ class _ConfirmBar extends StatelessWidget {
           child: BusyLabel(busy: state.busy, label: label, amount: amount),
         ),
       ],
-    );
-  }
-}
-
-class _ResumedInvoiceCheckoutScreen extends ConsumerStatefulWidget {
-  const _ResumedInvoiceCheckoutScreen({required this.invoice});
-
-  final Map<String, dynamic> invoice;
-
-  @override
-  ConsumerState<_ResumedInvoiceCheckoutScreen> createState() =>
-      _ResumedInvoiceCheckoutScreenState();
-}
-
-class _ResumedInvoiceCheckoutScreenState
-    extends ConsumerState<_ResumedInvoiceCheckoutScreen> {
-  bool _busy = false;
-  String? _error;
-  String? _uncertainAction;
-
-  String _waitingSince(String? createdAt) {
-    final created = DateTime.tryParse(createdAt ?? '')?.toUtc();
-    if (created == null) return 'وقت الانتظار غير متاح';
-    final elapsed = DateTime.now().toUtc().difference(created);
-    final days = elapsed.inDays;
-    final hours = elapsed.inHours.remainder(24);
-    final minutes = elapsed.inMinutes.remainder(60);
-    if (days > 0) return 'قيد الانتظار منذ $days يوم و$hours ساعة';
-    if (hours > 0) return 'قيد الانتظار منذ $hours ساعة و$minutes دقيقة';
-    return 'قيد الانتظار منذ ${minutes.clamp(1, 59)} دقيقة';
-  }
-
-  Future<void> _confirm() async {
-    if (_busy || _uncertainAction == 'reject') return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(moreRepositoryProvider)
-          .confirmSuspendedInvoice((widget.invoice['id'] as num).toInt());
-      if (mounted) Navigator.of(context).pop(true);
-    } on ApiFailure catch (failure) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = failure.message ?? 'تعذر تأكيد الاستلام. أعد المحاولة.';
-        _uncertainAction = SaleRepository.isFinalAnswer(failure)
-            ? null
-            : 'confirm';
-      });
-    }
-  }
-
-  Future<void> _reject() async {
-    if (_busy || _uncertainAction == 'confirm') return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(moreRepositoryProvider)
-          .closeSuspendedInvoice(
-            (widget.invoice['id'] as num).toInt(),
-            status: 'rejected',
-            reason: 'رفض التحويل',
-          );
-      if (mounted) Navigator.of(context).pop(true);
-    } on ApiFailure catch (failure) {
-      if (!mounted) return;
-      setState(() {
-        _busy = false;
-        _error = failure.message ?? 'تعذر رفض الفاتورة. أعد المحاولة.';
-        _uncertainAction = SaleRepository.isFinalAnswer(failure)
-            ? null
-            : 'reject';
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final items = widget.invoice['items'] as List<dynamic>? ?? const [];
-    final accountName =
-        widget.invoice['account_snapshot_name'] as String? ?? '';
-    final accountIdentifier =
-        widget.invoice['account_snapshot_identifier'] as String? ?? '';
-    return Scaffold(
-      appBar: AppBar(title: const Text('استئناف الفاتورة المعلقة')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            '#${widget.invoice['reference']}',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Text(_waitingSince(widget.invoice['created_at'] as String?)),
-          const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              title: Text(accountName),
-              subtitle: Text(
-                accountIdentifier,
-                textDirection: TextDirection.ltr,
-              ),
-              leading: const Icon(Icons.account_balance_wallet_outlined),
-            ),
-          ),
-          const SizedBox(height: 12),
-          for (final rawItem in items)
-            Card(
-              child: ListTile(
-                title: Text(rawItem['item_name'] as String? ?? ''),
-                subtitle: Text(
-                  rawItem['sale_unit'] == 'pack'
-                      ? '${rawItem['quantity']} كرتونة · ${rawItem['pack_size']} قطعة للكرتونة'
-                      : '${rawItem['quantity']} ${rawItem['unit'] == 'kg' ? 'كغم' : 'قطعة'}',
-                ),
-                trailing: Text(rawItem['total'] as String? ?? ''),
-              ),
-            ),
-          const SizedBox(height: 8),
-          Text(
-            'الإجمالي: ${widget.invoice['total_amount']}',
-            textAlign: TextAlign.end,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
-          ],
-        ],
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _busy || _uncertainAction == 'confirm'
-                      ? null
-                      : _reject,
-                  child: Text(
-                    _uncertainAction == 'reject'
-                        ? 'إعادة الرفض'
-                        : 'رفض التحويل',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FilledButton(
-                  onPressed: _busy || _uncertainAction == 'reject'
-                      ? null
-                      : _confirm,
-                  child: BusyLabel(
-                    busy: _busy,
-                    label: _uncertainAction == 'confirm'
-                        ? 'إعادة تأكيد الاستلام'
-                        : 'تأكيد الاستلام',
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
