@@ -143,6 +143,10 @@ class AuthService
             // One free trial per owner number, ever: a number that already had one (even for a
             // store since deleted) starts without a trial. Only an HMAC of the number is kept.
             $phone = PhoneNumber::normalize((string) ($data['owner_phone'] ?? ''));
+            // A number left by a deleted store or a stopped staff account is taken over here.
+            if ($phone) {
+                app(AccountDeletionService::class)->releasePhone($phone);
+            }
             $claim = $phone ? TrialClaim::where('phone_hash', TrialClaim::hashPhone($phone))->lockForUpdate()->first() : null;
 
             $store = new Store([
@@ -212,6 +216,7 @@ class AuthService
 
         DB::transaction(function () use ($otp, $user, $phone, $audit) {
             $before = $user->phone;
+            app(AccountDeletionService::class)->releasePhone($phone, $user->id);
             $user->forceFill(['phone' => $phone, 'phone_verified_at' => $otp->enabled() ? now() : null])->save();
             $audit->record('user.phone_changed', $user, [
                 'from' => $before ? PhoneNumber::masked($before) : null,
@@ -271,6 +276,7 @@ class AuthService
                 throw self::storeClosing($store);
             }
             self::ensureStaffRoom($store);
+            app(AccountDeletionService::class)->releasePhone($data['phone']);
 
             $user = new User([
                 'name' => $data['name'],
