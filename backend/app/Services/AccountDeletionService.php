@@ -134,6 +134,59 @@ class AccountDeletionService
         });
     }
 
+    /**
+     * The account holding [$phone] when it no longer needs the number, so a new store or a new
+     * job may take it:
+     * - the owner of a store they asked to delete (still in its grace period, or past it while the
+     *   hourly job has not run): starting again with the same number completes that deletion;
+     * - a staff member whose account was stopped («إيقاف») or whose store is being deleted.
+     * Null when the number is in use (an active account) or free.
+     */
+    public function holderToRelease(string $phone, ?int $ignoreUserId = null): ?User
+    {
+        $user = User::query()->where('phone', $phone)
+            ->when($ignoreUserId !== null, fn($q) => $q->whereKeyNot($ignoreUserId))
+            ->with('store')
+            ->first();
+        if ($user === null || $user->isPlatformAdmin()) {
+            return null;
+        }
+        $closing = $user->store?->isClosing() ?? false;
+        $owner = $user->hasRole(UserRole::OWNER);
+
+        return $closing || (!$owner && $user->status === User::STATUS_INACTIVE) ? $user : null;
+    }
+
+    /**
+     * Frees [$phone] for the account about to take it (see [holderToRelease]). An owner's closing
+     * store is deleted now, as its owner already confirmed; a stopped or leaving staff member is
+     * anonymised (their sales stay in the store's records). True when something was released.
+     */
+    public function releasePhone(string $phone, ?int $ignoreUserId = null): bool
+    {
+        $user = $this->holderToRelease($phone, $ignoreUserId);
+        if ($user === null) {
+            return false;
+        }
+
+        if ($user->hasRole(UserRole::OWNER)) {
+            $store = $user->store;
+            $request = AccountDeletionRequest::where('store_id', $store->id)->where('status', AccountDeletionRequest::SCHEDULED)->latest('id')->first();
+            $removed = $this->stores->delete($store, null);
+            $request?->forceFill([
+                'status' => AccountDeletionRequest::COMPLETED,
+                'completed_at' => now(),
+                'result' => ['removed' => $removed, 'early' => 'number_reused'],
+            ])->save();
+
+            return true;
+        }
+
+        $this->deleteStaff($user, 'number_reused');
+
+        return true;
+    }
+
     /** Scheduled job: delete every store whose grace period has ended. Returns how many. */
     public function processDue(): int
     {
