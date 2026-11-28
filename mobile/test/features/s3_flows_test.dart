@@ -63,6 +63,15 @@ void main() {
 
   group('M-07 → M-08 → M-09', () {
     setUp(() {
+      // The store has one PalPay account: a PalPay repayment names it (required for a transfer).
+      api.on(
+        'GET /receiving-accounts',
+        const FakeResponse(200, {
+          'data': [
+            {'id': 9, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000000', 'active': true},
+          ],
+        }),
+      );
       api.on(
         'GET /customers',
         const FakeResponse(200, {
@@ -257,7 +266,7 @@ void main() {
       expect(sent, hasLength(2));
       expect(sent.first.headers['Idempotency-Key'], isNotNull);
       expect(sent.last.headers['Idempotency-Key'], sent.first.headers['Idempotency-Key']);
-      expect(sent.last.data, {'method': 'palpay', 'amount': '150.00'});
+      expect(sent.last.data, {'method': 'palpay', 'amount': '150.00', 'receiving_account_id': 9});
     });
   });
 

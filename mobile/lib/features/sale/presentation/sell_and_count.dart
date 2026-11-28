@@ -7,15 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/money/fixed_point.dart';
 import '../../../core/providers.dart';
-import '../../../core/theme/hisbah_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
+import '../../goods/presentation/goods_flow.dart' show openGoodsFlow;
 import '../../more/presentation/more_widgets.dart';
-import '../../products/data/product_repository.dart';
 import '../../products/domain/product.dart';
-import '../../products/presentation/add_product_flow.dart' show productFormErrors;
 import '../../products/presentation/product_detail_screen.dart' show AdjustStockSheet, unitWord;
-import '../../scanner/presentation/scan_sheets.dart' show BarcodeLine;
 import '../application/cart_controller.dart';
 import '../domain/cart.dart';
 import 'cart_widgets.dart';
@@ -136,15 +133,25 @@ mixin TillActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     await addToTill(fresh, pack: pack && fresh.hasPack);
   }
 
-  /// A code the store does not know: owners and managers add it here and it goes straight into
-  /// the cart; an employee (or a closed sheet) gets the «unknown code» message with search.
+  /// A code the store does not know: owners and managers record it as goods received here (cartons,
+  /// pieces, selling price, then the supplier's invoice), and it then goes into the cart. An
+  /// employee (or a delivery left unsaved) gets the «unknown code» message with search.
   Future<void> addUnknown(String code) async {
     if (!canStockAtTill(ref)) {
       showFeedback(ScanFeedback(ScanFeedbackKind.unknown, code: code));
       return;
     }
     showFeedback(null);
-    final product = await covered('quickAdd', () => showQuickAddProduct(context, barcode: code));
+    final saved = await covered('goods', () => openGoodsFlow(context, barcode: code));
+    if (!mounted) return;
+    Product? product;
+    if (saved) {
+      try {
+        product = await ref.read(productRepositoryProvider).lookupByBarcode(code);
+      } on ApiFailure {
+        product = null;
+      }
+    }
     if (!mounted) return;
     if (product == null) {
       showFeedback(ScanFeedback(ScanFeedbackKind.unknown, code: code));
@@ -152,204 +159,5 @@ mixin TillActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     }
     showNote(context, AppLocalizations.of(context).quickAddDone(product.name));
     await addToTill(product);
-  }
-}
-
-/// A code the store does not know: add it as a product here and sell it. Returns the new product.
-Future<Product?> showQuickAddProduct(BuildContext context, {required String barcode}) =>
-    showSaleSheet<Product>(context, dismissible: false, builder: (_) => QuickAddProductSheet(barcode: barcode));
-
-/// Name, how it is sold, the price, the cost (optional) and how many are on the shelf now. The
-/// shelf count is the product's opening stock, so this is the shop's stock count, item by item.
-class QuickAddProductSheet extends ConsumerStatefulWidget {
-  const QuickAddProductSheet({super.key, required this.barcode});
-
-  final String barcode;
-
-  @override
-  ConsumerState<QuickAddProductSheet> createState() => _QuickAddProductSheetState();
-}
-
-class _QuickAddProductSheetState extends ConsumerState<QuickAddProductSheet> {
-  final _name = TextEditingController();
-  final _price = TextEditingController();
-  final _cost = TextEditingController();
-  final _shelf = TextEditingController();
-  ProductUnit _unit = ProductUnit.piece;
-  Map<String, String> _errors = const {};
-  String? _banner;
-  bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _prefill();
-  }
-
-  /// The shared catalog may know the code: its name and unit fill in, the price stays the shop's.
-  Future<void> _prefill() async {
-    try {
-      final match = await ref.read(productRepositoryProvider).catalogLookup(widget.barcode);
-      if (!mounted || !match.inCatalog || _name.text.isNotEmpty) return;
-      setState(() {
-        _name.text = match.catalogName!;
-        _unit = match.catalogUnit ?? _unit;
-      });
-    } on ApiFailure {
-      // Offline or unknown: the cashier types it.
-    }
-  }
-
-  @override
-  void dispose() {
-    for (final c in [_name, _price, _cost, _shelf]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _save(AppLocalizations t) async {
-    final errors = productFormErrors(
-      t,
-      unit: _unit,
-      name: _name.text,
-      price: _price.text,
-      cost: _cost.text,
-      stock: _shelf.text,
-    );
-    if (!errors.containsKey('current_stock') && !Quantity.parse(_shelf.text.trim()).isPositive) {
-      errors['current_stock'] = t.quickAddShelfInvalid;
-    }
-    setState(() {
-      _errors = errors;
-      _banner = null;
-    });
-    if (errors.isNotEmpty) return;
-
-    setState(() => _saving = true);
-    try {
-      final product = await ref
-          .read(productRepositoryProvider)
-          .create(
-            NewProduct(
-              name: _name.text,
-              barcode: widget.barcode,
-              unit: _unit,
-              sellingPrice: _price.text,
-              costPrice: _cost.text,
-              currentStock: _shelf.text,
-            ),
-          );
-      if (mounted) Navigator.of(context).pop(product);
-    } on ValidationFailed catch (failure) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _errors = {
-          for (final e in failure.fieldErrors.entries)
-            if (e.value.isNotEmpty) e.key: e.value.first,
-        };
-        // The barcode is not a field here: a clash with another product shows on top.
-        _banner = _errors.remove('barcode') ?? (_errors.isEmpty ? failure.message : null);
-      });
-    } on ApiFailure catch (failure) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _banner = switch (failure) {
-          Forbidden() => t.formForbidden,
-          NetworkFailure() => t.formNetwork,
-          _ => failure.message ?? t.formFailed,
-        };
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final weighed = _unit == ProductUnit.kg;
-    final money = const TextInputType.numberWithOptions(decimal: true);
-
-    return FormSheet(
-      header: SheetHeader(
-        title: t.quickAddTitle,
-        subtitle: BarcodeLine(barcode: widget.barcode),
-        closeLabel: t.cancel,
-        onClose: _saving ? null : () => Navigator.of(context).pop(),
-      ),
-      action: FilledButton(
-        key: const Key('quickAdd.save'),
-        onPressed: _saving ? null : () => _save(t),
-        child: BusyLabel(busy: _saving, label: t.quickAddSave),
-      ),
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Text(t.quickAddBody, style: const TextStyle(fontSize: 14, height: 1.6, color: HisbahColors.inkMuted)),
-        ),
-        if (_banner != null) ...[
-          ToneCard(tone: StatusTone.error, icon: Icons.error_outline_rounded, title: _banner!, alert: true),
-          const SizedBox(height: 12),
-        ],
-        MoreField(
-          fieldKey: 'quickAdd.name',
-          label: t.formName,
-          controller: _name,
-          hint: t.formNameHint,
-          required: true,
-          error: _errors['name'],
-          enabled: !_saving,
-        ),
-        GroupLabel(t.formSoldBy),
-        const SizedBox(height: 8),
-        OptionRow(
-          children: [
-            for (final (unit, label) in [(ProductUnit.piece, t.formByPiece), (ProductUnit.kg, t.formByKg)])
-              OptionButton(
-                key: Key('quickAdd.unit.${unit.name}'),
-                label: label,
-                selected: _unit == unit,
-                onTap: _saving ? null : () => setState(() => _unit = unit),
-              ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        MoreField(
-          fieldKey: 'quickAdd.price',
-          label: t.formPrice,
-          controller: _price,
-          required: true,
-          ltr: true,
-          keyboard: money,
-          helper: weighed ? t.formPriceHelpKg : t.formPriceHelpPiece,
-          error: _errors['selling_price'],
-          enabled: !_saving,
-        ),
-        MoreField(
-          fieldKey: 'quickAdd.shelf',
-          label: '${t.quickAddShelf} (${weighed ? t.prodPerKg : t.prodPerPiece})',
-          controller: _shelf,
-          required: true,
-          ltr: true,
-          keyboard: weighed ? money : TextInputType.number,
-          hint: t.phOpeningStock,
-          error: _errors['current_stock'],
-          enabled: !_saving,
-        ),
-        MoreField(
-          fieldKey: 'quickAdd.cost',
-          label: t.formCost,
-          controller: _cost,
-          ltr: true,
-          keyboard: money,
-          helper: t.formCostHelp,
-          error: _errors['cost_price'],
-          enabled: !_saving,
-          action: TextInputAction.done,
-          onSubmitted: () => _save(t),
-        ),
-      ],
-    );
   }
 }

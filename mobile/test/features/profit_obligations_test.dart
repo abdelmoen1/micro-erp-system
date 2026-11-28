@@ -17,7 +17,7 @@ import '../support/fake_api.dart';
 void main() {
   late FakeApi api;
 
-  FakeResponse dashboard({Map<String, dynamic>? profit}) => FakeResponse(200, {
+  FakeResponse dashboard({Map<String, dynamic>? profit, List<Map<String, dynamic>>? moneyIn}) => FakeResponse(200, {
     'data': {
       'summary': {'total_sales': '156.00', 'invoices_count': 3},
       'sales': {'total': '156.00', 'cash': '114.00', 'credit': '42.00'},
@@ -32,6 +32,7 @@ void main() {
       'debts': {'total_remaining': '22.00'},
       'customers': {'with_outstanding_debts': 2},
       'profit': profit,
+      'money_in': moneyIn,
       'recent_invoices': <Object>[],
     },
   });
@@ -110,6 +111,35 @@ void main() {
 
       expect(find.byKey(const Key('home.collected')), findsOneWidget);
       expect(find.byKey(const Key('home.netProfit')), findsNothing);
+      expect(find.byKey(const Key('home.moneyIn')), findsNothing);
+    });
+
+    testWidgets('the owner sees where the money went: each method and account, sales and debts', (tester) async {
+      api.on(
+        'GET /dashboard',
+        dashboard(
+          profit: profit,
+          moneyIn: [
+            {
+              'method': 'palpay',
+              'account': {'id': 9, 'name': 'حساب المحل', 'identifier': '0599000000'},
+              'sales': '20.00',
+              'repayments': '40.00',
+              'total': '60.00',
+            },
+            {'method': 'cash', 'account': null, 'sales': '10.00', 'repayments': '0.00', 'total': '10.00'},
+            {'method': 'jawwal_pay', 'account': null, 'sales': '5.00', 'repayments': '0.00', 'total': '5.00'},
+          ],
+        ),
+      );
+      await pumpApp(tester);
+
+      await tester.scrollUntilVisible(find.byKey(const Key('home.moneyIn')), 200);
+      expect(find.text('التحصيل حسب الحساب'), findsOneWidget);
+      expect(find.text('بال باي · حساب المحل'), findsOneWidget);
+      expect(find.text('مبيعات ₪ 20.00 · ديون ₪ 40.00'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('home.moneyIn.0')), matching: find.text('60.00 ₪')), findsOneWidget);
+      expect(find.text('جوال باي · بدون حساب محدد'), findsOneWidget);
     });
   });
 
@@ -213,10 +243,9 @@ void main() {
       );
       await pumpPayment(tester);
 
-      // PalPay is the default method: the account row is there.
-      await tap(tester, find.byKey(const Key('payment.account')));
-      expect(api.requestsTo('GET /receiving-accounts').single.queryParameters['provider'], 'palpay');
-      await tap(tester, find.text('حساب المحل'));
+      // PalPay is the default method, and the store has one PalPay account: it is filled in.
+      expect(api.requestsTo('GET /receiving-accounts').first.queryParameters['provider'], 'palpay');
+      expect(find.descendant(of: find.byKey(const Key('payment.account')), matching: find.text('حساب المحل')), findsOneWidget);
       expect(find.text('تغيير'), findsOneWidget);
 
       await tap(tester, find.byKey(const Key('payment.confirm')));
@@ -241,6 +270,35 @@ void main() {
       expect(find.byKey(const Key('payment.account')), findsNothing);
       await tap(tester, find.byKey(const Key('payment.confirm')));
       expect(api.requestsTo('POST /customers/4/debts/pay-all').single.data, {'method': 'cash'});
+    });
+
+    testWidgets('a transfer cannot be recorded without its account: «تأكيد» opens the picker', (tester) async {
+      api.on(
+        'GET /receiving-accounts',
+        const FakeResponse(200, {
+          'data': [
+            {'id': 9, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000000', 'active': true},
+            {'id': 10, 'provider': 'palpay', 'account_name': 'حساب البيت', 'account_identifier': '0599111111', 'active': true},
+          ],
+        }),
+      );
+      api.on(
+        'POST /customers/4/debts/pay-all',
+        const FakeResponse(201, {
+          'data': {'payment_group_id': 'g', 'debts_count': 1, 'total_paid': '100.00', 'remaining_after': '0.00'},
+        }),
+      );
+      await pumpPayment(tester);
+
+      // Two accounts: none is chosen for the cashier.
+      expect(find.text('اختر الحساب (مطلوب)'), findsOneWidget);
+      await tap(tester, find.byKey(const Key('payment.confirm')));
+      expect(api.requestsTo('POST /customers/4/debts/pay-all'), isEmpty);
+      expect(find.text('حساب البيت'), findsOneWidget, reason: 'the picker opened');
+
+      await tap(tester, find.text('حساب البيت'));
+      await tap(tester, find.byKey(const Key('payment.confirm')));
+      expect(api.requestsTo('POST /customers/4/debts/pay-all').single.data, {'method': 'palpay', 'receiving_account_id': 10});
     });
   });
 

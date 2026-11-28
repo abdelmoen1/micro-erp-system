@@ -79,6 +79,8 @@ class DashboardService
             'purchases' => $withCosts ? $this->purchaseMetrics($storeId, $from, $to) : null,
             // «صافي الربح»: what the period earned past the goods' cost and the running costs.
             'profit' => $withCosts ? $this->profitMetrics($storeId, $clock, $from, $to) : null,
+            // «التحصيل حسب الحساب»: where the money of the period went (owner / manager).
+            'money_in' => $withCosts ? $this->moneyIn($storeId, $from, $to) : null,
             'insights' => $insights,
             'customers' => $customerMetrics,
             'invoices' => [
@@ -207,6 +209,46 @@ class DashboardService
             'net' => $net,
             'uncosted_lines' => $uncosted,
         ];
+    }
+
+    /**
+     * Money taken in the period, by payment method and by the store's account it went to: what was
+     * paid at the till on the period's sales plus the debt repayments. A transfer recorded before
+     * accounts were kept has `account: null`. Largest first.
+     *
+     * @return list<array{method: string, account: ?array{id: int, name: ?string, identifier: ?string}, sales: string, repayments: string, total: string}>
+     */
+    private function moneyIn(int $storeId, CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $sales = $this->invoicesBetween($storeId, $from, $to)
+            ->where('source', 'sale')
+            ->where('paid_amount', '>', 0)
+            ->get(['payment_method', 'receiving_account_id', 'account_snapshot_name', 'account_snapshot_identifier', 'paid_amount'])
+            ->map(fn(Invoice $i) => [$i->payment_method ?? 'cash', $i->receiving_account_id, $i->account_snapshot_name, $i->account_snapshot_identifier, 'sales', $i->paid_amount]);
+
+        $repayments = $this->collectedBetween($storeId, $from, $to)
+            ->get(['method', 'receiving_account_id', 'account_snapshot_name', 'account_snapshot_identifier', 'amount'])
+            ->map(fn(Payment $p) => [$p->method ?? 'cash', $p->receiving_account_id, $p->account_snapshot_name, $p->account_snapshot_identifier, 'repayments', $p->amount]);
+
+        $rows = [];
+        foreach ($sales->concat($repayments) as [$method, $accountId, $name, $identifier, $kind, $amount]) {
+            // Cash never has an account; a transfer is kept apart per account.
+            $key = $method === 'cash' ? 'cash' : $method . ':' . ($accountId ?? '-');
+            $rows[$key] ??= [
+                'method' => $method,
+                'account' => $method === 'cash' || $accountId === null ? null : ['id' => (int) $accountId, 'name' => $name, 'identifier' => $identifier],
+                'sales' => '0.00',
+                'repayments' => '0.00',
+                'total' => '0.00',
+            ];
+            $rows[$key][$kind] = Money::add($rows[$key][$kind], $amount);
+            $rows[$key]['total'] = Money::add($rows[$key]['total'], $amount);
+        }
+
+        $rows = array_values($rows);
+        usort($rows, fn(array $a, array $b) => Money::compare($b['total'], $a['total']));
+
+        return $rows;
     }
 
     /** Cost per piece (or kg) of a sold line: its snapshot, else the product's cost now. */

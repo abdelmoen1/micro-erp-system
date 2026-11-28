@@ -1368,5 +1368,11 @@
   "payAccount": "Account the transfer arrived on",
   "payAccountPick": "Choose the account (optional)",
   "payAccountChange": "Change",
-  "rxRequired": "Choose the account the money was sent to before completing the sale."
+  "rxRequired": "Choose the account the money was sent to before completing the sale.",
+  "payAccountRequired": "Choose the account (required)",
+  "payAccountMissing": "Choose the account the transfer arrived on before confirming.",
+  "homeByAccount": "Money in by account",
+  "homeByAccountNote": "Sales {sales} · debts {debts}",
+  "homeByAccountNone": "Nothing collected yet today.",
+  "homeAccountUnknown": "No account named"
 }

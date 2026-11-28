@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -50,8 +52,11 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
   bool _full = true;
   String _method = paymentMethods.first;
 
-  /// The store's account a transfer arrived on (optional), picked like at checkout.
+  /// The store's account a transfer arrived on, picked like at checkout. Required for a transfer.
   Map<String, dynamic>? _account;
+
+  /// «تأكيد» was pressed on a transfer without its account: the row turns red.
+  bool _accountMissing = false;
   _Phase _phase = _Phase.form;
   String? _error;
   PaymentReceipt? _receipt;
@@ -60,6 +65,28 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
 
   int? get _accountId => _method == 'cash' ? null : (_account?['id'] as num?)?.toInt();
 
+  @override
+  void initState() {
+    super.initState();
+    // PalPay is the default method: its account is filled in when the store has only one.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_autoPickAccount(_method));
+    });
+  }
+
+  /// One account for [method]: chosen for the cashier. Several, or offline with none saved: the
+  /// cashier picks, and «تأكيد» asks for it.
+  Future<void> _autoPickAccount(String method) async {
+    if (method == 'cash' || _account != null) return;
+    try {
+      final accounts = await ref.read(saleRepositoryProvider).receivingAccounts(method);
+      if (!mounted || accounts.length != 1 || _method != method || _account != null) return;
+      setState(() => _account = accounts.single);
+    } on Object {
+      // Not reachable: the row stays empty.
+    }
+  }
+
   Future<void> _pickAccount(AppLocalizations t) async {
     final account = await showReceivingAccountPicker(
       context,
@@ -67,7 +94,12 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
       providerLabel: methodLabel(t, _method),
       selectedId: _accountId,
     );
-    if (account != null && mounted) setState(() => _account = account);
+    if (account != null && mounted) {
+      setState(() {
+        _account = account;
+        _accountMissing = false;
+      });
+    }
   }
 
   @override
@@ -96,6 +128,12 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
   Future<void> _submit(AppLocalizations t) async {
     final value = _value;
     if (value == null || value > widget.remaining) return;
+    // A transfer is never recorded without the account it arrived on: the picker opens first.
+    if (_method != 'cash' && _accountId == null && _phase != _Phase.uncertain) {
+      setState(() => _accountMissing = true);
+      await _pickAccount(t);
+      return;
+    }
     final keys = ref.read(idempotencyKeyStoreProvider);
     final key = await keys.keyFor(_operationId);
     // A key already sent once must keep its exact body (a pay-all has no amount).
@@ -328,10 +366,16 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
                       // Another method: the account picked for the old one no longer applies.
                       onSelected: busy
                           ? null
-                          : (_) => setState(() {
-                              if (_method != method) _account = null;
-                              _method = method;
-                            }),
+                          : (_) {
+                              setState(() {
+                                if (_method != method) {
+                                  _account = null;
+                                  _accountMissing = false;
+                                }
+                                _method = method;
+                              });
+                              unawaited(_autoPickAccount(method));
+                            },
                     ),
                 ],
               ),
@@ -343,12 +387,26 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
                     : Padding(
                         key: const ValueKey('payment.accountSlot'),
                         padding: const EdgeInsets.only(top: 12),
-                        child: _AccountRow(
-                          label: t.payAccount,
-                          account: _account,
-                          pickLabel: t.payAccountPick,
-                          changeLabel: t.payAccountChange,
-                          onTap: busy ? null : () => _pickAccount(t),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _AccountRow(
+                              label: t.payAccount,
+                              account: _account,
+                              pickLabel: t.payAccountRequired,
+                              changeLabel: t.payAccountChange,
+                              missing: _accountMissing && _account == null,
+                              onTap: busy ? null : () => _pickAccount(t),
+                            ),
+                            if (_accountMissing && _account == null) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                t.payAccountMissing,
+                                key: const Key('payment.accountMissing'),
+                                style: TextStyle(fontSize: 14, color: StatusTone.error.fg),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
               ),
@@ -398,6 +456,7 @@ class _AccountRow extends StatelessWidget {
     required this.pickLabel,
     required this.changeLabel,
     required this.onTap,
+    this.missing = false,
   });
 
   final String label;
@@ -405,6 +464,7 @@ class _AccountRow extends StatelessWidget {
   final String pickLabel;
   final String changeLabel;
   final VoidCallback? onTap;
+  final bool missing;
 
   @override
   Widget build(BuildContext context) {
@@ -413,7 +473,14 @@ class _AccountRow extends StatelessWidget {
       color: picked == null ? HisbahColors.raised : HisbahColors.primaryTint,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(HisbahRadius.field),
-        side: BorderSide(color: picked == null ? HisbahColors.borderStrong : HisbahColors.primaryOutline),
+        side: BorderSide(
+          color: missing
+              ? StatusTone.error.fg
+              : picked == null
+              ? HisbahColors.borderStrong
+              : HisbahColors.primaryOutline,
+          width: missing ? 2 : 1,
+        ),
       ),
       child: InkWell(
         key: const Key('payment.account'),

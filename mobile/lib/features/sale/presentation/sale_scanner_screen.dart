@@ -10,6 +10,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/camera_tokens.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../more/presentation/more_widgets.dart' show showNote;
 import '../../products/domain/product.dart';
 import '../../scanner/application/lookup_controller.dart';
 import '../../scanner/application/scan_cue.dart';
@@ -19,6 +20,7 @@ import '../../scanner/presentation/scan_frame.dart';
 import '../../scanner/presentation/scanner_screen.dart';
 import '../../shell/app_shell.dart';
 import '../application/cart_controller.dart';
+import '../application/held_carts.dart';
 import '../domain/cart.dart';
 import 'cart_widgets.dart';
 import 'checkout_screen.dart';
@@ -269,6 +271,18 @@ class _SaleScannerScreenState extends ConsumerState<SaleScannerScreen>
     if (mounted) _releaseWhenOnTop('checkout');
   }
 
+  /// «علّق»: this customer's cart waits at the till under its own number; the camera stays open
+  /// and empty for the next one.
+  void _holdCart() {
+    if (_leaving || ref.read(cartControllerProvider).isEmpty) return;
+    final t = AppLocalizations.of(context);
+    final held = ref.read(heldCartsProvider.notifier).hold();
+    _show(null);
+    setState(() => _justId = null);
+    Haptics.success();
+    showNote(context, t.holdDone(held.label.isNotEmpty ? held.label : t.heldUnnamed(held.number)));
+  }
+
   void _close() => Navigator.of(context).pop();
 
   @override
@@ -358,6 +372,7 @@ class _SaleScannerScreenState extends ConsumerState<SaleScannerScreen>
                               linesLabel: t.linesCount(cart.lines.length),
                               total: cart.total,
                               onCheckout: cart.isEmpty ? null : _checkout,
+                              onHold: cart.isEmpty ? null : _holdCart,
                             ),
                           ),
                         ),
@@ -617,12 +632,16 @@ class _CheckoutBar extends StatelessWidget {
     required this.linesLabel,
     required this.total,
     required this.onCheckout,
+    required this.onHold,
   });
 
   final double bottomInset;
   final String linesLabel;
   final Money total;
   final VoidCallback? onCheckout;
+
+  /// «علّق»: the cart waits at the till and the camera keeps going.
+  final VoidCallback? onHold;
 
   @override
   Widget build(BuildContext context) {
@@ -637,7 +656,7 @@ class _CheckoutBar extends StatelessWidget {
         children: [
           // Fixed shares, so a long total or large text never squeezes the other side into wrapping.
           Expanded(
-            flex: 5,
+            flex: 4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -660,9 +679,27 @@ class _CheckoutBar extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           Expanded(
-            flex: 6,
+            flex: 3,
+            child: SizedBox(
+              height: 56,
+              child: OutlinedButton.icon(
+                key: const Key('scanner.hold'),
+                onPressed: onHold,
+                icon: const Icon(Icons.pause_circle_outline_rounded, size: 20),
+                label: Text(t.holdCart, maxLines: 1, overflow: TextOverflow.ellipsis),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 56),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  backgroundColor: HisbahColors.surface,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 5,
             child: SizedBox(
               height: 56,
               child: FilledButton.icon(

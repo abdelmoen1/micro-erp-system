@@ -16,6 +16,7 @@ import '../more/presentation/more_widgets.dart' show pushScreen;
 import '../products/presentation/stock_lists_screen.dart';
 import '../returns/presentation/period_list.dart';
 import '../returns/presentation/returns_screen.dart';
+import '../sale/presentation/checkout_screen.dart' show paymentMethodIcon, paymentMethodLabel;
 import '../sale/presentation/sale_detail_screen.dart';
 import '../sale/presentation/sales_history_screen.dart';
 import '../shell/app_shell.dart';
@@ -151,6 +152,16 @@ class _Dashboard extends StatelessWidget {
                 tone: StatusTone.warning,
                 onTap: () => pushScreen<void>(context, const ReturnsScreen(period: ListPeriod.today)),
               ),
+            ),
+          ),
+        ],
+        if (today.moneyIn case final rows?) ...[
+          const SizedBox(height: 22),
+          _step(
+            4,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [_SectionTitle(t.homeByAccount), const SizedBox(height: 10), _MoneyIn(rows: rows)],
             ),
           ),
         ],
@@ -328,6 +339,88 @@ class _TodayCard extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// «التحصيل حسب الحساب»: for the owner, where today's money is (the drawer, PalPay, Jawwal Pay, the
+/// bank) and which of the store's accounts, from sales and debts together.
+class _MoneyIn extends StatelessWidget {
+  const _MoneyIn({required this.rows});
+
+  final List<MoneyIn> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return DecoratedBox(
+      key: const Key('home.moneyIn'),
+      decoration: BoxDecoration(
+        color: HisbahColors.surface,
+        borderRadius: BorderRadius.circular(HisbahRadius.card),
+        border: Border.all(color: HisbahColors.border),
+      ),
+      child: rows.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(t.homeByAccountNone, style: const TextStyle(color: HisbahColors.inkMuted)),
+            )
+          : Column(
+              children: [
+                for (var i = 0; i < rows.length; i++)
+                  Container(
+                    key: Key('home.moneyIn.$i'),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      border: i == 0 ? null : const Border(top: BorderSide(color: HisbahColors.border)),
+                    ),
+                    child: Row(
+                      children: [
+                        Builder(
+                          builder: (_) {
+                            final (icon, color) = paymentMethodIcon(rows[i].method);
+                            return Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: .1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(icon, size: 20, color: color),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                rows[i].method == 'cash'
+                                    ? paymentMethodLabel(t, 'cash')
+                                    : '${paymentMethodLabel(t, rows[i].method)} · ${rows[i].accountName ?? t.homeAccountUnknown}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                              ),
+                              Text(
+                                t.homeByAccountNote(formatShekel(rows[i].sales), formatShekel(rows[i].repayments)),
+                                style: const TextStyle(fontSize: 12, color: HisbahColors.inkMuted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _Amount(
+                          rows[i].total,
+                          count: true,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: HisbahColors.ink),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }

@@ -4068,4 +4068,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get payAccountChange => 'تغيير';
+
+  @override
+  String get payAccountRequired => 'اختر الحساب (مطلوب)';
+
+  @override
+  String get payAccountMissing =>
+      'اختر الحساب الذي وصل عليه التحويل قبل التأكيد.';
+
+  @override
+  String get homeByAccount => 'التحصيل حسب الحساب';
+
+  @override
+  String homeByAccountNote(String sales, String debts) {
+    return 'مبيعات $sales · ديون $debts';
+  }
+
+  @override
+  String get homeByAccountNone => 'لم يُحصَّل شيء اليوم بعد.';
+
+  @override
+  String get homeAccountUnknown => 'بدون حساب محدد';
 }

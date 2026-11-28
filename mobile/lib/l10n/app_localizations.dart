@@ -7189,6 +7189,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تغيير'**
   String get payAccountChange;
+
+  /// No description provided for @payAccountRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحساب (مطلوب)'**
+  String get payAccountRequired;
+
+  /// No description provided for @payAccountMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحساب الذي وصل عليه التحويل قبل التأكيد.'**
+  String get payAccountMissing;
+
+  /// No description provided for @homeByAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحصيل حسب الحساب'**
+  String get homeByAccount;
+
+  /// No description provided for @homeByAccountNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات {sales} · ديون {debts}'**
+  String homeByAccountNote(String sales, String debts);
+
+  /// No description provided for @homeByAccountNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحصَّل شيء اليوم بعد.'**
+  String get homeByAccountNone;
+
+  /// No description provided for @homeAccountUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون حساب محدد'**
+  String get homeAccountUnknown;
 }
 
 class _AppLocalizationsDelegate

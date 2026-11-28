@@ -4101,4 +4101,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payAccountChange => 'Change';
+
+  @override
+  String get payAccountRequired => 'Choose the account (required)';
+
+  @override
+  String get payAccountMissing =>
+      'Choose the account the transfer arrived on before confirming.';
+
+  @override
+  String get homeByAccount => 'Money in by account';
+
+  @override
+  String homeByAccountNote(String sales, String debts) {
+    return 'Sales $sales · debts $debts';
+  }
+
+  @override
+  String get homeByAccountNone => 'Nothing collected yet today.';
+
+  @override
+  String get homeAccountUnknown => 'No account named';
 }

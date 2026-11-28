@@ -2428,5 +2428,12 @@
   "payAccount": "الحساب الذي وصل عليه التحويل",
   "payAccountPick": "اختر الحساب (اختياري)",
   "payAccountChange": "تغيير",
-  "rxRequired": "اختر الحساب الذي حُوّل إليه المبلغ قبل إتمام البيع."
+  "rxRequired": "اختر الحساب الذي حُوّل إليه المبلغ قبل إتمام البيع.",
+  "payAccountRequired": "اختر الحساب (مطلوب)",
+  "payAccountMissing": "اختر الحساب الذي وصل عليه التحويل قبل التأكيد.",
+  "homeByAccount": "التحصيل حسب الحساب",
+  "homeByAccountNote": "مبيعات {sales} · ديون {debts}",
+  "@homeByAccountNote": {"placeholders":{"sales":{"type":"String"},"debts":{"type":"String"}}},
+  "homeByAccountNone": "لم يُحصَّل شيء اليوم بعد.",
+  "homeAccountUnknown": "بدون حساب محدد"
 }
