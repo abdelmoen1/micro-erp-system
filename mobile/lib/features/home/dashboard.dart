@@ -33,6 +33,7 @@ class TodayDashboard {
     this.purchasesTotal,
     this.owedToSuppliers = '0.00',
     this.profit,
+    this.moneyIn,
   });
 
   factory TodayDashboard.fromJson(Map<String, dynamic> json) {
@@ -74,8 +75,14 @@ class TodayDashboard {
       purchasesTotal: purchases?['total'] as String?,
       owedToSuppliers: '${purchases?['owed_to_suppliers'] ?? '0.00'}',
       profit: json['profit'] is Map<String, dynamic> ? NetProfit.fromJson(json['profit'] as Map<String, dynamic>) : null,
+      moneyIn: json['money_in'] is List
+          ? [for (final row in json['money_in'] as List) MoneyIn.fromJson(row as Map<String, dynamic>)]
+          : null,
     );
   }
+
+  /// Where today's money went, by method and the store's account; null for staff phones.
+  final List<MoneyIn>? moneyIn;
 
   /// Null for an employee, or from a server without the figure: Home then shows the collections.
   final NetProfit? profit;
@@ -154,6 +161,30 @@ class NetProfit {
   final int uncostedLines;
 
   bool get isLoss => net.startsWith('-');
+}
+
+/// Money taken by one method into one account (cash has none): paid at the till plus debts repaid.
+class MoneyIn {
+  const MoneyIn({required this.method, required this.sales, required this.repayments, required this.total, this.accountName});
+
+  factory MoneyIn.fromJson(Map<String, dynamic> json) {
+    final account = json['account'] as Map<String, dynamic>?;
+    return MoneyIn(
+      method: json['method'] as String? ?? 'cash',
+      accountName: account?['name'] as String?,
+      sales: '${json['sales'] ?? '0.00'}',
+      repayments: '${json['repayments'] ?? '0.00'}',
+      total: '${json['total'] ?? '0.00'}',
+    );
+  }
+
+  final String method;
+
+  /// Null for cash, or for a transfer recorded before accounts were kept.
+  final String? accountName;
+  final String sales;
+  final String repayments;
+  final String total;
 }
 
 class RecentInvoice {

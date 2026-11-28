@@ -74,6 +74,40 @@ class TransferSaleAccountTest extends TestCase
         $this->assertDatabaseCount('invoices', 0);
     }
 
+    public function test_home_shows_where_the_days_money_went_by_method_and_account(): void
+    {
+        $this->sell(['payment_method' => 'cash'])->assertCreated();
+        $this->sell(['payment_method' => 'palpay', 'receiving_account_id' => $this->palpay->id])->assertCreated();
+        $this->sell(['payment_method' => 'palpay', 'receiving_account_id' => $this->palpay->id])->assertCreated();
+        // An older app's transfer, with no account named.
+        $this->sell(['payment_method' => 'jawwal_pay'])->assertCreated();
+
+        $customer = $this->makeCustomer($this->store);
+        $this->makeCreditInvoice($this->store, $customer, '100.00');
+        $this->actingAs($this->owner, 'sanctum')->postJson("/api/v1/customers/{$customer->id}/debts/pay-all", [
+            'method' => 'palpay', 'amount' => '40.00', 'receiving_account_id' => $this->palpay->id,
+        ], $this->idem())->assertCreated();
+
+        $rows = $this->actingAs($this->owner, 'sanctum')->getJson('/api/v1/dashboard?period=today')->assertOk()->json('data.money_in');
+
+        $this->assertSame([
+            [
+                'method' => 'palpay',
+                'account' => ['id' => $this->palpay->id, 'name' => 'حساب المحل', 'identifier' => '0599000000'],
+                'sales' => '20.00',
+                'repayments' => '40.00',
+                'total' => '60.00',
+            ],
+            ['method' => 'cash', 'account' => null, 'sales' => '10.00', 'repayments' => '0.00', 'total' => '10.00'],
+            ['method' => 'jawwal_pay', 'account' => null, 'sales' => '10.00', 'repayments' => '0.00', 'total' => '10.00'],
+        ], $rows);
+
+        // Staff phones do not get it.
+        $this->assertNull(
+            $this->actingAs($this->makeUser($this->store, 'employee'), 'sanctum')->getJson('/api/v1/dashboard?period=today')->json('data.money_in'),
+        );
+    }
+
     public function test_cash_never_names_an_account_and_older_apps_still_sell(): void
     {
         $this->sell(['payment_method' => 'cash', 'receiving_account_id' => $this->palpay->id])

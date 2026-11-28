@@ -18,9 +18,10 @@ import '../domain/goods.dart';
 import 'goods_item_screen.dart';
 import 'supplier_screens.dart' show fullTime;
 
-/// «تسجيل بضاعة». True when a delivery was recorded.
-Future<bool> openGoodsFlow(BuildContext context) async {
-  final done = await pushScreen<bool>(context, const GoodsFlowScreen());
+/// «تسجيل بضاعة». True when a delivery was recorded. With [barcode] (a code the till did not
+/// know), the first item opens at once with that code.
+Future<bool> openGoodsFlow(BuildContext context, {String? barcode}) async {
+  final done = await pushScreen<bool>(context, GoodsFlowScreen(barcode: barcode));
   return done ?? false;
 }
 
@@ -30,7 +31,10 @@ enum _Step { items, supplier, invoice }
 /// is saved on the supplier's account and shown as an invoice; payments are recorded there.
 /// Totals are computed here for the screen and again by the server; nobody types them.
 class GoodsFlowScreen extends ConsumerStatefulWidget {
-  const GoodsFlowScreen({super.key});
+  const GoodsFlowScreen({super.key, this.barcode});
+
+  /// Scanned at the till and unknown to the store: the first item starts with it.
+  final String? barcode;
 
   @override
   ConsumerState<GoodsFlowScreen> createState() => _GoodsFlowScreenState();
@@ -57,6 +61,12 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
   void initState() {
     super.initState();
     _loadSuppliers();
+    final barcode = widget.barcode;
+    if (barcode != null && barcode.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _addCode(ProductCodeData(barcode: barcode));
+      });
+    }
   }
 
   @override
@@ -85,11 +95,16 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
   }
 
   Future<void> _scan() async {
-    final navigator = Navigator.of(context);
     final raw = await scanProductCode(context);
     if (raw == null || !mounted) return;
     final data = parseProductCode(raw);
-    final code = data is ProductCodeData ? data : null;
+    await _addCode(data is ProductCodeData ? data : null);
+  }
+
+  /// One scanned (or till-passed) code: the item screen, with what the store or the shared
+  /// catalog already knows about it.
+  Future<void> _addCode(ProductCodeData? code) async {
+    final navigator = Navigator.of(context);
     final barcode = code?.barcode;
 
     final repeated = barcode == null ? -1 : _lines.indexWhere((l) => l.barcode == barcode);

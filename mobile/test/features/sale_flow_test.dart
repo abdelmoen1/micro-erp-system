@@ -7,6 +7,8 @@ import 'package:smartshop/app.dart';
 import 'package:smartshop/core/providers.dart';
 import 'package:smartshop/core/storage/key_value_store.dart';
 import 'package:smartshop/features/auth/data/auth_repository.dart';
+import 'package:smartshop/features/goods/presentation/goods_flow.dart';
+import 'package:smartshop/features/goods/presentation/goods_item_screen.dart';
 import 'package:smartshop/features/sale/presentation/checkout_screen.dart';
 import 'package:smartshop/features/sale/presentation/receipt_screen.dart';
 import 'package:smartshop/features/scanner/application/lookup_controller.dart' show cameraPermissionsProvider, barcodeCameraFactoryProvider;
@@ -459,6 +461,50 @@ void main() {
       await tap(tester, 'saleScan.close');
       expect(scannerOpen(), isFalse);
       expect(textOf(tester, 'cart.total'), '₪ 6.00');
+    });
+
+    testWidgets('«علّق» beside «إتمام البيع» holds the cart; the camera stays open for the next one', (tester) async {
+      api.onSequence('GET /products/lookup', [lookup(milk), lookup(bread)]);
+      await pumpApp(tester);
+      await scan(tester, milkCode);
+      expect(find.byKey(const Key('scanner.hold')), findsOneWidget);
+
+      await tap(tester, 'scanner.hold');
+      expect(scannerOpen(), isTrue, reason: 'holding never leaves the camera');
+      expect(find.byKey(const Key('cart.line.7')), findsNothing);
+      expect(find.text('عُلّقت فاتورة زبون 1'), findsOneWidget);
+
+      await scan(tester, '6223000111111');
+      expect(find.byKey(const Key('cart.line.8')), findsOneWidget);
+      expect(cameras.single.pauses, 0, reason: 'the camera kept reading');
+
+      // Back on the sale tab the held cart waits in the grid under its number.
+      await tap(tester, 'saleScan.close');
+      expect(find.text('زبون 1'), findsOneWidget);
+    });
+
+    testWidgets('an owner\'s unknown barcode opens goods receiving with that code', (tester) async {
+      api.on('GET /products/lookup', envelope(404, 'NOT_FOUND'));
+      api.on('GET /products/catalog-lookup', const FakeResponse(200, {'data': {'product': null, 'catalog_product': null}}));
+      api.on('GET /suppliers', const FakeResponse(200, {'data': <Object>[]}));
+      await pumpApp(tester, role: 'owner');
+
+      await scan(tester, '6290000000017');
+      expect(find.byType(GoodsItemScreen), findsOneWidget, reason: 'cartons, pieces and price, then the supplier');
+      expect(
+        find.descendant(of: find.byKey(const Key('goodsItem.scanned')), matching: find.text('6 290000 000017')),
+        findsOneWidget,
+      );
+      expect(api.requestsTo('POST /products'), isEmpty, reason: 'no product is made without its delivery');
+
+      // Left without saving: back on the camera, the code stays unknown and nothing was added.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(GoodsFlowScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(scannerOpen(), isTrue);
+      expect(find.byKey(const Key('cart.feedback.unknown')), findsOneWidget);
     });
 
     testWidgets('«إتمام البيع» only opens payment; the camera holds until «بيع جديد», then reads again', (tester) async {
