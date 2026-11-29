@@ -82,7 +82,7 @@ class DemoStoreBuilder
     /** @var list<int> indexes into $products, sold most of the time */
     private array $popular = [];
 
-    /** @var list<int> popular items left low on purpose (no restock in the last two weeks) */
+    /** @var list<int> popular items left low on purpose: one small delivery, never restocked */
     private array $keptLow = [];
 
     /** @var list<array<string, mixed>> */
@@ -250,13 +250,13 @@ class DemoStoreBuilder
         return array_keys(array_filter($this->products, fn(array $p) => $p['supplier'] === $supplier));
     }
 
-    /** Popular items running low are ordered again from their supplier, except the few kept low. */
+    /** Popular items running low are ordered again from their supplier; the few kept low never are. */
     private function restock(CarbonImmutable $day, int $offset): void
     {
         $bySupplier = [];
         foreach ($this->popular as $i) {
             $product = $this->products[$i];
-            if ($offset <= 14 && in_array($i, $this->keptLow, true)) {
+            if (in_array($i, $this->keptLow, true)) {
                 continue;
             }
             if (Quantity::compare($product['stock'], $this->reorderLevel($product)) < 0) {

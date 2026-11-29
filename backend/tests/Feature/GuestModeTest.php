@@ -156,7 +156,7 @@ class GuestModeTest extends TestCase
 
         // The few popular items left low on purpose show; the shelf is not a wall of warnings.
         $low = $this->asToken($token)->getJson('/api/v1/alerts')->assertOk()->json('data.stock.low_count');
-        $this->assertGreaterThanOrEqual(1, $low);
+        $this->assertGreaterThanOrEqual(3, $low);
         $this->assertLessThanOrEqual(12, $low);
     }
 
