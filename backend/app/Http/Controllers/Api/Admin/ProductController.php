@@ -34,6 +34,7 @@ class ProductController extends Controller
         $status = $filters['status'] ?? 'all';
 
         $products = Product::query()
+            ->whereHas('store', fn($s) => $s->real())
             ->with(['store', 'catalogProduct'])
             ->when($filters['store_id'] ?? null, fn($query, int $id) => $query->where('store_id', $id))
             ->when($filters['catalog_product_id'] ?? null, fn($query, int $id) => $query->where('catalog_product_id', $id))
@@ -64,10 +65,12 @@ class ProductController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
-        $active = fn($query) => $query->where('status', Product::STATUS_ACTIVE);
+        // Guest sample stores carry the whole catalog at copied prices: they never count.
+        $real = fn($query) => $query->whereHas('store', fn($s) => $s->real());
+        $active = fn($query) => $real($query)->where('status', Product::STATUS_ACTIVE);
 
         $items = CatalogProduct::query()
-            ->withCount(['products as stores_count', 'products as active_stores_count' => $active])
+            ->withCount(['products as stores_count' => $real, 'products as active_stores_count' => $active])
             ->withMin(['products as price_min' => $active], 'selling_price')
             ->withMax(['products as price_max' => $active], 'selling_price')
             ->when($filters['search'] ?? null, function ($query, string $search) {
@@ -89,6 +92,7 @@ class ProductController extends Controller
     public function catalog(CatalogProduct $catalogProduct)
     {
         $offers = $catalogProduct->products()
+            ->whereHas('store', fn($s) => $s->real())
             ->with('store')
             ->orderBy('selling_price')
             ->orderBy('store_id')

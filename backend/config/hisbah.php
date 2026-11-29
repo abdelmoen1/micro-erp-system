@@ -25,6 +25,13 @@ return [
     // An owner's "close my store" request: days before the store and its data are deleted.
     'deletion_grace_days' => (int) env('HISBAH_DELETION_GRACE_DAYS', 14),
 
+    // Guest mode (DemoStoreService): how long a visitor's sample store lives, and how many may exist
+    // at once (a cap against someone creating stores in a loop).
+    'demo' => [
+        'hours' => (int) env('HISBAH_DEMO_HOURS', 72),
+        'max_active' => (int) env('HISBAH_DEMO_MAX_ACTIVE', 300),
+    ],
+
     // Support number shown on the WEBSITE's "subscription expired" screen (digits only). The Android
     // app never shows it (Google Play consumption-only build).
     'support_whatsapp' => preg_replace('/\D+/', '', (string) env('SUPPORT_WHATSAPP', '')) ?: null,

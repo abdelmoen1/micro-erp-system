@@ -75,8 +75,10 @@ class SessionController extends Notifier<SessionState> {
     try {
       state = _signedIn(await repo.me());
     } on Unauthenticated {
+      // A guest's sample store ends after a few days: back to the start, not «session expired».
+      final guest = (await repo.cachedUser())?.isGuest ?? false;
       await repo.clearLocalSession();
-      state = const SignedOut(reason: SignedOutReason.sessionExpired);
+      state = guest ? const SignedOut() : const SignedOut(reason: SignedOutReason.sessionExpired);
     } on UserInactive {
       await repo.clearLocalSession();
       state = const AccountBlocked(storeMissing: false);
@@ -117,6 +119,11 @@ class SessionController extends Notifier<SessionState> {
   /// Validation, throttling and network failures are rethrown for the registration screen.
   Future<void> register(Map<String, String> fields) async {
     state = _signedIn(await ref.read(authRepositoryProvider).register(fields));
+  }
+
+  /// «جرّب كضيف»: signs in to a new sample store (the server fills it with a month of data).
+  Future<void> startGuest() async {
+    state = _signedIn(await ref.read(authRepositoryProvider).startGuest());
   }
 
   /// The account changed on the server (a new sign-in number): keep the session, show the new data.
@@ -162,6 +169,9 @@ class SessionController extends Notifier<SessionState> {
       state = const AccountBlocked(storeMissing: false);
     } else if (failure is StoreSuspended) {
       state = const AccountBlocked(storeMissing: false, storeSuspended: true);
+    } else if (current is SignedIn && current.user.isGuest) {
+      // The sample store's time ran out while it was open.
+      state = const SignedOut();
     } else if (current is SignedIn) {
       state = SignedOut(reason: SignedOutReason.sessionExpired, previousUserId: current.user.id);
     } else if (current is! SignedOut) {

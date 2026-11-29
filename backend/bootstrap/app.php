@@ -46,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'platform.admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
             'subscribed' => \App\Http\Middleware\EnsureStoreSubscription::class,
             'entitled' => \App\Http\Middleware\EnsureStoreEntitlement::class,
+            'real.store' => \App\Http\Middleware\EnsureRealStore::class,
         ]);
 
         // Admin routes refuse non-admins before {store} is resolved: no 404/403 difference to probe ids with.

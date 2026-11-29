@@ -33,10 +33,11 @@ FakeResponse envelope(
 );
 
 /// [hasAccess] false: the store's trial or subscription has ended (`store.has_access`).
-Map<String, dynamic> userJson({int id = 1, String role = 'owner', bool hasAccess = true}) => {
+/// [guest]: a guest's sample shop (`store.is_demo`, POST /guest): no phone.
+Map<String, dynamic> userJson({int id = 1, String role = 'owner', bool hasAccess = true, bool guest = false}) => {
   'id': id,
-  'name': 'Demo $role',
-  'phone': '0599000001',
+  'name': guest ? 'ضيف' : 'Demo $role',
+  'phone': guest ? null : '0599000001',
   'role': role,
   'status': 'active',
   'store_id': 1,
@@ -48,6 +49,7 @@ Map<String, dynamic> userJson({int id = 1, String role = 'owner', bool hasAccess
     'has_access': hasAccess,
     'subscription_state': hasAccess ? 'trial' : 'inactive',
     'trial_ends_at': '2026-10-20T08:00:00.000000Z',
+    'is_demo': guest,
   },
 };
 
@@ -58,8 +60,8 @@ FakeResponse loginOk({int id = 1, String role = 'owner', bool hasAccess = true})
   'meta': {'currency': 'ILS'},
 });
 
-FakeResponse meOk({int id = 1, String role = 'owner', bool hasAccess = true}) => FakeResponse(200, {
-  'user': userJson(id: id, role: role, hasAccess: hasAccess),
+FakeResponse meOk({int id = 1, String role = 'owner', bool hasAccess = true, bool guest = false}) => FakeResponse(200, {
+  'user': userJson(id: id, role: role, hasAccess: hasAccess, guest: guest),
   'meta': {'currency': 'ILS'},
 });
 

@@ -224,6 +224,16 @@ class OfflineStore {
     });
   }
 
+  /// Guest mode: the sample shop is deleted, so what [userId] queued there goes too (and its
+  /// effects on the cached stock and balances).
+  Future<void> dropQueueOf(int userId) async {
+    final db = await _database;
+    await db.transaction((txn) async {
+      await txn.rawDelete('DELETE FROM effects WHERE seq IN (SELECT seq FROM outbox WHERE user_id = ?)', [userId]);
+      await txn.delete('outbox', where: 'user_id = ?', whereArgs: [userId]);
+    });
+  }
+
   // ---- catalog cache (sync-down) ----
 
   Future<void> upsertProducts(List<Map<String, dynamic>> rows) async {

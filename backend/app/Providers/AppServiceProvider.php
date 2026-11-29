@@ -60,6 +60,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('reg:' . $request->ip() . '|' . $number($request)),
             Limit::perMinute(30)->by('reg-ip:' . $request->ip()),
         ]);
+        // Each guest store is a month of sample rows. Many phones in Gaza share one carrier address,
+        // so the per-address limit is loose; config hisbah.demo.max_active caps the total.
+        RateLimiter::for('guest', fn(Request $request) => [
+            Limit::perHour(20)->by('guest-ip:' . $request->ip()),
+            Limit::perMinute(3)->by('guest-burst:' . $request->ip()),
+        ]);
         // SMS codes cost real messages: a burst limit on top of OtpService's per-number limits.
         RateLimiter::for('otp', fn(Request $request) => [
             Limit::perMinute(3)->by('otp:' . $request->ip() . '|' . $number($request)),

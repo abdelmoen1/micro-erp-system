@@ -26,7 +26,7 @@ Schedule::command('idempotency:prune')->daily();
 // website) and as an audit row; SMS/WhatsApp delivery needs a configured gateway (not wired).
 Artisan::command('hisbah:subscription-reminders', function (\App\Services\AuditService $audit) {
     $sent = 0;
-    \App\Models\Store::query()->whereNull('deletion_scheduled_for')->where('status', \App\Models\Store::STATUS_ACTIVE)
+    \App\Models\Store::query()->real()->whereNull('deletion_scheduled_for')->where('status', \App\Models\Store::STATUS_ACTIVE)
         ->chunkById(200, function ($stores) use ($audit, &$sent) {
             foreach ($stores as $store) {
                 $ends = $store->accessEndsAt();
@@ -46,6 +46,12 @@ Artisan::command('hisbah:process-deletions', function (\App\Services\AccountDele
     $this->info('Stores deleted: ' . $deletion->processDue() . '.');
 })->purpose('Delete stores whose owner-requested closure date has passed');
 
+// Guest mode: sample stores whose time is up (the guest never came back to leave).
+Artisan::command('hisbah:prune-demo-stores', function (\App\Services\Demo\DemoStoreService $demo) {
+    $this->info('Demo stores deleted: ' . $demo->prune() . '.');
+})->purpose('Delete guest sample stores whose time has ended');
+
+Schedule::command('hisbah:prune-demo-stores')->hourly();
 Schedule::command('hisbah:subscription-reminders')->hourly();
 Schedule::command('hisbah:process-deletions')->hourly();
 

@@ -39,6 +39,7 @@ class StoreController extends Controller
         ]);
 
         $stores = Store::query()
+            ->real()
             ->with('owner')
             ->withCount(['users', 'products'])
             ->when($filters['search'] ?? null, function ($query, string $search) {

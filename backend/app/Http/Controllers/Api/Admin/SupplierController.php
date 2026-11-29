@@ -28,6 +28,7 @@ class SupplierController extends Controller
         ]);
 
         $suppliers = Supplier::query()
+            ->whereHas('store', fn($s) => $s->real())
             ->with('store')
             ->withBalance()
             ->withMax('invoices as last_purchase_at', 'created_at')

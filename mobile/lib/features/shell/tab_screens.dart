@@ -28,6 +28,7 @@ import '../sync/application/sync_engine.dart';
 import '../sync/presentation/sync_screen.dart';
 import '../goods/presentation/purchases_screen.dart';
 import '../goods/presentation/supplier_screens.dart';
+import '../guest/guest_mode.dart';
 import '../guide/usage_guide.dart';
 import '../products/presentation/stock_lists_screen.dart';
 import '../returns/presentation/returns_screen.dart';
@@ -281,11 +282,14 @@ class _MoreTab extends ConsumerWidget {
                   children: [
                     Text(user.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                     // The number is an LTR run inside the RTL card.
-                    Text(
-                      user.phone ?? '',
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(fontSize: 14, color: HisbahColors.inkMuted),
-                    ),
+                    if (user.isGuest)
+                      Text(t.guestDaysLeft, style: const TextStyle(fontSize: 14, color: HisbahColors.inkMuted))
+                    else
+                      Text(
+                        user.phone ?? '',
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(fontSize: 14, color: HisbahColors.inkMuted),
+                      ),
                     const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
@@ -311,13 +315,15 @@ class _MoreTab extends ConsumerWidget {
           _MoreSection(
             title: t.moreSectionStore,
             tiles: [
-              MoreTile(
-                key: const Key('more.staff'),
-                icon: Icons.groups_outlined,
-                title: t.moreStaff,
-                subtitle: t.moreStaffSub,
-                onTap: () => pushScreen<void>(context, const StaffScreen()),
-              ),
+              // A guest's sample shop has no staff to invite (GUEST_MODE on the server).
+              if (!user.isGuest)
+                MoreTile(
+                  key: const Key('more.staff'),
+                  icon: Icons.groups_outlined,
+                  title: t.moreStaff,
+                  subtitle: t.moreStaffSub,
+                  onTap: () => pushScreen<void>(context, const StaffScreen()),
+                ),
               MoreTile(
                 key: const Key('more.store'),
                 icon: Icons.storefront_outlined,
@@ -397,81 +403,108 @@ class _MoreTab extends ConsumerWidget {
         _MoreSection(
           title: t.moreSectionSettings,
           tiles: [
-            const _SubscriptionTile(),
-            MoreTile(
-              key: const Key('more.notifications'),
-              icon: Icons.notifications_none_rounded,
-              title: t.moreNotifications,
-              subtitle: user.role == UserRole.employee ? null : t.moreNotificationsSub,
-              onTap: () => pushScreen<void>(context, const NoticeSettingsScreen()),
-            ),
-            MoreTile(
-              key: const Key('more.phone'),
-              icon: Icons.phone_iphone_rounded,
-              title: t.morePhone,
-              // An older e-mail account is asked to add its number.
-              subtitle: (user.phone ?? '').isEmpty ? t.morePhoneAdd : user.phone!,
-              onTap: () => pushScreen<void>(context, const ChangePhoneScreen()),
-            ),
-            MoreTile(
-              key: const Key('more.password'),
-              icon: Icons.lock_reset_rounded,
-              title: t.morePassword,
-              subtitle: t.morePasswordSub,
-              onTap: () => pushScreen<void>(context, const ChangePasswordScreen()),
-            ),
-            MoreTile(
-              key: const Key('more.web'),
-              icon: Icons.open_in_browser_rounded,
-              title: t.moreWeb,
-              subtitle: t.moreWebSub,
-              // The browser keeps its own session: signed in it stays, otherwise it asks to sign in.
-              onTap: () => ref.read(externalLinkLauncherProvider)(Uri.parse('${Env.webBaseUrl}/dashboard')),
-            ),
-            MoreTile(
-              key: const Key('more.guide'),
-              icon: Icons.school_outlined,
-              title: t.guideTitle,
-              subtitle: t.moreGuideSub,
-              onTap: () => openUsageGuide(context),
-            ),
-            MoreTile(
-              key: const Key('more.support'),
-              icon: Icons.support_agent_rounded,
-              title: t.moreSupport,
-              subtitle: t.moreSupportSub,
-              onTap: () => pushScreen<void>(context, const SupportScreen()),
-            ),
-            if (Env.privacyPolicyUrl.isNotEmpty)
+            // Guest mode: the sign-in number, password, subscription, staff, support and account
+            // deletion belong to a real shop; the guide stays.
+            if (user.isGuest)
               MoreTile(
-                key: const Key('more.privacy'),
-                icon: Icons.privacy_tip_outlined,
-                title: t.morePrivacy,
-                subtitle: t.morePrivacySub,
-                onTap: () => ref.read(externalLinkLauncherProvider)(Uri.parse(Env.privacyPolicyUrl)),
+                key: const Key('more.guide'),
+                icon: Icons.school_outlined,
+                title: t.guideTitle,
+                subtitle: t.moreGuideSubAll,
+                onTap: () => openUsageGuide(context),
+              )
+            else ...[
+              const _SubscriptionTile(),
+              MoreTile(
+                key: const Key('more.notifications'),
+                icon: Icons.notifications_none_rounded,
+                title: t.moreNotifications,
+                subtitle: user.role == UserRole.employee ? null : t.moreNotificationsSub,
+                onTap: () => pushScreen<void>(context, const NoticeSettingsScreen()),
               ),
-            // Google Play: account deletion inside the app (Settings → Account → Delete account).
-            MoreTile(
-              key: const Key('more.deleteAccount'),
-              icon: Icons.person_remove_outlined,
-              title: t.deleteAccountTitle,
-              subtitle: t.moreDeleteAccountSub,
-              onTap: () => pushScreen<void>(context, const DeleteAccountScreen()),
-            ),
+              MoreTile(
+                key: const Key('more.phone'),
+                icon: Icons.phone_iphone_rounded,
+                title: t.morePhone,
+                // An older e-mail account is asked to add its number.
+                subtitle: (user.phone ?? '').isEmpty ? t.morePhoneAdd : user.phone!,
+                onTap: () => pushScreen<void>(context, const ChangePhoneScreen()),
+              ),
+              MoreTile(
+                key: const Key('more.password'),
+                icon: Icons.lock_reset_rounded,
+                title: t.morePassword,
+                subtitle: t.morePasswordSub,
+                onTap: () => pushScreen<void>(context, const ChangePasswordScreen()),
+              ),
+              MoreTile(
+                key: const Key('more.web'),
+                icon: Icons.open_in_browser_rounded,
+                title: t.moreWeb,
+                subtitle: t.moreWebSub,
+                // The browser keeps its own session: signed in it stays, otherwise it asks to sign in.
+                onTap: () => ref.read(externalLinkLauncherProvider)(Uri.parse('${Env.webBaseUrl}/dashboard')),
+              ),
+              MoreTile(
+                key: const Key('more.guide'),
+                icon: Icons.school_outlined,
+                title: t.guideTitle,
+                subtitle: t.moreGuideSubAll,
+                onTap: () => openUsageGuide(context),
+              ),
+              MoreTile(
+                key: const Key('more.support'),
+                icon: Icons.support_agent_rounded,
+                title: t.moreSupport,
+                subtitle: t.moreSupportSub,
+                onTap: () => pushScreen<void>(context, const SupportScreen()),
+              ),
+              if (Env.privacyPolicyUrl.isNotEmpty)
+                MoreTile(
+                  key: const Key('more.privacy'),
+                  icon: Icons.privacy_tip_outlined,
+                  title: t.morePrivacy,
+                  subtitle: t.morePrivacySub,
+                  onTap: () => ref.read(externalLinkLauncherProvider)(Uri.parse(Env.privacyPolicyUrl)),
+                ),
+              // Google Play: account deletion inside the app (Settings → Account → Delete account).
+              MoreTile(
+                key: const Key('more.deleteAccount'),
+                icon: Icons.person_remove_outlined,
+                title: t.deleteAccountTitle,
+                subtitle: t.moreDeleteAccountSub,
+                onTap: () => pushScreen<void>(context, const DeleteAccountScreen()),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 14),
-        OutlinedButton.icon(
-          key: const Key('more.logout'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: HisbahColors.danger,
-            backgroundColor: HisbahColors.surface,
-            side: const BorderSide(color: HisbahColors.dangerBorder, width: 1.5),
+        if (user.isGuest) ...[
+          FilledButton.icon(
+            key: const Key('more.guestCreate'),
+            icon: const Icon(Icons.storefront_outlined, size: 20),
+            label: Text(t.guestCreate),
+            onPressed: () => leaveGuest(context, ref, toRegister: true),
           ),
-          icon: const Icon(Icons.logout_rounded, size: 20),
-          label: Text(t.logout),
-          onPressed: () => _confirmLogout(context, ref),
-        ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const Key('more.guestExit'),
+            icon: const Icon(Icons.logout_rounded, size: 20),
+            label: Text(t.guestExit),
+            onPressed: () => leaveGuest(context, ref, toRegister: false),
+          ),
+        ] else
+          OutlinedButton.icon(
+            key: const Key('more.logout'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: HisbahColors.danger,
+              backgroundColor: HisbahColors.surface,
+              side: const BorderSide(color: HisbahColors.dangerBorder, width: 1.5),
+            ),
+            icon: const Icon(Icons.logout_rounded, size: 20),
+            label: Text(t.logout),
+            onPressed: () => _confirmLogout(context, ref),
+          ),
       ],
     );
   }

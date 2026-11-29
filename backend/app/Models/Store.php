@@ -31,6 +31,7 @@ class Store extends Model
     /** The column defaults, so a just-created store reports both states. */
     protected $attributes = [
         'status' => self::STATUS_ACTIVE,
+        'is_demo' => false,
         'subscription_status' => self::SUBSCRIPTION_INACTIVE,
     ];
 
@@ -76,7 +77,20 @@ class Store extends Model
             'deletion_scheduled_for' => 'datetime',
             'latitude' => 'float',
             'longitude' => 'float',
+            'is_demo' => 'boolean',
         ];
+    }
+
+    /** Guest mode: a sample store a visitor tries the app in (DemoStoreService), deleted when its time is up. */
+    public function isDemo(): bool
+    {
+        return (bool) $this->is_demo;
+    }
+
+    /** Real shops only: guest sample stores stay out of the platform admin's counts and lists. */
+    public function scopeReal(Builder $query): Builder
+    {
+        return $query->where('stores.is_demo', false);
     }
 
     /** Lifecycle as the clients show it (SUBSCRIPTION_ARCHITECTURE.md). */

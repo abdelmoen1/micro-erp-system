@@ -156,7 +156,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     try {
       await ref.read(sessionProvider.notifier).register(_draft.toRequest());
       // Signed in: the router leaves /register for the owner's home, and the guide starts there.
-      ref.read(guideTourProvider.notifier).start();
+      ref.read(guideTourProvider.notifier).startFirstSteps();
     } on ValidationFailed catch (failure) {
       _showServerErrors(failure.fieldErrors, t);
     } on TooManyRequests catch (failure) {

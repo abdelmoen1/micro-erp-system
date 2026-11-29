@@ -158,7 +158,9 @@ class ProductService
         }
 
         $existing = CatalogProduct::query()->where('barcode', $barcode)->first();
-        if ($existing) {
+        // A guest's sample store links to the catalog but never adds to it: names typed while
+        // trying the app must not become the shared name every real shop sees.
+        if ($existing || $user->store?->isDemo()) {
             return $existing;
         }
 
