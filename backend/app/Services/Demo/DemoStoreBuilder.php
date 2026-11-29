@@ -226,7 +226,7 @@ class DemoStoreBuilder
                 $supplier = self::DAYS - $offset;
                 $this->deliver($supplier, $day->setTime(10, 15), $this->supplierItems($supplier), true);
             }
-            if (in_array($offset, [22, 14, 7, 3], true)) {
+            if (in_array($offset, [22, 14, 7, 3, 1], true)) {
                 $this->restock($day, $offset);
             }
             if ($offset % 6 === 2) {
@@ -270,7 +270,7 @@ class DemoStoreBuilder
 
     private function reorderLevel(array $product): string
     {
-        return $product['unit'] === Quantity::UNIT_KG ? '8.000' : ($product['pack_size'] ? (string) ($product['pack_size'] * 2) : '15');
+        return $product['unit'] === Quantity::UNIT_KG ? '10.000' : (string) max(20, ($product['pack_size'] ?? 0) * 2);
     }
 
     /** One delivery invoice (at most 200 lines, the API's limit), part paid on the spot. */
@@ -281,17 +281,20 @@ class DemoStoreBuilder
             $lines = [];
             foreach ($chunk as $i) {
                 $product = &$this->products[$i];
-                $popular = in_array($i, $this->popular, true);
+                // The few kept low arrive in small amounts, so they really are low by today.
+                $popular = in_array($i, $this->popular, true) && !in_array($i, $this->keptLow, true);
+                // Enough that a month of sales leaves the shelf above its minimum: only the few
+                // popular items kept low on purpose show under «قارب على النفاد».
                 if ($product['unit'] === Quantity::UNIT_KG) {
-                    $quantity = Quantity::of((string) $this->rand->getInt($popular ? 15 : 5, $popular ? 30 : 12));
+                    $quantity = Quantity::of((string) $this->rand->getInt($popular ? 20 : 10, $popular ? 35 : 18));
                     $cartons = null;
                     $packSize = null;
                     $total = Money::times($product['buy_price'], $quantity);
                 } else {
                     $packSize = $product['pack_size'] ?: 1;
                     $cartons = $product['pack_size']
-                        ? $this->rand->getInt($popular ? 2 : 1, $popular ? 4 : 2)
-                        : $this->rand->getInt($popular ? 24 : 4, $popular ? 48 : 12);
+                        ? max($this->rand->getInt($popular ? 3 : 1, $popular ? 5 : 2), (int) ceil(($popular ? 24 : 12) / $packSize))
+                        : $this->rand->getInt($popular ? 36 : 12, $popular ? 60 : 24);
                     $quantity = Quantity::of((string) ($cartons * $packSize));
                     $total = Money::of(bcdiv(bcmul($product['buy_price'], (string) ($cartons * $packSize), 2), (string) $packSize, 6));
                 }

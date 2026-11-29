@@ -135,6 +135,31 @@ class GuestModeTest extends TestCase
         $this->asToken($token)->getJson('/api/v1/me')->assertOk()->assertJsonPath('user.store.is_demo', true);
     }
 
+    public function test_with_a_full_catalog_only_a_few_items_run_low(): void
+    {
+        // Production's size (about 400 catalog items, 2026-11-29), with and without cartons.
+        for ($n = 31; $n <= 400; $n++) {
+            $barcode = $this->ean('729' . sprintf('%09d', 4000 + $n));
+            $catalog = CatalogProduct::create(['barcode' => $barcode, 'name' => "صنف {$n}", 'unit' => $n % 25 === 0 ? 'kg' : 'piece']);
+            $this->makeProduct($this->shop, [
+                'barcode' => $barcode,
+                'unit' => $catalog->unit,
+                'catalog_product_id' => $catalog->id,
+                'selling_price' => (string) (1 + $n % 30),
+                'cost_price' => (string) (0.8 + $n % 30 * 0.8),
+            ] + ($n % 3 === 0 ? ['pack_size' => [6, 12, 24][$n % 9 / 3], 'pack_price' => (string) ((1 + $n % 30) * 10)] : []));
+        }
+
+        [$token, $store] = $this->guest();
+        $this->assertSame(400, Product::query()->forStore($store->id)->count());
+        $this->assertSame([], app(StockService::class)->drift($store->id));
+
+        // The few popular items left low on purpose show; the shelf is not a wall of warnings.
+        $low = $this->asToken($token)->getJson('/api/v1/alerts')->assertOk()->json('data.stock.low_count');
+        $this->assertGreaterThanOrEqual(1, $low);
+        $this->assertLessThanOrEqual(12, $low);
+    }
+
     public function test_the_guest_can_sell_and_add_but_never_writes_to_the_shared_catalog(): void
     {
         [$token, $store] = $this->guest();
