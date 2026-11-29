@@ -7,7 +7,7 @@ import '../../core/providers.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/hisbah_tokens.dart';
 import '../../l10n/app_localizations.dart';
-import '../guide/coach_tour.dart';
+import '../guest/guest_mode.dart';
 import '../notifications/presentation/notice_host.dart';
 import '../sync/application/sync_engine.dart';
 import '../sync/presentation/sync_screen.dart';
@@ -47,6 +47,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final banner = OfflineBanner.shows(ref);
+    final guest = isGuest(ref);
     return Scaffold(
       // The body runs under the raised centre button; Scaffold pads it by the bar height.
       extendBody: true,
@@ -54,15 +55,24 @@ class AppShell extends ConsumerWidget {
         child: NoticeHost(
           child: Column(
             children: [
+              // Guest mode: a sample shop, with the way to a real one, always in sight.
+              if (guest) const GuestBanner(),
               // Slides down when the connection drops and folds away when it is back.
-              FadeSwitcher(size: true, child: banner ? const OfflineBanner() : const SizedBox(width: double.infinity)),
+              MediaQuery.removePadding(
+                context: context,
+                removeTop: guest,
+                child: FadeSwitcher(
+                  size: true,
+                  child: banner ? const OfflineBanner() : const SizedBox(width: double.infinity),
+                ),
+              ),
               Expanded(
                 // The body's own context: its MediaQuery bottom padding includes the bar height
                 // (extendBody), so the end of every tab can scroll clear of the bar.
                 child: Builder(
                   builder: (body) => MediaQuery.removePadding(
                     context: body,
-                    removeTop: banner,
+                    removeTop: banner || guest,
                     child: _SwipeTabs(
                       onStep: (step) {
                         final next = shell.currentIndex + step;
@@ -246,25 +256,19 @@ class HisbahNavBar extends StatelessWidget {
                 for (final tab in AppTab.values)
                   Expanded(
                     child: tab == AppTab.pos
-                        ? CoachTarget(
-                            id: CoachStep.sell,
-                            child: _SellButton(
-                              key: const Key('nav.pos'),
-                              current: current == tab,
-                              label: tab.label(t),
-                              a11y: current == tab ? t.sellCurrentA11y : t.sellA11y,
-                              onTap: () => onSelect(tab),
-                            ),
+                        ? _SellButton(
+                            key: const Key('nav.pos'),
+                            current: current == tab,
+                            label: tab.label(t),
+                            a11y: current == tab ? t.sellCurrentA11y : t.sellA11y,
+                            onTap: () => onSelect(tab),
                           )
-                        : _guided(
-                            tab,
-                            _SideTab(
-                              key: Key('nav.${tab.name}'),
-                              icon: current == tab ? tab.activeIcon : tab.icon,
-                              label: tab.label(t),
-                              active: current == tab,
-                              onTap: () => onSelect(tab),
-                            ),
+                        : _SideTab(
+                            key: Key('nav.${tab.name}'),
+                            icon: current == tab ? tab.activeIcon : tab.icon,
+                            label: tab.label(t),
+                            active: current == tab,
+                            onTap: () => onSelect(tab),
                           ),
                   ),
               ],
@@ -275,10 +279,6 @@ class HisbahNavBar extends StatelessWidget {
     );
   }
 }
-
-/// The goods tab is where the guide starts.
-Widget _guided(AppTab tab, Widget child) =>
-    tab == AppTab.products ? CoachTarget(id: CoachStep.products, child: child) : child;
 
 class _SideTab extends StatelessWidget {
   const _SideTab({super.key, required this.icon, required this.label, required this.active, required this.onTap});

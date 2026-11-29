@@ -39,7 +39,8 @@ class NoticeRunner {
   /// Returns the notices shown (for tests and logs).
   Future<List<PlannedNotice>> run() async {
     final user = await _user();
-    if (user == null || user.storeId == null || !user.hasAccess) return const [];
+    // A guest's sample store is not a shop to be reminded about.
+    if (user == null || user.storeId == null || !user.hasAccess || user.isGuest) return const [];
     if (await store.read(AuthRepository.tokenKey) == null) return const [];
 
     final memoryKey = NoticeMemory.storageKey(user.id);

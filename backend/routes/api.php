@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\GuestController;
 use App\Http\Controllers\Api\PurchaseController;
 use App\Http\Controllers\Api\StockAdjustmentController;
 use App\Http\Controllers\Api\SubscriptionController;
@@ -48,6 +49,9 @@ Route::middleware('throttle:register')->group(function () {
     // Public account deletion (the website's /delete-account page): no app and no session needed.
     Route::post('/account-deletion', [AccountDeletionController::class, 'publicRequest']);
 });
+// Guest mode: a sample store to try the app in (DemoStoreService). Each one is a month of data, so it is
+// limited per address and in total (config hisbah.demo.max_active).
+Route::post('/guest', GuestController::class)->middleware('throttle:guest');
 Route::get('/account-deletion/{reference}', [AccountDeletionController::class, 'status'])->whereUuid('reference')->middleware('throttle:30,1');
 
 // Online payment notifications. Unauthenticated: the provider adapter verifies the signature.
@@ -93,39 +97,39 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     // see why, and recover as soon as the platform admin activates the subscription.
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
-    Route::patch('/me/password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1');
-    Route::patch('/me/phone', [AuthController::class, 'changePhone'])->middleware('throttle:6,1');
+    Route::patch('/me/password', [AuthController::class, 'changePassword'])->middleware(['real.store', 'throttle:6,1']);
+    Route::patch('/me/phone', [AuthController::class, 'changePhone'])->middleware(['real.store', 'throttle:6,1']);
     Route::get('/subscription', [SubscriptionController::class, 'show']);
     // Buying a plan (the WEBSITE; the Android app never calls these): open after expiry, to renew.
     Route::get('/subscription/plans', [SubscriptionController::class, 'plans']);
     Route::get('/subscription/orders', [SubscriptionController::class, 'orders']);
-    Route::post('/subscription/orders', [SubscriptionController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/subscription/orders', [SubscriptionController::class, 'store'])->middleware(['real.store', 'throttle:10,1']);
     // Account deletion: open after expiry too (Play: deletion must stay reachable).
     Route::get('/me/deletion', [AccountDeletionController::class, 'show']);
-    Route::post('/me/deletion', [AccountDeletionController::class, 'store'])->middleware('throttle:6,1');
+    Route::post('/me/deletion', [AccountDeletionController::class, 'store'])->middleware(['real.store', 'throttle:6,1']);
     Route::delete('/me/deletion', [AccountDeletionController::class, 'cancel']);
-    Route::post('/my-store/transfer-ownership', [AccountDeletionController::class, 'transferOwnership'])->middleware('throttle:6,1');
+    Route::post('/my-store/transfer-ownership', [AccountDeletionController::class, 'transferOwnership'])->middleware(['real.store', 'throttle:6,1']);
     // Technical support: reachable after the subscription ends, when the store needs it most.
     Route::get('/support-tickets', [SupportTicketController::class, 'index']);
-    Route::post('/support-tickets', [SupportTicketController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/support-tickets', [SupportTicketController::class, 'store'])->middleware(['real.store', 'throttle:10,1']);
 
     // Business routes: need a running trial or a valid paid subscription (403 SUBSCRIPTION_EXPIRED).
     Route::middleware('subscribed')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/alerts', [AlertController::class, 'index']);
-    Route::post('/invitations', [InvitationController::class, 'store'])->middleware('entitled:staff');
+    Route::post('/invitations', [InvitationController::class, 'store'])->middleware(['real.store', 'entitled:staff']);
     Route::get('/users', [UserController::class, 'index']);
 
     Route::patch('/users/{user}/role', [
         UserController::class,
         'updateRole',
-    ]);
+    ])->middleware('real.store');
 
     // D-13: staff are deactivated, never deleted.
     Route::post('/users/{user}/deactivate', [
         UserController::class,
         'deactivate',
-    ]);
+    ])->middleware('real.store');
 
     // Current user's store
     Route::get('/my-store', [StoreSettingsController::class, 'show']);

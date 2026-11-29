@@ -13,7 +13,6 @@ import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
 import '../../goods/presentation/goods_flow.dart';
-import '../../guide/coach_tour.dart';
 import '../../sale/presentation/sale_widgets.dart';
 import '../../shell/tab_screens.dart';
 import '../application/stock_value.dart';
@@ -129,14 +128,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   ),
                   if (canAdd) ...[
                     const SizedBox(width: 8),
-                    CoachTarget(
-                      id: CoachStep.add,
-                      child: OutlinedButton(
-                        key: const Key('products.add'),
-                        onPressed: _add,
-                        style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52)),
-                        child: Text(t.prodAdd),
-                      ),
+                    OutlinedButton(
+                      key: const Key('products.add'),
+                      onPressed: _add,
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52)),
+                      child: Text(t.prodAdd),
                     ),
                   ],
                 ],

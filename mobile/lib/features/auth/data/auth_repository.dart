@@ -89,6 +89,13 @@ class AuthRepository {
     return _startSession(body, 'register');
   }
 
+  /// `POST /guest`: a sample store filled with a month of shop data, and a session in it. The
+  /// server deletes it on `POST /logout` or when its time is up.
+  Future<AppUser> startGuest() async {
+    final body = await _api.post('/guest', auth: false);
+    return _startSession(body, 'guest');
+  }
+
   /// `GET /subscription`: reachable after the trial or subscription has ended.
   Future<SubscriptionSummary> subscription() async {
     final body = await _api.get('/subscription');

@@ -4360,4 +4360,405 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreNotificationsSub => 'Morning summary, debts, suppliers, stock';
+
+  @override
+  String get guideHubIntro =>
+      'Pick a chapter. Each takes a minute or two and lights up the real button to press.';
+
+  @override
+  String get guideChapterDone => 'Done';
+
+  @override
+  String guideChapterSteps(int count) {
+    return '$count steps';
+  }
+
+  @override
+  String guideNextChapter(String title) {
+    return 'Next chapter: $title';
+  }
+
+  @override
+  String get guideBackToHub => 'Back to the guide';
+
+  @override
+  String guideChapterDoneTitle(String title) {
+    return 'You finished “$title”';
+  }
+
+  @override
+  String get guideAllDone =>
+      'All chapters done. Open them again from More → User guide.';
+
+  @override
+  String get guideEnd => 'End the guide';
+
+  @override
+  String get guideNotHere =>
+      'This button is not on the screen right now. Continue with Next.';
+
+  @override
+  String get guideCardTitleGuest => 'Welcome to the sample shop';
+
+  @override
+  String get guideCardBodyGuest =>
+      'Everything here is sample data: a month of products, customers and invoices. Open the guide to learn the app step by step.';
+
+  @override
+  String get moreGuideSubAll => 'Short chapters on everything in the app';
+
+  @override
+  String get guideWelcomeBodyNew =>
+      'Start with the first thing a shop does: record the goods you have, then sell. Everything you do here is real and saved in your store.';
+
+  @override
+  String get gHomeTitle => 'Home and today’s numbers';
+
+  @override
+  String get gHomeSub => 'Sales, net profit, debts and money received';
+
+  @override
+  String get gHomeDone =>
+      'Every number on Home opens its details when you tap it.';
+
+  @override
+  String get gSellTitle => 'Selling';
+
+  @override
+  String get gSellSub =>
+      'Scan, search, hold a sale, and take cash, transfer or credit';
+
+  @override
+  String get gSellDone =>
+      'A sale is saved even offline and is sent when the connection is back.';
+
+  @override
+  String get gCustTitle => 'Customers and debts';
+
+  @override
+  String get gCustSub => 'New customer, statement and repayments';
+
+  @override
+  String get gCustDone =>
+      'Customers with overdue debts show up in the morning notification.';
+
+  @override
+  String get gGoodsTitle => 'Goods and supplier invoices';
+
+  @override
+  String get gGoodsSub =>
+      'Receiving goods, the supplier invoice and paying suppliers';
+
+  @override
+  String get gGoodsDone =>
+      'Each delivery becomes a supplier invoice under Purchases, where you return damaged goods or void a mistake.';
+
+  @override
+  String get gStockTitle => 'Stock and prices';
+
+  @override
+  String get gStockSub => 'Stock value, prices and each product’s movements';
+
+  @override
+  String get gStockDone =>
+      'Products running low are under More → Low stock, and in the notifications.';
+
+  @override
+  String get gInvTitle => 'Invoices and returns';
+
+  @override
+  String get gInvSub => 'Sales history, printing, returns and voiding';
+
+  @override
+  String get gInvDone =>
+      'Voiding puts the goods back and cancels the debt; the invoice stays, marked voided.';
+
+  @override
+  String get gSetTitle => 'Costs and settings';
+
+  @override
+  String get gSetSub => 'Running costs, shop details, staff and notifications';
+
+  @override
+  String get gSetDone =>
+      'You now know the whole app. Questions? More → Support.';
+
+  @override
+  String get gHomeTabT => 'Tap “Home”';
+
+  @override
+  String get gHomeTabB => 'Your shop’s day at a glance.';
+
+  @override
+  String get gHomeTodayT => 'Today’s sales';
+
+  @override
+  String get gHomeTodayB =>
+      'Everything sold today, cash and credit. The eye hides the numbers.';
+
+  @override
+  String get gHomeProfitT => 'Today’s net profit';
+
+  @override
+  String get gHomeProfitB =>
+      'Profit past cost, minus discounts, returns and today’s share of rent and power.';
+
+  @override
+  String get gHomeDebtT => 'Outstanding debts';
+
+  @override
+  String get gHomeDebtB => 'What customers owe. Tap to see who owes what.';
+
+  @override
+  String get gHomeMoneyT => 'Money received';
+
+  @override
+  String get gHomeMoneyB =>
+      'Cash in hand, and what arrived on each transfer account.';
+
+  @override
+  String get gHomeBellT => 'The bell';
+
+  @override
+  String get gHomeBellB =>
+      'Shop alerts: overdue debts, suppliers to pay, products running low.';
+
+  @override
+  String get gSellTabT => 'Tap “Sell”';
+
+  @override
+  String get gSellTabB => 'This is where you make a sale.';
+
+  @override
+  String get gSellScanT => 'Scan the barcode';
+
+  @override
+  String get gSellScanB =>
+      'Each product you scan joins the sale. Scan it again to add one more.';
+
+  @override
+  String get gSellSearchT => 'Or search by name';
+
+  @override
+  String get gSellSearchB =>
+      'For products without a barcode, or sold by weight.';
+
+  @override
+  String get gSellPayT => 'Pay';
+
+  @override
+  String get gSellPayB =>
+      'Cash, a transfer to one of your accounts, or credit on a customer. Discounts too.';
+
+  @override
+  String get gSellHoldT => 'Hold a sale';
+
+  @override
+  String get gSellHoldB =>
+      'Customer forgot something? Tap “Hold”, serve the next one, and come back to it.';
+
+  @override
+  String get gCustTabT => 'Tap “Customers”';
+
+  @override
+  String get gCustTabB => 'Your customers and their debts.';
+
+  @override
+  String get gCustAddT => 'New customer';
+
+  @override
+  String get gCustAddB =>
+      'Name and mobile, and a credit limit if you want one.';
+
+  @override
+  String get gCustListT => 'Find a customer';
+
+  @override
+  String get gCustListB =>
+      'Each one shows what they owe. Tap for their statement.';
+
+  @override
+  String get gCustPayT => 'Repayments';
+
+  @override
+  String get gCustPayB =>
+      'On the customer’s page tap “Pay”: cash or transfer; the oldest debt is paid first.';
+
+  @override
+  String get gGoodsMoreT => 'Tap “More”';
+
+  @override
+  String get gGoodsMoreB => 'Suppliers and purchases live here.';
+
+  @override
+  String get gGoodsSuppliersT => 'Suppliers';
+
+  @override
+  String get gGoodsSuppliersB =>
+      'What you owe each supplier. Open one to see invoices and pay.';
+
+  @override
+  String get gGoodsPurchasesT => 'Purchases';
+
+  @override
+  String get gGoodsPurchasesB =>
+      'Every supplier invoice; return damaged goods from here.';
+
+  @override
+  String get gGoodsTabT => 'Tap “Stock”';
+
+  @override
+  String get gGoodsTabB => 'Record goods you received from here.';
+
+  @override
+  String get gGoodsAddT => 'Tap “+ Goods”';
+
+  @override
+  String get gGoodsAddB => 'A delivery starts here.';
+
+  @override
+  String get gGoodsScanT => 'Scan each product';
+
+  @override
+  String get gGoodsScanB =>
+      'Known products fill their name. You enter cartons, pieces, cost and price.';
+
+  @override
+  String get gGoodsNextT => 'On to the supplier';
+
+  @override
+  String get gGoodsNextB =>
+      'Pick the supplier and what you paid; the rest is owed to them.';
+
+  @override
+  String get gStockTabT => 'Tap “Stock”';
+
+  @override
+  String get gStockTabB => 'All your products.';
+
+  @override
+  String get gStockValueT => 'Stock value';
+
+  @override
+  String get gStockValueB =>
+      'Your goods at cost, and what they bring if all sold.';
+
+  @override
+  String get gStockListT => 'Find a product';
+
+  @override
+  String get gStockListB =>
+      'Tap a product to change its price and see every movement.';
+
+  @override
+  String get gInvMoreT => 'Tap “More”';
+
+  @override
+  String get gInvMoreB => 'Sales history and returns live here.';
+
+  @override
+  String get gInvReturnsT => 'Returns';
+
+  @override
+  String get gInvReturnsB =>
+      'What customers returned and what you sent back to suppliers.';
+
+  @override
+  String get gInvSalesT => 'Tap “Sales”';
+
+  @override
+  String get gInvSalesB => 'All your invoices, day by day.';
+
+  @override
+  String get gInvDetailT => 'Open any invoice';
+
+  @override
+  String get gInvDetailB =>
+      'Print it, return a product, or void it if it was a mistake.';
+
+  @override
+  String get gSetMoreT => 'Tap “More”';
+
+  @override
+  String get gSetMoreB => 'Your shop’s settings.';
+
+  @override
+  String get gSetObT => 'Running costs';
+
+  @override
+  String get gSetObB =>
+      'Rent, power, salaries. Each day’s share comes off net profit.';
+
+  @override
+  String get gSetStoreT => 'Shop details';
+
+  @override
+  String get gSetStoreB => 'Name, phone and address, printed on receipts.';
+
+  @override
+  String get gSetStaffT => 'Staff';
+
+  @override
+  String get gSetStaffB => 'Add an employee who sells from their phone.';
+
+  @override
+  String get gSetNoticeT => 'Notifications';
+
+  @override
+  String get gSetNoticeB =>
+      'Morning and evening summaries, debt, supplier and stock alerts.';
+
+  @override
+  String get gSetGuideT => 'User guide';
+
+  @override
+  String get gSetGuideB => 'Come back to these chapters any time.';
+
+  @override
+  String get guestTry => 'Try the app in a sample shop';
+
+  @override
+  String get guestTryNote =>
+      'Products, customers and invoices ready. No sign-up.';
+
+  @override
+  String get guestPreparing => 'Preparing the sample shop…';
+
+  @override
+  String get guestOr => 'or';
+
+  @override
+  String get guestBanner => 'Sample shop: the numbers are not real';
+
+  @override
+  String get guestCreate => 'Create my store';
+
+  @override
+  String get guestLeaveTitle => 'Ready for your real shop?';
+
+  @override
+  String get guestLeaveBody =>
+      'The sample shop and all its data are deleted, and you register your store fresh and empty. Scanned barcodes fill product names for you.';
+
+  @override
+  String get guestLeaveConfirm => 'Delete the sample and create my store';
+
+  @override
+  String get guestLeaveStay => 'Keep trying';
+
+  @override
+  String get guestExit => 'End the trial';
+
+  @override
+  String get guestExitTitle => 'Leave the trial?';
+
+  @override
+  String get guestExitBody =>
+      'The sample shop is deleted and you return to sign-in.';
+
+  @override
+  String get guestProfile => 'Guest · sample shop';
+
+  @override
+  String get guestDaysLeft => 'The sample shop deletes itself after 3 days.';
 }

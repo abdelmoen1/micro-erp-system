@@ -25,6 +25,7 @@ class AppUser {
     this.hasAccess = true,
     this.subscriptionState,
     this.trialEndsAt,
+    this.isGuest = false,
   });
 
   factory AppUser.fromJson(Map<String, dynamic> json) {
@@ -43,6 +44,7 @@ class AppUser {
       hasAccess: store['has_access'] as bool? ?? true,
       subscriptionState: store['subscription_state'] as String?,
       trialEndsAt: DateTime.tryParse(store['trial_ends_at'] as String? ?? ''),
+      isGuest: store['is_demo'] as bool? ?? false,
     );
   }
 
@@ -67,6 +69,10 @@ class AppUser {
   final String? subscriptionState;
   final DateTime? trialEndsAt;
 
+  /// Guest mode: a sample store the visitor tries the app in (no phone, no password). It is deleted
+  /// when the guest leaves or after three days; staff, sign-in settings and the subscription wait.
+  final bool isGuest;
+
   /// D-26 / D-06: only an owner or manager may override a credit limit or void a sale.
   bool get canOverride => role != UserRole.employee;
 
@@ -84,6 +90,7 @@ class AppUser {
       'has_access': hasAccess,
       'subscription_state': subscriptionState,
       'trial_ends_at': trialEndsAt?.toIso8601String(),
+      'is_demo': isGuest,
     },
   };
 }

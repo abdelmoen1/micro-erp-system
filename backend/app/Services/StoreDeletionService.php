@@ -45,6 +45,15 @@ class StoreDeletionService
                 'debts' => $debtIds->count(),
             ];
 
+            // Held sales, their stock reservations, transfer accounts and running costs (added after
+            // this service was written; their store keys restrict a delete until they are gone).
+            $suspended = DB::table('suspended_invoices')->where('store_id', $locked->id)->select('id');
+            DB::table('inventory_reservations')->where('store_id', $locked->id)->delete();
+            DB::table('suspended_invoice_events')->where('store_id', $locked->id)->delete();
+            DB::table('suspended_invoice_items')->whereIn('suspended_invoice_id', $suspended)->delete();
+            DB::table('suspended_invoices')->where('store_id', $locked->id)->delete();
+            DB::table('obligations')->where('store_id', $locked->id)->delete();
+
             DB::table('sale_return_items')->whereIn('sale_return_id', $returnIds)->delete();
             DB::table('sale_returns')->whereIn('id', $returnIds)->delete();
             DB::table('payments')
@@ -64,6 +73,7 @@ class StoreDeletionService
             DB::table('stock_movements')->where('store_id', $locked->id)->delete();
             DB::table('invoice_items')->whereIn('invoice_id', $invoiceIds)->delete();
             DB::table('invoices')->whereIn('id', $invoiceIds)->delete();
+            DB::table('receiving_accounts')->where('store_id', $locked->id)->delete();
             DB::table('products')->where('store_id', $locked->id)->delete();
             DB::table('customers')->where('store_id', $locked->id)->delete();
             DB::table('idempotency_keys')->where('store_id', $locked->id)->delete();

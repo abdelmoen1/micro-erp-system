@@ -180,46 +180,75 @@ void main() {
 
   /// The guide's pulse never settles, so these pump a fixed time.
   Future<void> press(WidgetTester tester, Finder finder) async {
+    // The chapter list scrolls; the guide's own targets are already in view.
+    if (finder.evaluate().single.widget.key.toString().contains('guide.chapter')) {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(finder);
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
   }
 
-  testWidgets('user guide: lights the real control, only that control takes the touch, and skip ends it', (tester) async {
+  testWidgets('user guide: chapters; the lit control alone takes the touch, «التالي» moves on, and ending it is final', (tester) async {
     api.on('GET /products', const FakeResponse(200, {'data': []}));
+    api.on('GET /suppliers', const FakeResponse(200, {'data': []}));
     await pumpApp(tester);
     expect(find.byKey(const Key('guide.card')), findsOneWidget);
 
-    await press(tester, find.byKey(const Key('guide.start')));
-    expect(find.byKey(const Key('guide.step.welcome')), findsOneWidget);
-    await press(tester, find.byKey(const Key('guide.next')));
-    expect(find.byKey(const Key('guide.step.products')), findsOneWidget);
+    // The card opens the chapter list; owners get all seven.
+    await tap(tester, find.byKey(const Key('guide.start')));
+    for (final chapter in ['home', 'sell', 'customers', 'goods', 'stock', 'invoices', 'settings']) {
+      expect(find.byKey(Key('guide.chapter.$chapter')), findsOneWidget, reason: chapter);
+    }
+    await press(tester, find.byKey(const Key('guide.chapter.goods')));
+    expect(find.byKey(const Key('guide.step.goods.0')), findsOneWidget);
+    expect(find.text('البضاعة وفواتير الموردين · الخطوة 1 من 7'), findsOneWidget);
 
     // Around the lit tab the screen is blocked.
-    await tester.tap(find.byKey(const Key('nav.more')), warnIfMissed: false);
+    await tester.tap(find.byKey(const Key('nav.customers')), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const Key('more.guide')), findsNothing);
-    expect(find.byKey(const Key('guide.step.products')), findsOneWidget);
+    expect(find.byKey(const Key('customers.add')), findsNothing);
+    expect(find.byKey(const Key('guide.step.goods.0')), findsOneWidget);
 
-    await press(tester, find.byKey(const Key('nav.products')));
-    expect(find.byKey(const Key('guide.step.add')), findsOneWidget);
+    // A «press» step: the lit tab itself moves on.
+    await press(tester, find.byKey(const Key('nav.more')));
+    expect(find.byKey(const Key('guide.step.goods.1')), findsOneWidget);
+
+    // An info step: the lit tile does not open, «التالي» moves on.
+    await tester.tap(find.byKey(const Key('more.suppliers')), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const Key('guide.step.goods.1')), findsOneWidget);
+    await press(tester, find.byKey(const Key('guide.next')));
+    expect(find.byKey(const Key('guide.step.goods.2')), findsOneWidget);
+
     await press(tester, find.byKey(const Key('guide.skip')));
-    expect(find.byKey(const Key('guide.step.add')), findsNothing);
-
+    expect(find.byKey(const Key('guide.step.goods.2')), findsNothing);
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(const Key('nav.home')));
-    expect(find.byKey(const Key('guide.card')), findsNothing, reason: 'skipped: not offered again');
+    expect(find.byKey(const Key('guide.card')), findsNothing, reason: 'opened once: not offered again');
   });
 
-  testWidgets('user guide: an employee goes straight to selling; it reopens from More', (tester) async {
+  testWidgets('user guide: an employee has no goods or settings chapter; a finished chapter offers the next', (tester) async {
+    api.on('GET /products', const FakeResponse(200, {'data': []}));
     await pumpApp(tester, role: 'employee');
     await openMore(tester);
-    await tester.ensureVisible(find.byKey(const Key('more.guide')));
-    await tester.pumpAndSettle();
-    await press(tester, find.byKey(const Key('more.guide')));
-    await press(tester, find.byKey(const Key('guide.next')));
-    expect(find.byKey(const Key('guide.step.sell')), findsOneWidget);
-    expect(find.text('الخطوة 2 من 3'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('more.guide')));
+    expect(find.byKey(const Key('guide.chapter.goods')), findsNothing);
+    expect(find.byKey(const Key('guide.chapter.settings')), findsNothing);
+
+    await press(tester, find.byKey(const Key('guide.chapter.sell')));
+    expect(find.text('البيع والفاتورة · الخطوة 1 من 5'), findsOneWidget);
+    await press(tester, find.byKey(const Key('nav.pos')));
+    for (var i = 1; i < 5; i++) {
+      expect(find.byKey(Key('guide.step.sell.$i')), findsOneWidget, reason: 'step $i');
+      await press(tester, find.byKey(const Key('guide.next')));
+    }
+    expect(find.byKey(const Key('guide.step.done')), findsOneWidget);
+    expect(find.text('الفصل التالي: الزبائن والديون'), findsOneWidget);
+    await press(tester, find.byKey(const Key('guide.nextChapter')));
+    expect(find.byKey(const Key('guide.step.customers.0')), findsOneWidget);
   });
 
   testWidgets('support: type, subject and details are required; a sent complaint is listed with the team’s reply', (tester) async {

@@ -47,7 +47,8 @@ class AlertService
             'sales' => $withMoney ? $this->salesAlerts($store->id, $clock, $today) : null,
             'suppliers' => $withMoney ? $this->supplierAlerts($store, $clock, $today) : null,
             'stock' => $this->stockAlerts($store, $today),
-            'subscription' => $withMoney ? $this->subscriptionAlert($store) : null,
+            // A guest's sample store has no subscription to renew.
+            'subscription' => $withMoney && !$store->isDemo() ? $this->subscriptionAlert($store) : null,
         ];
     }
 

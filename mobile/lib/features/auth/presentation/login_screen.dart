@@ -13,6 +13,7 @@ import '../../../core/widgets/hisbah_logo.dart';
 import '../../../core/widgets/latin_digits.dart';
 import '../../../core/widgets/message_banner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../guest/guest_mode.dart';
 import '../application/session_controller.dart';
 import '../domain/phone_number.dart';
 import 'forgot_password_screen.dart';
@@ -344,6 +345,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                 ],
                               ),
+                              const SizedBox(height: 8),
+                              // Try everything first in a sample shop, no sign-up (guest mode).
+                              GuestStartButton(enabled: !_submitting),
                             ],
                           ),
                         ),

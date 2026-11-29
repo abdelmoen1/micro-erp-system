@@ -7,7 +7,6 @@ import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/message_banner.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../guide/coach_tour.dart';
 import '../../more/presentation/more_widgets.dart' show pushScreen;
 import '../../products/domain/product.dart';
 import '../../products/domain/product_code_payload.dart';
@@ -269,14 +268,11 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
         child: Row(
           children: [
             Expanded(
-              child: CoachTarget(
-                id: CoachStep.scan,
-                child: FilledButton.icon(
-                  key: const Key('goods.scan'),
-                  onPressed: _checking ? null : _scan,
-                  icon: const Icon(Icons.qr_code_scanner_rounded),
-                  label: Text(t.goodsScan),
-                ),
+              child: FilledButton.icon(
+                key: const Key('goods.scan'),
+                onPressed: _checking ? null : _scan,
+                icon: const Icon(Icons.qr_code_scanner_rounded),
+                label: Text(t.goodsScan),
               ),
             ),
             const SizedBox(width: 10),
@@ -311,16 +307,13 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
       ),
       if (_lines.isNotEmpty)
         ActionBar(
-          child: CoachTarget(
-            id: CoachStep.next,
-            child: FilledButton(
-              key: const Key('goods.toSupplier'),
-              onPressed: () => setState(() {
-                _showErrors = false;
-                _step = _Step.supplier;
-              }),
-              child: Text(t.goodsNextSupplier),
-            ),
+          child: FilledButton(
+            key: const Key('goods.toSupplier'),
+            onPressed: () => setState(() {
+              _showErrors = false;
+              _step = _Step.supplier;
+            }),
+            child: Text(t.goodsNextSupplier),
           ),
         ),
     ],

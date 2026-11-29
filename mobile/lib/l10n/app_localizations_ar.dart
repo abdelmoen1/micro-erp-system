@@ -4326,4 +4326,400 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreNotificationsSub => 'ملخص الصباح، الديون، الموردين، المخزون';
+
+  @override
+  String get guideHubIntro =>
+      'اختار الفصل اللي بدك تتعلمه. كل فصل دقيقة أو اثنتين، والشاشة بتضوّي على الزر الحقيقي اللي بتضغطه.';
+
+  @override
+  String get guideChapterDone => 'خلصته';
+
+  @override
+  String guideChapterSteps(int count) {
+    return '$count خطوات';
+  }
+
+  @override
+  String guideNextChapter(String title) {
+    return 'الفصل التالي: $title';
+  }
+
+  @override
+  String get guideBackToHub => 'رجوع للدليل';
+
+  @override
+  String guideChapterDoneTitle(String title) {
+    return 'خلصت «$title»';
+  }
+
+  @override
+  String get guideAllDone =>
+      'خلصت كل الفصول. بتقدر ترجعلها من «المزيد» ← «دليل الاستخدام».';
+
+  @override
+  String get guideEnd => 'إنهاء الدليل';
+
+  @override
+  String get guideNotHere => 'هالزر مش ظاهر هلأ على الشاشة. كمّل بـ«التالي».';
+
+  @override
+  String get guideCardTitleGuest => 'أهلاً بك في المحل التجريبي';
+
+  @override
+  String get guideCardBodyGuest =>
+      'كل اللي هون تجريبي: أصناف وزباين وفواتير شهر كامل. افتح الدليل وتعرّف على التطبيق خطوة بخطوة.';
+
+  @override
+  String get moreGuideSubAll => 'فصول قصيرة على كل شيء في التطبيق';
+
+  @override
+  String get guideWelcomeBodyNew =>
+      'خلينا نبدأ بأول شي بتعمله: تسجّل البضاعة اللي عندك، وبعدها بتبيع. كل اللي بتعمله هون حقيقي وبينحفظ في متجرك.';
+
+  @override
+  String get gHomeTitle => 'الرئيسية وأرقام اليوم';
+
+  @override
+  String get gHomeSub => 'المبيعات، صافي الربح، الديون، والفلوس اللي وصلت';
+
+  @override
+  String get gHomeDone =>
+      'كل رقم على الرئيسية بينفتح لو ضغطت عليه، وبتشوف تفاصيله.';
+
+  @override
+  String get gSellTitle => 'البيع والفاتورة';
+
+  @override
+  String get gSellSub =>
+      'امسح، ابحث، علّق الفاتورة، وادفع نقداً أو تحويل أو دين';
+
+  @override
+  String get gSellDone =>
+      'الفاتورة بتنحفظ حتى لو النت مقطوع، وبتنبعت لحالها لما يرجع.';
+
+  @override
+  String get gCustTitle => 'الزبائن والديون';
+
+  @override
+  String get gCustSub => 'زبون جديد، كشف حساب، وتسديد الديون';
+
+  @override
+  String get gCustDone =>
+      'الزبون اللي عليه دين متأخر بيطلعلك في الإشعارات كل صبح.';
+
+  @override
+  String get gGoodsTitle => 'البضاعة وفواتير الموردين';
+
+  @override
+  String get gGoodsSub => 'استلام بضاعة، فاتورة المورد، والدفع للموردين';
+
+  @override
+  String get gGoodsDone =>
+      'كل استلام بيصير فاتورة مورد في «المشتريات»، ومنها بترجّع التالف أو بتلغي الغلط.';
+
+  @override
+  String get gStockTitle => 'المخزن والأسعار';
+
+  @override
+  String get gStockSub => 'قيمة البضاعة، الأسعار، وحركة كل صنف';
+
+  @override
+  String get gStockDone =>
+      'الأصناف اللي قربت تخلص بتلاقيها في «المزيد» ← «قارب على النفاد»، وبتوصلك في الإشعارات.';
+
+  @override
+  String get gInvTitle => 'الفواتير والمرتجعات';
+
+  @override
+  String get gInvSub => 'سجل المبيعات، الطباعة، المرتجع والإلغاء';
+
+  @override
+  String get gInvDone =>
+      'الإلغاء بيرجّع البضاعة للمخزن وبيشيل الدين، والفاتورة بتضل محفوظة ومكتوب عليها «ملغاة».';
+
+  @override
+  String get gSetTitle => 'المصاريف والإعدادات';
+
+  @override
+  String get gSetSub => 'الالتزامات، بيانات المحل، الموظفين والإشعارات';
+
+  @override
+  String get gSetDone =>
+      'هيك صرت بتعرف كل التطبيق. أي سؤال؟ «المزيد» ← «الدعم الفني».';
+
+  @override
+  String get gHomeTabT => 'اضغط «الرئيسية»';
+
+  @override
+  String get gHomeTabB => 'هون ملخص محلك اليوم.';
+
+  @override
+  String get gHomeTodayT => 'مبيعات اليوم';
+
+  @override
+  String get gHomeTodayB =>
+      'كل اللي بعته اليوم، نقدي وآجل. العين بتخبّي الأرقام لو حد جنبك.';
+
+  @override
+  String get gHomeProfitT => 'صافي ربح اليوم';
+
+  @override
+  String get gHomeProfitB =>
+      'الربح بعد سعر الشراء، وناقص الخصومات والمرتجعات وحصة اليوم من الإيجار والكهرباء.';
+
+  @override
+  String get gHomeDebtT => 'ديون مستحقة';
+
+  @override
+  String get gHomeDebtB =>
+      'مجموع اللي على الزباين. اضغطه بتشوف مين عليه وقديش.';
+
+  @override
+  String get gHomeMoneyT => 'الفلوس اللي وصلت';
+
+  @override
+  String get gHomeMoneyB =>
+      'قديش دخل كاش، وقديش على كل حساب تحويل: جوال باي، بال باي، البنك.';
+
+  @override
+  String get gHomeBellT => 'الجرس';
+
+  @override
+  String get gHomeBellB =>
+      'تنبيهات المحل: ديون متأخرة، موردين بدهم دفعة، وأصناف قربت تخلص.';
+
+  @override
+  String get gSellTabT => 'اضغط «بيع»';
+
+  @override
+  String get gSellTabB => 'هون بتعمل فاتورة الزبون.';
+
+  @override
+  String get gSellScanT => 'امسح الباركود';
+
+  @override
+  String get gSellScanB =>
+      'الكاميرا بتفتح، وكل صنف بتمسحه بيدخل الفاتورة. امسحه مرة ثانية بتزيد الكمية.';
+
+  @override
+  String get gSellSearchT => 'أو ابحث بالاسم';
+
+  @override
+  String get gSellSearchB =>
+      'للأصناف اللي ما عليها باركود، أو الوزن مثل الرز والسكر بالكيلو.';
+
+  @override
+  String get gSellPayT => 'الدفع';
+
+  @override
+  String get gSellPayB =>
+      'بتختار نقداً، أو تحويل وبتحدد الحساب اللي وصله المبلغ، أو دين على زبون. وبتقدر تعمل خصم.';
+
+  @override
+  String get gSellHoldT => 'علّق الفاتورة';
+
+  @override
+  String get gSellHoldB =>
+      'زبون نسي إشي؟ اضغط «علّق» وكمّل مع غيره، وبعدين بترجع لفاتورته من فوق.';
+
+  @override
+  String get gCustTabT => 'اضغط «الزبائن»';
+
+  @override
+  String get gCustTabB => 'هون زباينك وديونهم.';
+
+  @override
+  String get gCustAddT => 'زبون جديد';
+
+  @override
+  String get gCustAddB => 'الاسم ورقم الجوال، وإذا بدك سقف دين ما يتعداه.';
+
+  @override
+  String get gCustListT => 'ابحث عن زبون';
+
+  @override
+  String get gCustListB => 'جنب كل زبون قديش عليه. اضغط عليه بتشوف كشف حسابه.';
+
+  @override
+  String get gCustPayT => 'التسديد';
+
+  @override
+  String get gCustPayB =>
+      'من صفحة الزبون اضغط «تسديد»: كاش أو تحويل على حسابك، وبينخصم من أقدم دين.';
+
+  @override
+  String get gGoodsMoreT => 'اضغط «المزيد»';
+
+  @override
+  String get gGoodsMoreB => 'هون الموردين والمشتريات.';
+
+  @override
+  String get gGoodsSuppliersT => 'الموردين';
+
+  @override
+  String get gGoodsSuppliersB =>
+      'قديش عليك لكل مورد. اضغط المورد بتشوف فواتيره، ومن «دفعة» بتسدّدله.';
+
+  @override
+  String get gGoodsPurchasesT => 'المشتريات';
+
+  @override
+  String get gGoodsPurchasesB =>
+      'كل فواتير الموردين. منها بترجّع بضاعة تالفة للمورد.';
+
+  @override
+  String get gGoodsTabT => 'اضغط «المخزن»';
+
+  @override
+  String get gGoodsTabB => 'من هون بتسجل البضاعة اللي وصلتك.';
+
+  @override
+  String get gGoodsAddT => 'اضغط «+ بضاعة»';
+
+  @override
+  String get gGoodsAddB => 'لما توصلك بضاعة من المورد بتبدأ من هون.';
+
+  @override
+  String get gGoodsScanT => 'امسح كل صنف';
+
+  @override
+  String get gGoodsScanB =>
+      'إذا الصنف معروف بنعبّي اسمه لحاله. إنت بتكتب الكراتين والحبات وسعر الشراء والبيع.';
+
+  @override
+  String get gGoodsNextT => 'كمّل للمورد';
+
+  @override
+  String get gGoodsNextB =>
+      'بتختار المورد وبتكتب قديش دفعتله، والباقي بينحسب عليك للمورد.';
+
+  @override
+  String get gStockTabT => 'اضغط «المخزن»';
+
+  @override
+  String get gStockTabB => 'هون كل أصنافك.';
+
+  @override
+  String get gStockValueT => 'قيمة البضاعة';
+
+  @override
+  String get gStockValueB =>
+      'قديش بضاعتك بسعر الشراء، وقديش بتجيب لو بعتها كلها.';
+
+  @override
+  String get gStockListT => 'ابحث عن صنف';
+
+  @override
+  String get gStockListB =>
+      'اضغط على أي صنف: بتغيّر سعره، وبتشوف كل حركة عليه (بيع، استلام، مرتجع).';
+
+  @override
+  String get gInvMoreT => 'اضغط «المزيد»';
+
+  @override
+  String get gInvMoreB => 'هون سجل المبيعات والمرتجعات.';
+
+  @override
+  String get gInvReturnsT => 'المرتجعات';
+
+  @override
+  String get gInvReturnsB => 'كل اللي رجّعه الزباين، وكل اللي رجّعته للموردين.';
+
+  @override
+  String get gInvSalesT => 'اضغط «المبيعات»';
+
+  @override
+  String get gInvSalesB => 'كل فواتيرك، يوم بيوم.';
+
+  @override
+  String get gInvDetailT => 'افتح أي فاتورة';
+
+  @override
+  String get gInvDetailB =>
+      'منها بتطبعها، أو بتعمل مرتجع لصنف، أو بتلغيها لو انعملت غلط.';
+
+  @override
+  String get gSetMoreT => 'اضغط «المزيد»';
+
+  @override
+  String get gSetMoreB => 'هون إعدادات المحل.';
+
+  @override
+  String get gSetObT => 'الالتزامات';
+
+  @override
+  String get gSetObB =>
+      'الإيجار والكهرباء والرواتب. حصة كل يوم بتنخصم من صافي الربح.';
+
+  @override
+  String get gSetStoreT => 'بيانات المحل';
+
+  @override
+  String get gSetStoreB =>
+      'اسم المحل ورقمه وعنوانه، وبيطلعوا على الفاتورة المطبوعة.';
+
+  @override
+  String get gSetStaffT => 'الموظفين';
+
+  @override
+  String get gSetStaffB => 'ضيف موظف يبيع من جواله، وإنت بتشوف كل شي.';
+
+  @override
+  String get gSetNoticeT => 'الإشعارات';
+
+  @override
+  String get gSetNoticeB =>
+      'ملخص الصبح وآخر اليوم، وتنبيهات الديون والموردين والمخزون.';
+
+  @override
+  String get gSetGuideT => 'دليل الاستخدام';
+
+  @override
+  String get gSetGuideB => 'بترجع لهالفصول من هون وقت ما بدك.';
+
+  @override
+  String get guestTry => 'جرّب التطبيق بمحل تجريبي';
+
+  @override
+  String get guestTryNote => 'أصناف وزباين وفواتير جاهزة، بدون تسجيل.';
+
+  @override
+  String get guestPreparing => 'بنجهّزلك المحل التجريبي…';
+
+  @override
+  String get guestOr => 'أو';
+
+  @override
+  String get guestBanner => 'محل تجريبي: الأرقام مش حقيقية';
+
+  @override
+  String get guestCreate => 'أنشئ متجري';
+
+  @override
+  String get guestLeaveTitle => 'جاهز لمحلك الحقيقي؟';
+
+  @override
+  String get guestLeaveBody =>
+      'بنمسح المحل التجريبي وكل ما فيه، وبتسجّل متجرك من جديد فاضي ونظيف. لما تمسح باركود صنف، اسمه بيطلعلك لحاله.';
+
+  @override
+  String get guestLeaveConfirm => 'امسح التجربة وأنشئ متجري';
+
+  @override
+  String get guestLeaveStay => 'كمّل التجربة';
+
+  @override
+  String get guestExit => 'إنهاء التجربة';
+
+  @override
+  String get guestExitTitle => 'تطلع من التجربة؟';
+
+  @override
+  String get guestExitBody => 'المحل التجريبي بينمسح، وبترجع لشاشة الدخول.';
+
+  @override
+  String get guestProfile => 'ضيف · محل تجريبي';
+
+  @override
+  String get guestDaysLeft => 'المحل التجريبي بينمسح لحاله بعد 3 أيام.';
 }

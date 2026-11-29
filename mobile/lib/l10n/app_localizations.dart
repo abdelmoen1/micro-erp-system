@@ -7603,6 +7603,720 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملخص الصباح، الديون، الموردين، المخزون'**
   String get moreNotificationsSub;
+
+  /// No description provided for @guideHubIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الفصل اللي بدك تتعلمه. كل فصل دقيقة أو اثنتين، والشاشة بتضوّي على الزر الحقيقي اللي بتضغطه.'**
+  String get guideHubIntro;
+
+  /// No description provided for @guideChapterDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصته'**
+  String get guideChapterDone;
+
+  /// No description provided for @guideChapterSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} خطوات'**
+  String guideChapterSteps(int count);
+
+  /// No description provided for @guideNextChapter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل التالي: {title}'**
+  String guideNextChapter(String title);
+
+  /// No description provided for @guideBackToHub.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للدليل'**
+  String get guideBackToHub;
+
+  /// No description provided for @guideChapterDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت «{title}»'**
+  String guideChapterDoneTitle(String title);
+
+  /// No description provided for @guideAllDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت كل الفصول. بتقدر ترجعلها من «المزيد» ← «دليل الاستخدام».'**
+  String get guideAllDone;
+
+  /// No description provided for @guideEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء الدليل'**
+  String get guideEnd;
+
+  /// No description provided for @guideNotHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالزر مش ظاهر هلأ على الشاشة. كمّل بـ«التالي».'**
+  String get guideNotHere;
+
+  /// No description provided for @guideCardTitleGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك في المحل التجريبي'**
+  String get guideCardTitleGuest;
+
+  /// No description provided for @guideCardBodyGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل اللي هون تجريبي: أصناف وزباين وفواتير شهر كامل. افتح الدليل وتعرّف على التطبيق خطوة بخطوة.'**
+  String get guideCardBodyGuest;
+
+  /// No description provided for @moreGuideSubAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصول قصيرة على كل شيء في التطبيق'**
+  String get moreGuideSubAll;
+
+  /// No description provided for @guideWelcomeBodyNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلينا نبدأ بأول شي بتعمله: تسجّل البضاعة اللي عندك، وبعدها بتبيع. كل اللي بتعمله هون حقيقي وبينحفظ في متجرك.'**
+  String get guideWelcomeBodyNew;
+
+  /// No description provided for @gHomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية وأرقام اليوم'**
+  String get gHomeTitle;
+
+  /// No description provided for @gHomeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبيعات، صافي الربح، الديون، والفلوس اللي وصلت'**
+  String get gHomeSub;
+
+  /// No description provided for @gHomeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل رقم على الرئيسية بينفتح لو ضغطت عليه، وبتشوف تفاصيله.'**
+  String get gHomeDone;
+
+  /// No description provided for @gSellTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيع والفاتورة'**
+  String get gSellTitle;
+
+  /// No description provided for @gSellSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح، ابحث، علّق الفاتورة، وادفع نقداً أو تحويل أو دين'**
+  String get gSellSub;
+
+  /// No description provided for @gSellDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة بتنحفظ حتى لو النت مقطوع، وبتنبعت لحالها لما يرجع.'**
+  String get gSellDone;
+
+  /// No description provided for @gCustTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبائن والديون'**
+  String get gCustTitle;
+
+  /// No description provided for @gCustSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون جديد، كشف حساب، وتسديد الديون'**
+  String get gCustSub;
+
+  /// No description provided for @gCustDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبون اللي عليه دين متأخر بيطلعلك في الإشعارات كل صبح.'**
+  String get gCustDone;
+
+  /// No description provided for @gGoodsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البضاعة وفواتير الموردين'**
+  String get gGoodsTitle;
+
+  /// No description provided for @gGoodsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام بضاعة، فاتورة المورد، والدفع للموردين'**
+  String get gGoodsSub;
+
+  /// No description provided for @gGoodsDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل استلام بيصير فاتورة مورد في «المشتريات»، ومنها بترجّع التالف أو بتلغي الغلط.'**
+  String get gGoodsDone;
+
+  /// No description provided for @gStockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن والأسعار'**
+  String get gStockTitle;
+
+  /// No description provided for @gStockSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة البضاعة، الأسعار، وحركة كل صنف'**
+  String get gStockSub;
+
+  /// No description provided for @gStockDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف اللي قربت تخلص بتلاقيها في «المزيد» ← «قارب على النفاد»، وبتوصلك في الإشعارات.'**
+  String get gStockDone;
+
+  /// No description provided for @gInvTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير والمرتجعات'**
+  String get gInvTitle;
+
+  /// No description provided for @gInvSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل المبيعات، الطباعة، المرتجع والإلغاء'**
+  String get gInvSub;
+
+  /// No description provided for @gInvDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإلغاء بيرجّع البضاعة للمخزن وبيشيل الدين، والفاتورة بتضل محفوظة ومكتوب عليها «ملغاة».'**
+  String get gInvDone;
+
+  /// No description provided for @gSetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصاريف والإعدادات'**
+  String get gSetTitle;
+
+  /// No description provided for @gSetSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتزامات، بيانات المحل، الموظفين والإشعارات'**
+  String get gSetSub;
+
+  /// No description provided for @gSetDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيك صرت بتعرف كل التطبيق. أي سؤال؟ «المزيد» ← «الدعم الفني».'**
+  String get gSetDone;
+
+  /// No description provided for @gHomeTabT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «الرئيسية»'**
+  String get gHomeTabT;
+
+  /// No description provided for @gHomeTabB.
+  ///
+  /// In ar, this message translates to:
+  /// **'هون ملخص محلك اليوم.'**
+  String get gHomeTabB;
+
+  /// No description provided for @gHomeTodayT.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات اليوم'**
+  String get gHomeTodayT;
+
+  /// No description provided for @gHomeTodayB.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل اللي بعته اليوم، نقدي وآجل. العين بتخبّي الأرقام لو حد جنبك.'**
+  String get gHomeTodayB;
+
+  /// No description provided for @gHomeProfitT.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي ربح اليوم'**
+  String get gHomeProfitT;
+
+  /// No description provided for @gHomeProfitB.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربح بعد سعر الشراء، وناقص الخصومات والمرتجعات وحصة اليوم من الإيجار والكهرباء.'**
+  String get gHomeProfitB;
+
+  /// No description provided for @gHomeDebtT.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون مستحقة'**
+  String get gHomeDebtT;
+
+  /// No description provided for @gHomeDebtB.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع اللي على الزباين. اضغطه بتشوف مين عليه وقديش.'**
+  String get gHomeDebtB;
+
+  /// No description provided for @gHomeMoneyT.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس اللي وصلت'**
+  String get gHomeMoneyT;
+
+  /// No description provided for @gHomeMoneyB.
+  ///
+  /// In ar, this message translates to:
+  /// **'قديش دخل كاش، وقديش على كل حساب تحويل: جوال باي، بال باي، البنك.'**
+  String get gHomeMoneyB;
+
+  /// No description provided for @gHomeBellT.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرس'**
+  String get gHomeBellT;
+
+  /// No description provided for @gHomeBellB.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات المحل: ديون متأخرة، موردين بدهم دفعة، وأصناف قربت تخلص.'**
+  String get gHomeBellB;
+
+  /// No description provided for @gSellTabT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «بيع»'**
+  String get gSellTabT;
+
+  /// No description provided for @gSellTabB.
+  ///
+  /// In ar, this message translates to:
+  /// **'هون بتعمل فاتورة الزبون.'**
+  String get gSellTabB;
+
+  /// No description provided for @gSellScanT.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الباركود'**
+  String get gSellScanT;
+
+  /// No description provided for @gSellScanB.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاميرا بتفتح، وكل صنف بتمسحه بيدخل الفاتورة. امسحه مرة ثانية بتزيد الكمية.'**
+  String get gSellScanB;
+
+  /// No description provided for @gSellSearchT.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو ابحث بالاسم'**
+  String get gSellSearchT;
+
+  /// No description provided for @gSellSearchB.
+  ///
+  /// In ar, this message translates to:
+  /// **'للأصناف اللي ما عليها باركود، أو الوزن مثل الرز والسكر بالكيلو.'**
+  String get gSellSearchB;
+
+  /// No description provided for @gSellPayT.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع'**
+  String get gSellPayT;
+
+  /// No description provided for @gSellPayB.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتختار نقداً، أو تحويل وبتحدد الحساب اللي وصله المبلغ، أو دين على زبون. وبتقدر تعمل خصم.'**
+  String get gSellPayB;
+
+  /// No description provided for @gSellHoldT.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّق الفاتورة'**
+  String get gSellHoldT;
+
+  /// No description provided for @gSellHoldB.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون نسي إشي؟ اضغط «علّق» وكمّل مع غيره، وبعدين بترجع لفاتورته من فوق.'**
+  String get gSellHoldB;
+
+  /// No description provided for @gCustTabT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «الزبائن»'**
+  String get gCustTabT;
+
+  /// No description provided for @gCustTabB.
+  ///
+  /// In ar, this message translates to:
+  /// **'هون زباينك وديونهم.'**
+  String get gCustTabB;
+
+  /// No description provided for @gCustAddT.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون جديد'**
+  String get gCustAddT;
+
+  /// No description provided for @gCustAddB.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم ورقم الجوال، وإذا بدك سقف دين ما يتعداه.'**
+  String get gCustAddB;
+
+  /// No description provided for @gCustListT.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن زبون'**
+  String get gCustListT;
+
+  /// No description provided for @gCustListB.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنب كل زبون قديش عليه. اضغط عليه بتشوف كشف حسابه.'**
+  String get gCustListB;
+
+  /// No description provided for @gCustPayT.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسديد'**
+  String get gCustPayT;
+
+  /// No description provided for @gCustPayB.
+  ///
+  /// In ar, this message translates to:
+  /// **'من صفحة الزبون اضغط «تسديد»: كاش أو تحويل على حسابك، وبينخصم من أقدم دين.'**
+  String get gCustPayB;
+
+  /// No description provided for @gGoodsMoreT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «المزيد»'**
+  String get gGoodsMoreT;
+
+  /// No description provided for @gGoodsMoreB.
+  ///
+  /// In ar, this message translates to:
+  /// **'هون الموردين والمشتريات.'**
+  String get gGoodsMoreB;
+
+  /// No description provided for @gGoodsSuppliersT.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموردين'**
+  String get gGoodsSuppliersT;
+
+  /// No description provided for @gGoodsSuppliersB.
+  ///
+  /// In ar, this message translates to:
+  /// **'قديش عليك لكل مورد. اضغط المورد بتشوف فواتيره، ومن «دفعة» بتسدّدله.'**
+  String get gGoodsSuppliersB;
+
+  /// No description provided for @gGoodsPurchasesT.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشتريات'**
+  String get gGoodsPurchasesT;
+
+  /// No description provided for @gGoodsPurchasesB.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل فواتير الموردين. منها بترجّع بضاعة تالفة للمورد.'**
+  String get gGoodsPurchasesB;
+
+  /// No description provided for @gGoodsTabT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «المخزن»'**
+  String get gGoodsTabT;
+
+  /// No description provided for @gGoodsTabB.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هون بتسجل البضاعة اللي وصلتك.'**
+  String get gGoodsTabB;
+
+  /// No description provided for @gGoodsAddT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «+ بضاعة»'**
+  String get gGoodsAddT;
+
+  /// No description provided for @gGoodsAddB.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما توصلك بضاعة من المورد بتبدأ من هون.'**
+  String get gGoodsAddB;
+
+  /// No description provided for @gGoodsScanT.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح كل صنف'**
+  String get gGoodsScanT;
+
+  /// No description provided for @gGoodsScanB.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا الصنف معروف بنعبّي اسمه لحاله. إنت بتكتب الكراتين والحبات وسعر الشراء والبيع.'**
+  String get gGoodsScanB;
+
+  /// No description provided for @gGoodsNextT.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل للمورد'**
+  String get gGoodsNextT;
+
+  /// No description provided for @gGoodsNextB.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتختار المورد وبتكتب قديش دفعتله، والباقي بينحسب عليك للمورد.'**
+  String get gGoodsNextB;
+
+  /// No description provided for @gStockTabT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «المخزن»'**
+  String get gStockTabT;
+
+  /// No description provided for @gStockTabB.
+  ///
+  /// In ar, this message translates to:
+  /// **'هون كل أصنافك.'**
+  String get gStockTabB;
+
+  /// No description provided for @gStockValueT.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة البضاعة'**
+  String get gStockValueT;
+
+  /// No description provided for @gStockValueB.
+  ///
+  /// In ar, this message translates to:
+  /// **'قديش بضاعتك بسعر الشراء، وقديش بتجيب لو بعتها كلها.'**
+  String get gStockValueB;
+
+  /// No description provided for @gStockListT.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن صنف'**
+  String get gStockListT;
+
+  /// No description provided for @gStockListB.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي صنف: بتغيّر سعره، وبتشوف كل حركة عليه (بيع، استلام، مرتجع).'**
+  String get gStockListB;
+
+  /// No description provided for @gInvMoreT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «المزيد»'**
+  String get gInvMoreT;
+
+  /// No description provided for @gInvMoreB.
+  ///
+  /// In ar, this message translates to:
+  /// **'هون سجل المبيعات والمرتجعات.'**
+  String get gInvMoreB;
+
+  /// No description provided for @gInvReturnsT.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرتجعات'**
+  String get gInvReturnsT;
+
+  /// No description provided for @gInvReturnsB.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل اللي رجّعه الزباين، وكل اللي رجّعته للموردين.'**
+  String get gInvReturnsB;
+
+  /// No description provided for @gInvSalesT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «المبيعات»'**
+  String get gInvSalesT;
+
+  /// No description provided for @gInvSalesB.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل فواتيرك، يوم بيوم.'**
+  String get gInvSalesB;
+
+  /// No description provided for @gInvDetailT.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح أي فاتورة'**
+  String get gInvDetailT;
+
+  /// No description provided for @gInvDetailB.
+  ///
+  /// In ar, this message translates to:
+  /// **'منها بتطبعها، أو بتعمل مرتجع لصنف، أو بتلغيها لو انعملت غلط.'**
+  String get gInvDetailB;
+
+  /// No description provided for @gSetMoreT.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «المزيد»'**
+  String get gSetMoreT;
+
+  /// No description provided for @gSetMoreB.
+  ///
+  /// In ar, this message translates to:
+  /// **'هون إعدادات المحل.'**
+  String get gSetMoreB;
+
+  /// No description provided for @gSetObT.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتزامات'**
+  String get gSetObT;
+
+  /// No description provided for @gSetObB.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيجار والكهرباء والرواتب. حصة كل يوم بتنخصم من صافي الربح.'**
+  String get gSetObB;
+
+  /// No description provided for @gSetStoreT.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات المحل'**
+  String get gSetStoreT;
+
+  /// No description provided for @gSetStoreB.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المحل ورقمه وعنوانه، وبيطلعوا على الفاتورة المطبوعة.'**
+  String get gSetStoreB;
+
+  /// No description provided for @gSetStaffT.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموظفين'**
+  String get gSetStaffT;
+
+  /// No description provided for @gSetStaffB.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف موظف يبيع من جواله، وإنت بتشوف كل شي.'**
+  String get gSetStaffB;
+
+  /// No description provided for @gSetNoticeT.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get gSetNoticeT;
+
+  /// No description provided for @gSetNoticeB.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الصبح وآخر اليوم، وتنبيهات الديون والموردين والمخزون.'**
+  String get gSetNoticeB;
+
+  /// No description provided for @gSetGuideT.
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل الاستخدام'**
+  String get gSetGuideT;
+
+  /// No description provided for @gSetGuideB.
+  ///
+  /// In ar, this message translates to:
+  /// **'بترجع لهالفصول من هون وقت ما بدك.'**
+  String get gSetGuideB;
+
+  /// No description provided for @guestTry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب التطبيق بمحل تجريبي'**
+  String get guestTry;
+
+  /// No description provided for @guestTryNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف وزباين وفواتير جاهزة، بدون تسجيل.'**
+  String get guestTryNote;
+
+  /// No description provided for @guestPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنجهّزلك المحل التجريبي…'**
+  String get guestPreparing;
+
+  /// No description provided for @guestOr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو'**
+  String get guestOr;
+
+  /// No description provided for @guestBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'محل تجريبي: الأرقام مش حقيقية'**
+  String get guestBanner;
+
+  /// No description provided for @guestCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ متجري'**
+  String get guestCreate;
+
+  /// No description provided for @guestLeaveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز لمحلك الحقيقي؟'**
+  String get guestLeaveTitle;
+
+  /// No description provided for @guestLeaveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنمسح المحل التجريبي وكل ما فيه، وبتسجّل متجرك من جديد فاضي ونظيف. لما تمسح باركود صنف، اسمه بيطلعلك لحاله.'**
+  String get guestLeaveBody;
+
+  /// No description provided for @guestLeaveConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح التجربة وأنشئ متجري'**
+  String get guestLeaveConfirm;
+
+  /// No description provided for @guestLeaveStay.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل التجربة'**
+  String get guestLeaveStay;
+
+  /// No description provided for @guestExit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء التجربة'**
+  String get guestExit;
+
+  /// No description provided for @guestExitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطلع من التجربة؟'**
+  String get guestExitTitle;
+
+  /// No description provided for @guestExitBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحل التجريبي بينمسح، وبترجع لشاشة الدخول.'**
+  String get guestExitBody;
+
+  /// No description provided for @guestProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف · محل تجريبي'**
+  String get guestProfile;
+
+  /// No description provided for @guestDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحل التجريبي بينمسح لحاله بعد 3 أيام.'**
+  String get guestDaysLeft;
 }
 
 class _AppLocalizationsDelegate

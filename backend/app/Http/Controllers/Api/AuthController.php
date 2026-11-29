@@ -13,6 +13,7 @@ use App\Models\PhoneOtp;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\AuthService;
+use App\Services\Demo\DemoStoreService;
 use App\Services\OtpService;
 use App\Support\PhoneNumber;
 use Illuminate\Http\Request;
@@ -108,8 +109,17 @@ class AuthController extends Controller
         return $this->authenticatedResponse($user->load('store'), 'تم تسجيل دخولك بنجاح', 200, $token);
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request, DemoStoreService $demo)
     {
+        $store = $request->user()->store;
+
+        // A guest leaving the sample store: nobody can come back to it, so it goes with the session.
+        if ($store?->isDemo()) {
+            $demo->end($store);
+
+            return response()->json(['message' => 'انتهت التجربة']);
+        }
+
         $token = $request->user()->currentAccessToken();
 
         if ($token && method_exists($token, 'delete')) {
