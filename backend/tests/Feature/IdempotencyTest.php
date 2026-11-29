@@ -62,6 +62,9 @@ class IdempotencyTest extends TestCase
         'POST api/v1/returns/sales/{saleReturn}/void',
         'POST api/v1/suppliers/{supplier}/payments/{payment}/void',
         'POST api/v1/stock-movements/{movement}/reverse',
+        'POST api/v1/stock-counts',
+        'POST api/v1/stock-counts/{stockCount}/lines',
+        'POST api/v1/stock-counts/{stockCount}/close',
     ];
 
     private Store $store;
@@ -273,6 +276,9 @@ class IdempotencyTest extends TestCase
             'cancel a customer return' => ['void-sale-return'],
             'void a supplier payment' => ['void-supplier-payment'],
             'reverse a stock adjustment' => ['reverse-movement'],
+            'start a full count' => ['start-stock-count'],
+            'count a product' => ['count-product'],
+            'close a full count' => ['close-stock-count'],
         ];
     }
 
@@ -302,6 +308,7 @@ class IdempotencyTest extends TestCase
             'suspended_invoices' => SuspendedInvoice::count(),
             'suspended_statuses' => SuspendedInvoice::orderBy('id')->pluck('status')->all(),
             'reservation_statuses' => \App\Models\InventoryReservation::orderBy('id')->pluck('status')->all(),
+            'stock_counts' => \App\Models\StockCount::orderBy('id')->pluck('status')->all(),
             'voided' => [
                 SaleReturn::whereNotNull('voided_at')->count(),
                 PurchaseReturn::whereNotNull('voided_at')->count(),
@@ -423,6 +430,18 @@ class IdempotencyTest extends TestCase
                 $movement = app(\App\Services\StockService::class)->move($product, StockMovement::TYPE_ADJUSTMENT_IN, 4, $this->owner, 'جرد');
 
                 return ['POST', "/api/v1/stock-movements/{$movement->id}/reverse", ['reason' => 'رقم خاطئ'], $state];
+            })(),
+            'start-stock-count' => ['POST', '/api/v1/stock-counts', ['kind' => 'catch_up'], $state],
+            'count-product', 'close-stock-count' => (function () use ($name, $state) {
+                $product = $this->makeProduct($this->store, ['current_stock' => 10]);
+                $this->actingAs($this->owner, 'sanctum');
+                $count = app(\App\Services\StockCountService::class)->start($this->owner, 'catch_up');
+                if ($name === 'count-product') {
+                    return ['POST', "/api/v1/stock-counts/{$count->id}/lines", ['product_id' => $product->id, 'counted' => 6], $state];
+                }
+                app(\App\Services\StockCountService::class)->record($this->owner, $count, $product->id, '6');
+
+                return ['POST', "/api/v1/stock-counts/{$count->id}/close", ['settlement' => 'sales'], $state];
             })(),
             'suspend-sale' => (function () use ($state) {
                 $product = $this->makeProduct($this->store, ['current_stock' => 5, 'selling_price' => '10.00', 'unit' => 'piece']);

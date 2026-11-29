@@ -71,6 +71,10 @@ class StoreDeletionService
             DB::table('purchase_invoices')->where('store_id', $locked->id)->delete();
             DB::table('suppliers')->where('store_id', $locked->id)->delete();
             DB::table('stock_movements')->where('store_id', $locked->id)->delete();
+            DB::table('stock_count_lines')
+                ->whereIn('stock_count_id', DB::table('stock_counts')->where('store_id', $locked->id)->select('id'))
+                ->delete();
+            DB::table('stock_counts')->where('store_id', $locked->id)->delete();
             DB::table('invoice_items')->whereIn('invoice_id', $invoiceIds)->delete();
             DB::table('invoices')->whereIn('id', $invoiceIds)->delete();
             DB::table('receiving_accounts')->where('store_id', $locked->id)->delete();

@@ -2659,5 +2659,230 @@
   "guestExitTitle": "تطلع من التجربة؟",
   "guestExitBody": "المحل التجريبي بينمسح، وبترجع لشاشة الدخول.",
   "guestProfile": "ضيف · محل تجريبي",
-  "guestDaysLeft": "المحل التجريبي بينمسح لحاله بعد 3 أيام."
+  "guestDaysLeft": "المحل التجريبي بينمسح لحاله بعد 3 أيام.",
+  "cntMoreTitle": "جرد المحل",
+  "cntMoreSub": "بعد انقطاع أو كل فترة: عُدّ الرفوف وصحّح المخزون",
+  "cntTitle": "الرجوع بعد انقطاع",
+  "cntIntroTitle": "رجعت بعد انقطاع؟",
+  "cntIntroBody": "إذا بعت فترة بدون التطبيق، المخزون فيه ما عاد يطابق الرفوف. رتّبه بأربع خطوات، والمحل بيضل يبيع وإنت بتجرد.",
+  "cntIdle": "آخر بيع سجّلته بالتطبيق كان قبل {days} يوم ({date}).",
+  "@cntIdle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cntStart": "ابدأ",
+  "cntStartRoutine": "جرد عادي بدون انقطاع",
+  "cntStep1": "البضاعة اللي وصلتك",
+  "cntStep1Body": "سجّل فواتير الموردين الورقية اللي وصلت خلال الانقطاع. سجّلها قبل الجرد عشان ما تنحسب مرتين.",
+  "cntStep1Action": "سجّل بضاعة وصلت",
+  "cntGoodsFirst": "سجّلت البضاعة اللي وصلت خلال الانقطاع؟ إذا لا، سجّلها قبل ما تجرد، وإلا بتنحسب مرتين: مرة بالجرد ومرة بالفاتورة.",
+  "cntGoodsNone": "ما وصلني شي، ابدأ الجرد",
+  "cntStep2": "جرد الرفوف",
+  "cntStep2Body": "اكتب العدد اللي على الرف لكل منتج، والتطبيق بيحسب الفرق لحاله. المنتج اللي ما بتجرده بيضل زي ما هو.",
+  "cntStep2Start": "ابدأ الجرد",
+  "cntStep2Action": "كمّل الجرد",
+  "cntStep3": "الديون من الدفتر",
+  "cntStep3Body": "زبون صار عليه دين خلال الانقطاع؟ زيده كدين سابق من صفحته. زبون دفع؟ سجّل الدفعة.",
+  "cntStep3Action": "افتح الزباين",
+  "cntStep4": "سكّر الجرد",
+  "cntStep4Body": "راجع النقص واختار: انباع خلال الانقطاع، أو خسارة.",
+  "cntStep4Action": "راجع وسكّر",
+  "cntMarkDone": "خلصت",
+  "cntStepDone": "تمّت",
+  "cntUndo": "رجّعها",
+  "cntProgress": "جُرد {counted} من {total}",
+  "@cntProgress": {
+    "placeholders": {
+      "counted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cntShort": "ناقص",
+  "cntOver": "زايد",
+  "cntFilterPending": "لسّا",
+  "cntFilterCounted": "انجرد",
+  "cntFilterDiff": "فيه فرق",
+  "cntSearch": "ابحث بالاسم أو الباركود",
+  "cntScan": "امسح باركود",
+  "cntInApp": "بالتطبيق: {stock}",
+  "@cntInApp": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "cntRowCounted": "عدّيت {counted} · كان {before}",
+  "@cntRowCounted": {
+    "placeholders": {
+      "counted": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "cntRowShort": "ناقص {quantity}",
+  "@cntRowShort": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "cntRowOver": "زايد {quantity}",
+  "@cntRowOver": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "cntRowSame": "مطابق",
+  "cntEmptyPending": "جردت كل المنتجات.",
+  "cntEmptyCounted": "لسّا ما جردت ولا منتج.",
+  "cntEmptyDiff": "ما في فرق لحد هلأ.",
+  "cntEmptySearch": "ما في منتج بهالاسم أو الباركود.",
+  "cntSheetSub": "بالتطبيق هلأ: {stock}",
+  "@cntSheetSub": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      }
+    }
+  },
+  "cntShelfLabel": "الموجود على الرف ({unit})",
+  "@cntShelfLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "cntCartons": "كراتين كاملة",
+  "cntLoose": "حبات فرط",
+  "cntCartonHint": "الكرتونة فيها {size} حبة",
+  "@cntCartonHint": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "cntPreviewShort": "ناقص {quantity} · {value}",
+  "@cntPreviewShort": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cntPreviewOver": "زايد {quantity} · {value}",
+  "@cntPreviewOver": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cntPreviewSame": "مطابق للتطبيق",
+  "cntSave": "احفظ العدد",
+  "cntSaved": "انحفظ عدد {name}",
+  "@cntSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cntClosed": "هذا الجرد انتهى.",
+  "cntShortValue": "النقص بسعر البيع",
+  "cntShortCost": "تكلفته {cost}",
+  "@cntShortCost": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "cntOverValue": "الزيادة بسعر البيع",
+  "cntUncounted": "{count, plural, =1{منتج واحد ما انجرد، وبيضل زي ما هو.} =2{منتجين ما انجردوا، وبيضلوا زي ما هم.} few{{count} منتجات ما انجردوا، وبيضلوا زي ما هم.} other{{count} منتج ما انجردوا، وبيضلوا زي ما هم.}}",
+  "@cntUncounted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cntNoDiff": "ما في نقص ولا زيادة: المخزون مطابق للرفوف.",
+  "cntHowTitle": "النقص شو صار فيه؟",
+  "cntHowSales": "انباع خلال الانقطاع",
+  "cntHowLoss": "خسارة (تالف أو ضايع)",
+  "cntHowSalesBody": "بتنسجل فاتورة كاش وحدة بتاريخ {date} بسعر البيع الحالي، وبتدخل بالمبيعات والأرباح.",
+  "@cntHowSalesBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cntHowLossBody": "ما بتنسجل مبيعات. النقص بيضل تعديل مخزون بس.",
+  "cntLinesHint": "اضغط على المنتج اللي كان تالف أو ضايع وما انباع.",
+  "cntLineSold": "انباع",
+  "cntLineLost": "خسارة",
+  "cntToBook": "رح تنسجل فاتورة بـ {value}",
+  "@cntToBook": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cntCloseAction": "سكّر الجرد",
+  "cntConfirmTitle": "تسكّر الجرد؟",
+  "cntConfirmBody": "بعد ما تسكّره ما بتقدر تعدّل عليه. إذا بدك تصحّح منتج بعدين، صحّحه من صفحة المنتج.",
+  "cntDoneTitle": "انتهى الجرد",
+  "cntDoneSales": "انسجلت فاتورة #{id} بـ {value} لمبيعات فترة الانقطاع، والمخزون صار مطابق للرفوف.",
+  "@cntDoneSales": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cntDoneLoss": "المخزون صار مطابق للرفوف.",
+  "cntOpenInvoice": "شوف الفاتورة",
+  "cntFinish": "تمام",
+  "cntOverTitle": "لقيت أكثر من المسجّل",
+  "cntOverHelp": "غالبًا بضاعة وصلت وما انسجلت. بتنضاف للمخزون بس.",
+  "cntHomeOpen": "عندك جرد مفتوح",
+  "cntHomeIdle": "صار لك {days} يوم ما سجّلت بيع",
+  "@cntHomeIdle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "cntHomeIdleSub": "رجعت؟ رتّب المخزون والديون عن الفترة اللي فاتت."
 }

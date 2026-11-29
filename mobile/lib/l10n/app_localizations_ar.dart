@@ -4722,4 +4722,299 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestDaysLeft => 'المحل التجريبي بينمسح لحاله بعد 3 أيام.';
+
+  @override
+  String get cntMoreTitle => 'جرد المحل';
+
+  @override
+  String get cntMoreSub => 'بعد انقطاع أو كل فترة: عُدّ الرفوف وصحّح المخزون';
+
+  @override
+  String get cntTitle => 'الرجوع بعد انقطاع';
+
+  @override
+  String get cntIntroTitle => 'رجعت بعد انقطاع؟';
+
+  @override
+  String get cntIntroBody =>
+      'إذا بعت فترة بدون التطبيق، المخزون فيه ما عاد يطابق الرفوف. رتّبه بأربع خطوات، والمحل بيضل يبيع وإنت بتجرد.';
+
+  @override
+  String cntIdle(int days, String date) {
+    return 'آخر بيع سجّلته بالتطبيق كان قبل $days يوم ($date).';
+  }
+
+  @override
+  String get cntStart => 'ابدأ';
+
+  @override
+  String get cntStartRoutine => 'جرد عادي بدون انقطاع';
+
+  @override
+  String get cntStep1 => 'البضاعة اللي وصلتك';
+
+  @override
+  String get cntStep1Body =>
+      'سجّل فواتير الموردين الورقية اللي وصلت خلال الانقطاع. سجّلها قبل الجرد عشان ما تنحسب مرتين.';
+
+  @override
+  String get cntStep1Action => 'سجّل بضاعة وصلت';
+
+  @override
+  String get cntGoodsFirst =>
+      'سجّلت البضاعة اللي وصلت خلال الانقطاع؟ إذا لا، سجّلها قبل ما تجرد، وإلا بتنحسب مرتين: مرة بالجرد ومرة بالفاتورة.';
+
+  @override
+  String get cntGoodsNone => 'ما وصلني شي، ابدأ الجرد';
+
+  @override
+  String get cntStep2 => 'جرد الرفوف';
+
+  @override
+  String get cntStep2Body =>
+      'اكتب العدد اللي على الرف لكل منتج، والتطبيق بيحسب الفرق لحاله. المنتج اللي ما بتجرده بيضل زي ما هو.';
+
+  @override
+  String get cntStep2Start => 'ابدأ الجرد';
+
+  @override
+  String get cntStep2Action => 'كمّل الجرد';
+
+  @override
+  String get cntStep3 => 'الديون من الدفتر';
+
+  @override
+  String get cntStep3Body =>
+      'زبون صار عليه دين خلال الانقطاع؟ زيده كدين سابق من صفحته. زبون دفع؟ سجّل الدفعة.';
+
+  @override
+  String get cntStep3Action => 'افتح الزباين';
+
+  @override
+  String get cntStep4 => 'سكّر الجرد';
+
+  @override
+  String get cntStep4Body =>
+      'راجع النقص واختار: انباع خلال الانقطاع، أو خسارة.';
+
+  @override
+  String get cntStep4Action => 'راجع وسكّر';
+
+  @override
+  String get cntMarkDone => 'خلصت';
+
+  @override
+  String get cntStepDone => 'تمّت';
+
+  @override
+  String get cntUndo => 'رجّعها';
+
+  @override
+  String cntProgress(int counted, int total) {
+    return 'جُرد $counted من $total';
+  }
+
+  @override
+  String get cntShort => 'ناقص';
+
+  @override
+  String get cntOver => 'زايد';
+
+  @override
+  String get cntFilterPending => 'لسّا';
+
+  @override
+  String get cntFilterCounted => 'انجرد';
+
+  @override
+  String get cntFilterDiff => 'فيه فرق';
+
+  @override
+  String get cntSearch => 'ابحث بالاسم أو الباركود';
+
+  @override
+  String get cntScan => 'امسح باركود';
+
+  @override
+  String cntInApp(String stock) {
+    return 'بالتطبيق: $stock';
+  }
+
+  @override
+  String cntRowCounted(String counted, String before) {
+    return 'عدّيت $counted · كان $before';
+  }
+
+  @override
+  String cntRowShort(String quantity) {
+    return 'ناقص $quantity';
+  }
+
+  @override
+  String cntRowOver(String quantity) {
+    return 'زايد $quantity';
+  }
+
+  @override
+  String get cntRowSame => 'مطابق';
+
+  @override
+  String get cntEmptyPending => 'جردت كل المنتجات.';
+
+  @override
+  String get cntEmptyCounted => 'لسّا ما جردت ولا منتج.';
+
+  @override
+  String get cntEmptyDiff => 'ما في فرق لحد هلأ.';
+
+  @override
+  String get cntEmptySearch => 'ما في منتج بهالاسم أو الباركود.';
+
+  @override
+  String cntSheetSub(String stock) {
+    return 'بالتطبيق هلأ: $stock';
+  }
+
+  @override
+  String cntShelfLabel(String unit) {
+    return 'الموجود على الرف ($unit)';
+  }
+
+  @override
+  String get cntCartons => 'كراتين كاملة';
+
+  @override
+  String get cntLoose => 'حبات فرط';
+
+  @override
+  String cntCartonHint(int size) {
+    return 'الكرتونة فيها $size حبة';
+  }
+
+  @override
+  String cntPreviewShort(String quantity, String value) {
+    return 'ناقص $quantity · $value';
+  }
+
+  @override
+  String cntPreviewOver(String quantity, String value) {
+    return 'زايد $quantity · $value';
+  }
+
+  @override
+  String get cntPreviewSame => 'مطابق للتطبيق';
+
+  @override
+  String get cntSave => 'احفظ العدد';
+
+  @override
+  String cntSaved(String name) {
+    return 'انحفظ عدد $name';
+  }
+
+  @override
+  String get cntClosed => 'هذا الجرد انتهى.';
+
+  @override
+  String get cntShortValue => 'النقص بسعر البيع';
+
+  @override
+  String cntShortCost(String cost) {
+    return 'تكلفته $cost';
+  }
+
+  @override
+  String get cntOverValue => 'الزيادة بسعر البيع';
+
+  @override
+  String cntUncounted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج ما انجردوا، وبيضلوا زي ما هم.',
+      few: '$count منتجات ما انجردوا، وبيضلوا زي ما هم.',
+      two: 'منتجين ما انجردوا، وبيضلوا زي ما هم.',
+      one: 'منتج واحد ما انجرد، وبيضل زي ما هو.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cntNoDiff => 'ما في نقص ولا زيادة: المخزون مطابق للرفوف.';
+
+  @override
+  String get cntHowTitle => 'النقص شو صار فيه؟';
+
+  @override
+  String get cntHowSales => 'انباع خلال الانقطاع';
+
+  @override
+  String get cntHowLoss => 'خسارة (تالف أو ضايع)';
+
+  @override
+  String cntHowSalesBody(String date) {
+    return 'بتنسجل فاتورة كاش وحدة بتاريخ $date بسعر البيع الحالي، وبتدخل بالمبيعات والأرباح.';
+  }
+
+  @override
+  String get cntHowLossBody => 'ما بتنسجل مبيعات. النقص بيضل تعديل مخزون بس.';
+
+  @override
+  String get cntLinesHint => 'اضغط على المنتج اللي كان تالف أو ضايع وما انباع.';
+
+  @override
+  String get cntLineSold => 'انباع';
+
+  @override
+  String get cntLineLost => 'خسارة';
+
+  @override
+  String cntToBook(String value) {
+    return 'رح تنسجل فاتورة بـ $value';
+  }
+
+  @override
+  String get cntCloseAction => 'سكّر الجرد';
+
+  @override
+  String get cntConfirmTitle => 'تسكّر الجرد؟';
+
+  @override
+  String get cntConfirmBody =>
+      'بعد ما تسكّره ما بتقدر تعدّل عليه. إذا بدك تصحّح منتج بعدين، صحّحه من صفحة المنتج.';
+
+  @override
+  String get cntDoneTitle => 'انتهى الجرد';
+
+  @override
+  String cntDoneSales(int id, String value) {
+    return 'انسجلت فاتورة #$id بـ $value لمبيعات فترة الانقطاع، والمخزون صار مطابق للرفوف.';
+  }
+
+  @override
+  String get cntDoneLoss => 'المخزون صار مطابق للرفوف.';
+
+  @override
+  String get cntOpenInvoice => 'شوف الفاتورة';
+
+  @override
+  String get cntFinish => 'تمام';
+
+  @override
+  String get cntOverTitle => 'لقيت أكثر من المسجّل';
+
+  @override
+  String get cntOverHelp => 'غالبًا بضاعة وصلت وما انسجلت. بتنضاف للمخزون بس.';
+
+  @override
+  String get cntHomeOpen => 'عندك جرد مفتوح';
+
+  @override
+  String cntHomeIdle(int days) {
+    return 'صار لك $days يوم ما سجّلت بيع';
+  }
+
+  @override
+  String get cntHomeIdleSub =>
+      'رجعت؟ رتّب المخزون والديون عن الفترة اللي فاتت.';
 }

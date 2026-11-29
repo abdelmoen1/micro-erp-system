@@ -20,6 +20,7 @@ import '../sale/presentation/checkout_screen.dart' show paymentMethodIcon, payme
 import '../sale/presentation/sale_detail_screen.dart';
 import '../sale/presentation/sales_history_screen.dart';
 import '../shell/app_shell.dart';
+import '../stock_count/presentation/catch_up_screen.dart' show CountHomeCard;
 import 'dashboard.dart';
 import 'drilldown_screens.dart';
 import 'net_profit_screen.dart';
@@ -72,6 +73,8 @@ class _Dashboard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // A store back after a time without the app (or mid-count) is pointed to the count first.
+        const CountHomeCard(),
         _step(0, _TodayCard(today: today)),
         const SizedBox(height: 14),
         _step(

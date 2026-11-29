@@ -4761,4 +4761,302 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestDaysLeft => 'The sample shop deletes itself after 3 days.';
+
+  @override
+  String get cntMoreTitle => 'Shop count';
+
+  @override
+  String get cntMoreSub =>
+      'After a break or now and then: count the shelves, fix the stock';
+
+  @override
+  String get cntTitle => 'Back after a break';
+
+  @override
+  String get cntIntroTitle => 'Back after a break?';
+
+  @override
+  String get cntIntroBody =>
+      'If you sold for a while without the app, its stock no longer matches your shelves. Put it right in four steps; the shop keeps selling while you count.';
+
+  @override
+  String cntIdle(int days, String date) {
+    return 'Your last sale in the app was $days days ago ($date).';
+  }
+
+  @override
+  String get cntStart => 'Start';
+
+  @override
+  String get cntStartRoutine => 'Just a routine count';
+
+  @override
+  String get cntStep1 => 'Goods you received';
+
+  @override
+  String get cntStep1Body =>
+      'Enter the paper supplier invoices that arrived during the break. Do it before counting so nothing is counted twice.';
+
+  @override
+  String get cntStep1Action => 'Record goods received';
+
+  @override
+  String get cntGoodsFirst =>
+      'Did you record the goods that arrived during the break? If not, do it before counting, or they are counted twice: once on the shelf, once by the invoice.';
+
+  @override
+  String get cntGoodsNone => 'Nothing arrived, start counting';
+
+  @override
+  String get cntStep2 => 'Count the shelves';
+
+  @override
+  String get cntStep2Body =>
+      'Enter what is on the shelf for each product; the app works out the difference. Products you skip stay as they are.';
+
+  @override
+  String get cntStep2Start => 'Start counting';
+
+  @override
+  String get cntStep2Action => 'Continue counting';
+
+  @override
+  String get cntStep3 => 'Debts from the notebook';
+
+  @override
+  String get cntStep3Body =>
+      'Someone took goods on credit during the break? Add it as an earlier debt on their page. Someone paid? Record the payment.';
+
+  @override
+  String get cntStep3Action => 'Open customers';
+
+  @override
+  String get cntStep4 => 'Close the count';
+
+  @override
+  String get cntStep4Body =>
+      'Review the shortage and choose: sold during the break, or lost.';
+
+  @override
+  String get cntStep4Action => 'Review and close';
+
+  @override
+  String get cntMarkDone => 'Done';
+
+  @override
+  String get cntStepDone => 'Done';
+
+  @override
+  String get cntUndo => 'Undo';
+
+  @override
+  String cntProgress(int counted, int total) {
+    return '$counted of $total counted';
+  }
+
+  @override
+  String get cntShort => 'Short';
+
+  @override
+  String get cntOver => 'Extra';
+
+  @override
+  String get cntFilterPending => 'Not yet';
+
+  @override
+  String get cntFilterCounted => 'Counted';
+
+  @override
+  String get cntFilterDiff => 'Changed';
+
+  @override
+  String get cntSearch => 'Search by name or barcode';
+
+  @override
+  String get cntScan => 'Scan a barcode';
+
+  @override
+  String cntInApp(String stock) {
+    return 'In the app: $stock';
+  }
+
+  @override
+  String cntRowCounted(String counted, String before) {
+    return 'Counted $counted · was $before';
+  }
+
+  @override
+  String cntRowShort(String quantity) {
+    return '$quantity short';
+  }
+
+  @override
+  String cntRowOver(String quantity) {
+    return '$quantity extra';
+  }
+
+  @override
+  String get cntRowSame => 'Matches';
+
+  @override
+  String get cntEmptyPending => 'Every product is counted.';
+
+  @override
+  String get cntEmptyCounted => 'Nothing counted yet.';
+
+  @override
+  String get cntEmptyDiff => 'No differences so far.';
+
+  @override
+  String get cntEmptySearch => 'No product with that name or barcode.';
+
+  @override
+  String cntSheetSub(String stock) {
+    return 'In the app now: $stock';
+  }
+
+  @override
+  String cntShelfLabel(String unit) {
+    return 'On the shelf ($unit)';
+  }
+
+  @override
+  String get cntCartons => 'Full cartons';
+
+  @override
+  String get cntLoose => 'Loose pieces';
+
+  @override
+  String cntCartonHint(int size) {
+    return '$size pieces a carton';
+  }
+
+  @override
+  String cntPreviewShort(String quantity, String value) {
+    return '$quantity short · $value';
+  }
+
+  @override
+  String cntPreviewOver(String quantity, String value) {
+    return '$quantity extra · $value';
+  }
+
+  @override
+  String get cntPreviewSame => 'Matches the app';
+
+  @override
+  String get cntSave => 'Save count';
+
+  @override
+  String cntSaved(String name) {
+    return '$name counted';
+  }
+
+  @override
+  String get cntClosed => 'This count is closed.';
+
+  @override
+  String get cntShortValue => 'Shortage at selling price';
+
+  @override
+  String cntShortCost(String cost) {
+    return 'Cost $cost';
+  }
+
+  @override
+  String get cntOverValue => 'Extra at selling price';
+
+  @override
+  String cntUncounted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products were not counted and stay as they are.',
+      one: 'One product was not counted and stays as it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cntNoDiff =>
+      'No shortage and nothing extra: the stock matches the shelves.';
+
+  @override
+  String get cntHowTitle => 'What happened to the shortage?';
+
+  @override
+  String get cntHowSales => 'Sold during the break';
+
+  @override
+  String get cntHowLoss => 'Lost (damaged or missing)';
+
+  @override
+  String cntHowSalesBody(String date) {
+    return 'One cash invoice dated $date at today\'s selling prices, counted in sales and profit.';
+  }
+
+  @override
+  String get cntHowLossBody =>
+      'No sale is recorded; the shortage stays a stock correction.';
+
+  @override
+  String get cntLinesHint =>
+      'Tap a product that was damaged or missing rather than sold.';
+
+  @override
+  String get cntLineSold => 'Sold';
+
+  @override
+  String get cntLineLost => 'Lost';
+
+  @override
+  String cntToBook(String value) {
+    return 'An invoice of $value will be recorded';
+  }
+
+  @override
+  String get cntCloseAction => 'Close the count';
+
+  @override
+  String get cntConfirmTitle => 'Close the count?';
+
+  @override
+  String get cntConfirmBody =>
+      'Once closed it cannot be changed. To fix a product later, correct it from the product\'s page.';
+
+  @override
+  String get cntDoneTitle => 'Count closed';
+
+  @override
+  String cntDoneSales(int id, String value) {
+    return 'Invoice #$id of $value records the sales of the break, and the stock matches the shelves.';
+  }
+
+  @override
+  String get cntDoneLoss => 'The stock matches the shelves.';
+
+  @override
+  String get cntOpenInvoice => 'View the invoice';
+
+  @override
+  String get cntFinish => 'OK';
+
+  @override
+  String get cntOverTitle => 'More than recorded';
+
+  @override
+  String get cntOverHelp =>
+      'Usually goods that arrived without being recorded. Only the stock goes up.';
+
+  @override
+  String get cntHomeOpen => 'You have an open count';
+
+  @override
+  String cntHomeIdle(int days) {
+    return 'No sale recorded for $days days';
+  }
+
+  @override
+  String get cntHomeIdleSub =>
+      'Back? Put the stock and debts of the break in order.';
 }
