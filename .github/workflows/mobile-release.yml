@@ -173,7 +173,7 @@ jobs:
           aab="$RUNNER_TEMP/aab-out/hisbah-${RELEASE_VERSION//+/_}.aab"
           gh release create "$tag" --draft --verify-tag \
             --title "Hisbah Android $RELEASE_VERSION" \
-            --notes "Production Android release $RELEASE_VERSION. Includes the supplier-return quantity precision fix and latest main fixes. Signed APK and AAB plus SHA-256 checksums. Built from commit $GITHUB_SHA." \
+            --notes "Production Android release $RELEASE_VERSION, built from main at commit $GITHUB_SHA. Signed APK and AAB plus SHA-256 checksums." \
             "$RUNNER_TEMP/apk-out/$NAME.apk" \
             "$RUNNER_TEMP/apk-out/$NAME.apk.sha256" \
             "$RUNNER_TEMP/apk-out/hisbah.apk" \
