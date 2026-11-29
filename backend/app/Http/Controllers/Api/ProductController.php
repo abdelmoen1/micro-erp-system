@@ -248,6 +248,12 @@ class ProductController extends Controller
                 throw ApiException::conflict('MOVEMENT_NOT_REVERSIBLE', 'هذه الحركة ناتجة عن مستند (بيع أو شراء أو مرتجع)؛ صحّحها من المستند نفسه.');
             }
 
+            // A full count's correction is fixed by counting the product again, so the count's
+            // line and the stock never disagree.
+            if ($movement->reference_type === 'stock_count') {
+                throw ApiException::conflict('MOVEMENT_FROM_STOCK_COUNT', 'هذا التعديل من الجرد الشامل؛ صحّحه بإعادة جرد المنتج.');
+            }
+
             $done = StockMovement::query()
                 ->where('product_id', $product->id)
                 ->where('type', StockMovement::TYPE_ADJUSTMENT_REVERSAL)

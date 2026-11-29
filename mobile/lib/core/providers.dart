@@ -13,6 +13,7 @@ import '../features/products/data/product_repository.dart';
 import '../features/goods/data/goods_repository.dart';
 import '../features/products/data/stock_repository.dart';
 import '../features/sale/data/sale_repository.dart';
+import '../features/stock_count/data/stock_count_repository.dart';
 import 'api/api_client.dart';
 import 'api/idempotency_key_store.dart';
 import 'config/env.dart';
@@ -105,6 +106,10 @@ final saleRepositoryProvider = Provider<SaleRepository>(
 
 final stockRepositoryProvider = Provider<StockRepository>(
   (ref) => StockRepository(ref.watch(apiClientProvider), ref.watch(idempotencyKeyStoreProvider)),
+);
+
+final stockCountRepositoryProvider = Provider<StockCountRepository>(
+  (ref) => StockCountRepository(ref.watch(apiClientProvider), ref.watch(idempotencyKeyStoreProvider)),
 );
 
 final goodsRepositoryProvider = Provider<GoodsRepository>(

@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\GuestController;
 use App\Http\Controllers\Api\PurchaseController;
 use App\Http\Controllers\Api\StockAdjustmentController;
+use App\Http\Controllers\Api\StockCountController;
 use App\Http\Controllers\Api\SubscriptionController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\Admin\OtpCodeController as AdminOtpCodeController;
@@ -157,6 +158,17 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->middleware('idempotent');
     // An adjustment entered by mistake is taken back by an opposite movement, once.
     Route::post('stock-movements/{movement}/reverse', [ProductController::class, 'reverseMovement'])->middleware('idempotent');
+
+    // Full shop count (a store back after a time without the app, or any routine count): each
+    // count sets the shelf's stock at once; closing books the shortage as the gap's sale or a loss.
+    Route::get('stock-counts/current', [StockCountController::class, 'current']);
+    Route::get('stock-counts', [StockCountController::class, 'index']);
+    Route::post('stock-counts', [StockCountController::class, 'store'])->middleware('idempotent');
+    Route::get('stock-counts/{stockCount}', [StockCountController::class, 'show'])->whereNumber('stockCount');
+    Route::patch('stock-counts/{stockCount}', [StockCountController::class, 'update'])->whereNumber('stockCount');
+    Route::get('stock-counts/{stockCount}/products', [StockCountController::class, 'products'])->whereNumber('stockCount');
+    Route::post('stock-counts/{stockCount}/lines', [StockCountController::class, 'count'])->whereNumber('stockCount')->middleware('idempotent');
+    Route::post('stock-counts/{stockCount}/close', [StockCountController::class, 'close'])->whereNumber('stockCount')->middleware('idempotent');
 
     // Goods from suppliers: invoice, stock and payment together; later payments on the account.
     // Plan feature `suppliers` gates new supplier writes; history stays readable.

@@ -8317,6 +8317,492 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المحل التجريبي بينمسح لحاله بعد 3 أيام.'**
   String get guestDaysLeft;
+
+  /// No description provided for @cntMoreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد المحل'**
+  String get cntMoreTitle;
+
+  /// No description provided for @cntMoreSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد انقطاع أو كل فترة: عُدّ الرفوف وصحّح المخزون'**
+  String get cntMoreSub;
+
+  /// No description provided for @cntTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرجوع بعد انقطاع'**
+  String get cntTitle;
+
+  /// No description provided for @cntIntroTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت بعد انقطاع؟'**
+  String get cntIntroTitle;
+
+  /// No description provided for @cntIntroBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا بعت فترة بدون التطبيق، المخزون فيه ما عاد يطابق الرفوف. رتّبه بأربع خطوات، والمحل بيضل يبيع وإنت بتجرد.'**
+  String get cntIntroBody;
+
+  /// No description provided for @cntIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر بيع سجّلته بالتطبيق كان قبل {days} يوم ({date}).'**
+  String cntIdle(int days, String date);
+
+  /// No description provided for @cntStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get cntStart;
+
+  /// No description provided for @cntStartRoutine.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد عادي بدون انقطاع'**
+  String get cntStartRoutine;
+
+  /// No description provided for @cntStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'البضاعة اللي وصلتك'**
+  String get cntStep1;
+
+  /// No description provided for @cntStep1Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل فواتير الموردين الورقية اللي وصلت خلال الانقطاع. سجّلها قبل الجرد عشان ما تنحسب مرتين.'**
+  String get cntStep1Body;
+
+  /// No description provided for @cntStep1Action.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل بضاعة وصلت'**
+  String get cntStep1Action;
+
+  /// No description provided for @cntGoodsFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت البضاعة اللي وصلت خلال الانقطاع؟ إذا لا، سجّلها قبل ما تجرد، وإلا بتنحسب مرتين: مرة بالجرد ومرة بالفاتورة.'**
+  String get cntGoodsFirst;
+
+  /// No description provided for @cntGoodsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما وصلني شي، ابدأ الجرد'**
+  String get cntGoodsNone;
+
+  /// No description provided for @cntStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد الرفوف'**
+  String get cntStep2;
+
+  /// No description provided for @cntStep2Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب العدد اللي على الرف لكل منتج، والتطبيق بيحسب الفرق لحاله. المنتج اللي ما بتجرده بيضل زي ما هو.'**
+  String get cntStep2Body;
+
+  /// No description provided for @cntStep2Start.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الجرد'**
+  String get cntStep2Start;
+
+  /// No description provided for @cntStep2Action.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل الجرد'**
+  String get cntStep2Action;
+
+  /// No description provided for @cntStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون من الدفتر'**
+  String get cntStep3;
+
+  /// No description provided for @cntStep3Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون صار عليه دين خلال الانقطاع؟ زيده كدين سابق من صفحته. زبون دفع؟ سجّل الدفعة.'**
+  String get cntStep3Body;
+
+  /// No description provided for @cntStep3Action.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الزباين'**
+  String get cntStep3Action;
+
+  /// No description provided for @cntStep4.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكّر الجرد'**
+  String get cntStep4;
+
+  /// No description provided for @cntStep4Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع النقص واختار: انباع خلال الانقطاع، أو خسارة.'**
+  String get cntStep4Body;
+
+  /// No description provided for @cntStep4Action.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع وسكّر'**
+  String get cntStep4Action;
+
+  /// No description provided for @cntMarkDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get cntMarkDone;
+
+  /// No description provided for @cntStepDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت'**
+  String get cntStepDone;
+
+  /// No description provided for @cntUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعها'**
+  String get cntUndo;
+
+  /// No description provided for @cntProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'جُرد {counted} من {total}'**
+  String cntProgress(int counted, int total);
+
+  /// No description provided for @cntShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص'**
+  String get cntShort;
+
+  /// No description provided for @cntOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'زايد'**
+  String get cntOver;
+
+  /// No description provided for @cntFilterPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسّا'**
+  String get cntFilterPending;
+
+  /// No description provided for @cntFilterCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'انجرد'**
+  String get cntFilterCounted;
+
+  /// No description provided for @cntFilterDiff.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه فرق'**
+  String get cntFilterDiff;
+
+  /// No description provided for @cntSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الباركود'**
+  String get cntSearch;
+
+  /// No description provided for @cntScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح باركود'**
+  String get cntScan;
+
+  /// No description provided for @cntInApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتطبيق: {stock}'**
+  String cntInApp(String stock);
+
+  /// No description provided for @cntRowCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّيت {counted} · كان {before}'**
+  String cntRowCounted(String counted, String before);
+
+  /// No description provided for @cntRowShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص {quantity}'**
+  String cntRowShort(String quantity);
+
+  /// No description provided for @cntRowOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'زايد {quantity}'**
+  String cntRowOver(String quantity);
+
+  /// No description provided for @cntRowSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطابق'**
+  String get cntRowSame;
+
+  /// No description provided for @cntEmptyPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جردت كل المنتجات.'**
+  String get cntEmptyPending;
+
+  /// No description provided for @cntEmptyCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسّا ما جردت ولا منتج.'**
+  String get cntEmptyCounted;
+
+  /// No description provided for @cntEmptyDiff.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في فرق لحد هلأ.'**
+  String get cntEmptyDiff;
+
+  /// No description provided for @cntEmptySearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في منتج بهالاسم أو الباركود.'**
+  String get cntEmptySearch;
+
+  /// No description provided for @cntSheetSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتطبيق هلأ: {stock}'**
+  String cntSheetSub(String stock);
+
+  /// No description provided for @cntShelfLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموجود على الرف ({unit})'**
+  String cntShelfLabel(String unit);
+
+  /// No description provided for @cntCartons.
+  ///
+  /// In ar, this message translates to:
+  /// **'كراتين كاملة'**
+  String get cntCartons;
+
+  /// No description provided for @cntLoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'حبات فرط'**
+  String get cntLoose;
+
+  /// No description provided for @cntCartonHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكرتونة فيها {size} حبة'**
+  String cntCartonHint(int size);
+
+  /// No description provided for @cntPreviewShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص {quantity} · {value}'**
+  String cntPreviewShort(String quantity, String value);
+
+  /// No description provided for @cntPreviewOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'زايد {quantity} · {value}'**
+  String cntPreviewOver(String quantity, String value);
+
+  /// No description provided for @cntPreviewSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطابق للتطبيق'**
+  String get cntPreviewSame;
+
+  /// No description provided for @cntSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ العدد'**
+  String get cntSave;
+
+  /// No description provided for @cntSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'انحفظ عدد {name}'**
+  String cntSaved(String name);
+
+  /// No description provided for @cntClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الجرد انتهى.'**
+  String get cntClosed;
+
+  /// No description provided for @cntShortValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقص بسعر البيع'**
+  String get cntShortValue;
+
+  /// No description provided for @cntShortCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكلفته {cost}'**
+  String cntShortCost(String cost);
+
+  /// No description provided for @cntOverValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزيادة بسعر البيع'**
+  String get cntOverValue;
+
+  /// No description provided for @cntUncounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{منتج واحد ما انجرد، وبيضل زي ما هو.} =2{منتجين ما انجردوا، وبيضلوا زي ما هم.} few{{count} منتجات ما انجردوا، وبيضلوا زي ما هم.} other{{count} منتج ما انجردوا، وبيضلوا زي ما هم.}}'**
+  String cntUncounted(int count);
+
+  /// No description provided for @cntNoDiff.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في نقص ولا زيادة: المخزون مطابق للرفوف.'**
+  String get cntNoDiff;
+
+  /// No description provided for @cntHowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقص شو صار فيه؟'**
+  String get cntHowTitle;
+
+  /// No description provided for @cntHowSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'انباع خلال الانقطاع'**
+  String get cntHowSales;
+
+  /// No description provided for @cntHowLoss.
+  ///
+  /// In ar, this message translates to:
+  /// **'خسارة (تالف أو ضايع)'**
+  String get cntHowLoss;
+
+  /// No description provided for @cntHowSalesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتنسجل فاتورة كاش وحدة بتاريخ {date} بسعر البيع الحالي، وبتدخل بالمبيعات والأرباح.'**
+  String cntHowSalesBody(String date);
+
+  /// No description provided for @cntHowLossBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما بتنسجل مبيعات. النقص بيضل تعديل مخزون بس.'**
+  String get cntHowLossBody;
+
+  /// No description provided for @cntLinesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على المنتج اللي كان تالف أو ضايع وما انباع.'**
+  String get cntLinesHint;
+
+  /// No description provided for @cntLineSold.
+  ///
+  /// In ar, this message translates to:
+  /// **'انباع'**
+  String get cntLineSold;
+
+  /// No description provided for @cntLineLost.
+  ///
+  /// In ar, this message translates to:
+  /// **'خسارة'**
+  String get cntLineLost;
+
+  /// No description provided for @cntToBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح تنسجل فاتورة بـ {value}'**
+  String cntToBook(String value);
+
+  /// No description provided for @cntCloseAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكّر الجرد'**
+  String get cntCloseAction;
+
+  /// No description provided for @cntConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسكّر الجرد؟'**
+  String get cntConfirmTitle;
+
+  /// No description provided for @cntConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد ما تسكّره ما بتقدر تعدّل عليه. إذا بدك تصحّح منتج بعدين، صحّحه من صفحة المنتج.'**
+  String get cntConfirmBody;
+
+  /// No description provided for @cntDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى الجرد'**
+  String get cntDoneTitle;
+
+  /// No description provided for @cntDoneSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسجلت فاتورة #{id} بـ {value} لمبيعات فترة الانقطاع، والمخزون صار مطابق للرفوف.'**
+  String cntDoneSales(int id, String value);
+
+  /// No description provided for @cntDoneLoss.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون صار مطابق للرفوف.'**
+  String get cntDoneLoss;
+
+  /// No description provided for @cntOpenInvoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الفاتورة'**
+  String get cntOpenInvoice;
+
+  /// No description provided for @cntFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get cntFinish;
+
+  /// No description provided for @cntOverTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيت أكثر من المسجّل'**
+  String get cntOverTitle;
+
+  /// No description provided for @cntOverHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'غالبًا بضاعة وصلت وما انسجلت. بتنضاف للمخزون بس.'**
+  String get cntOverHelp;
+
+  /// No description provided for @cntHomeOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك جرد مفتوح'**
+  String get cntHomeOpen;
+
+  /// No description provided for @cntHomeIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار لك {days} يوم ما سجّلت بيع'**
+  String cntHomeIdle(int days);
+
+  /// No description provided for @cntHomeIdleSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت؟ رتّب المخزون والديون عن الفترة اللي فاتت.'**
+  String get cntHomeIdleSub;
 }
 
 class _AppLocalizationsDelegate

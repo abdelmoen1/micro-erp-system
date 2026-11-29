@@ -149,6 +149,9 @@ Every cancel is `POST …/void` (or `/reverse`) with a required `reason` and an 
 | 409 | `MOVEMENT_NOT_REVERSIBLE` | `POST /stock-movements/{id}/reverse` on a movement that is not a manual adjustment | Correct the document that made it |
 | 409 | `MOVEMENT_ALREADY_REVERSED` | The adjustment was already taken back | Refresh the ledger |
 | 409 | `MOVEMENT_STOCK_CONSUMED` | Taking back an addition would make stock negative | Correct the stock first |
+| 409 | `MOVEMENT_FROM_STOCK_COUNT` | `POST /stock-movements/{id}/reverse` on a correction made by a full count | Count the product again |
+| 409 | `STOCK_COUNT_OPEN` | `POST /stock-counts` while the store already has an open count (`details.stock_count_id`) | Continue or close that count |
+| 409 | `STOCK_COUNT_CLOSED` | Counting, ticking the checklist or closing a count that is already closed | Start a new count |
 
 #### Warning flags (successful responses)
 

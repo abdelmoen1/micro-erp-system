@@ -156,6 +156,10 @@ class FakeApi implements HttpClientAdapter {
     ],
     // The header's bell asks on every tab; nothing needs attention unless a test says so.
     'GET /alerts': [alertsOk()],
+    // Home asks owners and managers about an open count; none unless a test says so.
+    'GET /stock-counts/current': [
+      const FakeResponse(200, {'stock_count': null, 'summary': null, 'idle_days': 0, 'suggest_catch_up': false}),
+    ],
   };
   final Set<String> _offline = {};
   final Set<String> _timeouts = {};

@@ -36,6 +36,7 @@ import '../sale/presentation/sale_widgets.dart' show GroupLabel, LineCard;
 import '../sale/presentation/sales_history_screen.dart';
 import '../products/presentation/products_screen.dart';
 import '../sale/presentation/cart_screen.dart';
+import '../stock_count/presentation/catch_up_screen.dart' show openCatchUp;
 import 'app_shell.dart';
 
 /// Root screen of each tab: header (title, store, connection) and the tab content.
@@ -343,6 +344,14 @@ class _MoreTab extends ConsumerWidget {
               subtitle: t.moreLowStockSub,
               onTap: () => pushScreen<void>(context, const LowStockScreen()),
             ),
+            if (user.canOverride)
+              MoreTile(
+                key: const Key('more.count'),
+                icon: Icons.fact_check_outlined,
+                title: t.cntMoreTitle,
+                subtitle: t.cntMoreSub,
+                onTap: () => openCatchUp(context),
+              ),
             if (user.canOverride)
               MoreTile(
                 key: const Key('more.negative'),
