@@ -57,13 +57,13 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: database
-      # Subscriptions (backend/config/hisbah.php). The support WhatsApp number (international digits)
-      # is shown on the "subscription expired" screens; leave it unset to hide the WhatsApp button.
+      # Subscriptions (backend/config/hisbah.php). The support WhatsApp number (international digits):
+      # renewal contact on the website, a neutral «تواصل مع الدعم» button in the app (never "pay").
       - key: SUPPORT_WHATSAPP
-        sync: false
-      # One 14-day trial per owner number (owner decision 2026-11-09). Existing stores keep their dates.
+        value: "970592288354"
+      # One 7-day trial per owner number (owner decision 2026-11-30). Existing stores keep their dates.
       - key: HISBAH_TRIAL_DAYS
-        value: "14"
-      # WhatsApp Business number for manual subscription requests on the website (owner to set).
+        value: "7"
+      # WhatsApp Business number for manual subscription requests on the website.
       - key: WHATSAPP_BUSINESS_NUMBER
-        sync: false
+        value: "970592288354"

@@ -995,10 +995,9 @@
     }
   },
   "subscriptionDataSafe": "بياناتك محفوظة كما هي: الزبائن والديون والمبيعات والمخزن. يعود كل شيء فور تفعيل الاشتراك.",
-  "subscriptionContactWhatsapp": "تواصل معنا عبر واتساب",
-  "subscriptionContactNoNumber": "تواصل مع إدارة حسبة لتفعيل الاشتراك.",
-  "subscriptionWhatsappMessage": "مرحباً، أريد تفعيل اشتراك متجر «{store}» على حسبة.\nالجوال: {phone}",
-  "@subscriptionWhatsappMessage": {
+  "subscriptionContactSupport": "تواصل مع الدعم",
+  "subscriptionSupportMessage": "مرحباً، أحتاج مساعدة بخصوص متجر «{store}» على حسبة.\nالجوال: {phone}",
+  "@subscriptionSupportMessage": {
     "placeholders": {
       "store": {
         "type": "String"

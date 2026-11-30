@@ -1845,15 +1845,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'بياناتك محفوظة كما هي: الزبائن والديون والمبيعات والمخزن. يعود كل شيء فور تفعيل الاشتراك.';
 
   @override
-  String get subscriptionContactWhatsapp => 'تواصل معنا عبر واتساب';
+  String get subscriptionContactSupport => 'تواصل مع الدعم';
 
   @override
-  String get subscriptionContactNoNumber =>
-      'تواصل مع إدارة حسبة لتفعيل الاشتراك.';
-
-  @override
-  String subscriptionWhatsappMessage(String store, String phone) {
-    return 'مرحباً، أريد تفعيل اشتراك متجر «$store» على حسبة.\nالجوال: $phone';
+  String subscriptionSupportMessage(String store, String phone) {
+    return 'مرحباً، أحتاج مساعدة بخصوص متجر «$store» على حسبة.\nالجوال: $phone';
   }
 
   @override

@@ -20,7 +20,7 @@ return [
     'web_url' => rtrim((string) env('HISBAH_WEB_URL', 'https://hisbah-web.vercel.app'), '/'),
 
     // Free trial a new store gets from its registration time, in days (once per owner number).
-    'trial_days' => (int) env('HISBAH_TRIAL_DAYS', 14),
+    'trial_days' => (int) env('HISBAH_TRIAL_DAYS', 7),
 
     // A trial or paid period with this many days or fewer left is reported as `expiring`.
     'expiring_days' => (int) env('HISBAH_EXPIRING_DAYS', 3),
@@ -35,8 +35,9 @@ return [
         'max_active' => (int) env('HISBAH_DEMO_MAX_ACTIVE', 300),
     ],
 
-    // Support number shown on the WEBSITE's "subscription expired" screen (digits only). The Android
-    // app never shows it (Google Play consumption-only build).
+    // Support number (international digits). The website's "subscription expired" screen offers it for
+    // renewal; the Android app shows it only as a neutral «تواصل مع الدعم» button, never as a way to
+    // pay (Google Play payments policy).
     'support_whatsapp' => preg_replace('/\D+/', '', (string) env('SUPPORT_WHATSAPP', '')) ?: null,
 
     // WhatsApp Business number for manual subscription requests from the WEBSITE (international

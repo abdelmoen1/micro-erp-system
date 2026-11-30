@@ -19,7 +19,7 @@ the Android app and the website. By creating an account or using Hisbah you acce
 - One account per mobile number. You must give accurate information.
 
 ## 3. Free trial
-Each new store gets **one free trial of 14 days**, with no payment method required. One trial per
+Each new store gets **one free trial of 7 days**, with no payment method required. One trial per
 owner mobile number: deleting a store and registering again does not start a new trial. We may end
 a trial early in case of abuse. [OWNER INPUT REQUIRED — confirm]
 

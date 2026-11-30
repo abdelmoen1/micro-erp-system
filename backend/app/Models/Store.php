@@ -112,7 +112,7 @@ class Store extends Model
 
     public static function trialDays(): int
     {
-        return max(0, (int) config('hisbah.trial_days', 14));
+        return max(0, (int) config('hisbah.trial_days', 7));
     }
 
     /** The owner asked to close the store; its data is deleted on deletion_scheduled_for. */

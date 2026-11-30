@@ -24,7 +24,7 @@ no links to the purchase page** anywhere in the listing (Payments FAQ 10281818).
 • الموظفون والصلاحيات: ادعُ موظفيك بأدوار مدير أو موظف.
 • لوحة تحكم على الموقع لصاحب المتجر.
 
-لكل متجر جديد تجربة مجانية لمدة ١٤ يوماً. بعد التجربة يلزم اشتراك فعّال للمتجر لاستخدام ميزات العمل.
+لكل متجر جديد تجربة مجانية لمدة ٧ أيام. بعد التجربة يلزم اشتراك فعّال للمتجر لاستخدام ميزات العمل.
 يمكن حذف الحساب من داخل التطبيق: «المزيد» ← «حذف الحساب».
 
 ## English (en-US)
@@ -47,7 +47,7 @@ Hisbah is an Arabic bookkeeping and point-of-sale app for small shops.
 • Staff and permissions: invite staff as manager or employee.
 • A web back office for the shop owner.
 
-Every new store gets a 14-day free trial. After the trial, an active store subscription is required
+Every new store gets a 7-day free trial. After the trial, an active store subscription is required
 to use the business features. You can delete your account inside the app: More → Delete account.
 
 ## Graphics and contact (owner)

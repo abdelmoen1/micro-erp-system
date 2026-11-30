@@ -14,7 +14,7 @@ production / Play Console.
 2. Deploy the API, then run migration `2026_11_09_000001_create_subscriptions_payments_and_deletion`
    on production (adds tables + columns, backfills `trial_started_at` and one `trial_claims` row per
    existing owner; changes no trial dates).
-3. Render env: `HISBAH_TRIAL_DAYS=14` (render.yaml updated), `WHATSAPP_BUSINESS_NUMBER=<your WhatsApp
+3. Render env: `HISBAH_TRIAL_DAYS=7` (render.yaml updated), `WHATSAPP_BUSINESS_NUMBER=<your WhatsApp
    Business number>`, optional `CORS_ALLOWED_ORIGINS`. Leave all `*_ENABLED` payment flags false.
 4. **Scheduler:** two new hourly jobs (`hisbah:subscription-reminders`, `hisbah:process-deletions`) and
    the existing `idempotency:prune` need `php artisan schedule:run` every minute/hour. Render's free

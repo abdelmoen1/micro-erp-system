@@ -6,7 +6,7 @@ export const LEGAL = {
   operatorName: null, // legal name of the person or company that runs Hisbah
   operatorAddress: null,
   contactEmail: null,
-  contactWhatsApp: null,
+  contactWhatsApp: "+970 59 228 8354",
   minimumAge: null, // proposed: 18
   serverRegion: null, // Render + Aiven regions
   retentionSubscriptionRecords: null, // how long Hisbah keeps its own subscription/payment records
