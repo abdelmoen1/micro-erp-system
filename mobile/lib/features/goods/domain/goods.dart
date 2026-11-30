@@ -135,19 +135,23 @@ DateTime _time(Object? value) => DateTime.tryParse(value as String? ?? '')?.toLo
 
 /// A payment to the supplier: it lowers the total owed to them.
 class SupplierPayment {
-  const SupplierPayment({required this.at, required this.amount, required this.method, this.by});
+  const SupplierPayment({required this.at, required this.amount, required this.method, this.by, this.accountName});
 
   factory SupplierPayment.fromJson(Map<String, dynamic> json) => SupplierPayment(
     at: _time(json['at']),
     amount: Money.parse(json['amount'] as String? ?? '0'),
     method: json['method'] as String? ?? 'cash',
     by: json['by'] as String?,
+    accountName: (json['account'] as Map<String, dynamic>?)?['name'] as String?,
   );
 
   final DateTime at;
   final Money amount;
   final String method;
   final String? by;
+
+  /// The store's account a transfer left, as it was named then; null for cash and older payments.
+  final String? accountName;
 }
 
 /// One supplier: what is owed in all, the products bought, and the payments made.

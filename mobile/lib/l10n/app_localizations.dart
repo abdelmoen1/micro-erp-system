@@ -8892,6 +8892,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رجعت؟ رتّب المخزون والديون عن الفترة اللي فاتت.'**
   String get cntHomeIdleSub;
+
+  /// No description provided for @accTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحسابات'**
+  String get accTitle;
+
+  /// No description provided for @accAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحسابات'**
+  String get accAll;
+
+  /// No description provided for @accBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد'**
+  String get accBalance;
+
+  /// No description provided for @accBalanceNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الآن'**
+  String get accBalanceNow;
+
+  /// No description provided for @accIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get accIn;
+
+  /// No description provided for @accOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'خرج'**
+  String get accOut;
+
+  /// No description provided for @accToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get accToday;
+
+  /// No description provided for @accWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع'**
+  String get accWeek;
+
+  /// No description provided for @accMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get accMonth;
+
+  /// No description provided for @accEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حسابات تحويل بعد. أضِفها من «المزيد ← حسابات الاستقبال».'**
+  String get accEmpty;
+
+  /// No description provided for @accNoMovements.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حركات على هذا الحساب في هذه الفترة.'**
+  String get accNoMovements;
+
+  /// No description provided for @accSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع · فاتورة #{id}'**
+  String accSale(int id);
+
+  /// No description provided for @accRepayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسديد دين'**
+  String get accRepayment;
+
+  /// No description provided for @accSupplierPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة للمورد'**
+  String get accSupplierPayment;
+
+  /// No description provided for @accOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد البداية {amount}'**
+  String accOpening(String amount);
+
+  /// No description provided for @accHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد = رصيد البداية + ما دخل من بيع وتسديد − ما دُفع للموردين.'**
+  String get accHint;
+
+  /// No description provided for @accPickOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحساب الذي خرجت منه الدفعة'**
+  String get accPickOut;
+
+  /// No description provided for @payFromAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب المدفوع منه'**
+  String get payFromAccount;
+
+  /// No description provided for @payFromAccountPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحساب'**
+  String get payFromAccountPick;
+
+  /// No description provided for @payFromAccountMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحساب الذي خرجت منه الدفعة.'**
+  String get payFromAccountMissing;
+
+  /// No description provided for @payAccountAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد الحساب بعد الدفعة'**
+  String get payAccountAfter;
+
+  /// No description provided for @payAccountShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة أكبر من رصيد الحساب في التطبيق. تأكّد من الحساب.'**
+  String get payAccountShort;
+
+  /// No description provided for @supplierAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get supplierAccount;
 }
 
 class _AppLocalizationsDelegate

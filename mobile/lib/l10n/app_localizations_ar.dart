@@ -5071,4 +5071,80 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get cntHomeIdleSub =>
       'رجعت؟ رتّب المخزون والديون عن الفترة اللي فاتت.';
+
+  @override
+  String get accTitle => 'الحسابات';
+
+  @override
+  String get accAll => 'كل الحسابات';
+
+  @override
+  String get accBalance => 'الرصيد';
+
+  @override
+  String get accBalanceNow => 'الرصيد الآن';
+
+  @override
+  String get accIn => 'دخل';
+
+  @override
+  String get accOut => 'خرج';
+
+  @override
+  String get accToday => 'اليوم';
+
+  @override
+  String get accWeek => 'الأسبوع';
+
+  @override
+  String get accMonth => 'الشهر';
+
+  @override
+  String get accEmpty =>
+      'لا توجد حسابات تحويل بعد. أضِفها من «المزيد ← حسابات الاستقبال».';
+
+  @override
+  String get accNoMovements => 'لا حركات على هذا الحساب في هذه الفترة.';
+
+  @override
+  String accSale(int id) {
+    return 'بيع · فاتورة #$id';
+  }
+
+  @override
+  String get accRepayment => 'تسديد دين';
+
+  @override
+  String get accSupplierPayment => 'دفعة للمورد';
+
+  @override
+  String accOpening(String amount) {
+    return 'رصيد البداية $amount';
+  }
+
+  @override
+  String get accHint =>
+      'الرصيد = رصيد البداية + ما دخل من بيع وتسديد − ما دُفع للموردين.';
+
+  @override
+  String get accPickOut => 'اختر الحساب الذي خرجت منه الدفعة';
+
+  @override
+  String get payFromAccount => 'الحساب المدفوع منه';
+
+  @override
+  String get payFromAccountPick => 'اختر الحساب';
+
+  @override
+  String get payFromAccountMissing => 'اختر الحساب الذي خرجت منه الدفعة.';
+
+  @override
+  String get payAccountAfter => 'رصيد الحساب بعد الدفعة';
+
+  @override
+  String get payAccountShort =>
+      'الدفعة أكبر من رصيد الحساب في التطبيق. تأكّد من الحساب.';
+
+  @override
+  String get supplierAccount => 'الحساب';
 }

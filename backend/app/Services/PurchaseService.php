@@ -6,6 +6,7 @@ use App\Exceptions\ApiException;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
 use App\Models\StockMovement;
+use App\Models\ReceivingAccount;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
 use App\Models\User;
@@ -93,9 +94,12 @@ class PurchaseService
     }
 
     /** A payment to the supplier: it lowers the total owed to them. */
-    public function pay(User $user, Supplier $supplier, string $amount, string $method): SupplierPayment
+    public function pay(User $user, Supplier $supplier, string $amount, string $method, ?int $accountId = null): SupplierPayment
     {
-        return DB::transaction(function () use ($user, $supplier, $amount, $method) {
+        return DB::transaction(function () use ($user, $supplier, $amount, $method, $accountId) {
+            // A transfer leaves one of the store's accounts and comes off its balance.
+            $account = ReceivingAccount::forTransfer($user->store_id, $method, $accountId);
+
             $locked = Supplier::query()->whereKey($supplier->id)->lockForUpdate()->firstOrFail();
 
             if (Money::compare($amount, $locked->balance()) > 0) {
@@ -107,9 +111,17 @@ class PurchaseService
                 'supplier_id' => $locked->id,
                 'amount' => Money::of($amount),
                 'method' => $method,
+                'receiving_account_id' => $account?->id,
+                'account_snapshot_name' => $account?->account_name,
+                'account_snapshot_identifier' => $account?->account_identifier,
                 'created_by' => $user->id,
             ]);
-            $this->audit->record('supplier.paid', $payment, ['supplier_id' => $locked->id, 'amount' => $payment->amount, 'method' => $method]);
+            $this->audit->record('supplier.paid', $payment, [
+                'supplier_id' => $locked->id,
+                'amount' => $payment->amount,
+                'method' => $method,
+                'receiving_account_id' => $account?->id,
+            ]);
 
             return $payment;
         });

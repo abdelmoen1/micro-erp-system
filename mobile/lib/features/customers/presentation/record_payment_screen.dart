@@ -390,7 +390,7 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _AccountRow(
+                            AccountSlot(
                               label: t.payAccount,
                               account: _account,
                               pickLabel: t.payAccountRequired,
@@ -449,8 +449,9 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
   }
 }
 
-class _AccountRow extends StatelessWidget {
-  const _AccountRow({
+class AccountSlot extends StatelessWidget {
+  const AccountSlot({
+    super.key,
     required this.label,
     required this.account,
     required this.pickLabel,

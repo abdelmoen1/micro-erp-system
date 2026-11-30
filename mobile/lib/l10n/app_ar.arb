@@ -2914,5 +2914,30 @@
       }
     }
   },
-  "cntHomeIdleSub": "رجعت؟ رتّب المخزون والديون عن الفترة اللي فاتت."
+  "cntHomeIdleSub": "رجعت؟ رتّب المخزون والديون عن الفترة اللي فاتت.",
+  "accTitle": "الحسابات",
+  "accAll": "كل الحسابات",
+  "accBalance": "الرصيد",
+  "accBalanceNow": "الرصيد الآن",
+  "accIn": "دخل",
+  "accOut": "خرج",
+  "accToday": "اليوم",
+  "accWeek": "الأسبوع",
+  "accMonth": "الشهر",
+  "accEmpty": "لا توجد حسابات تحويل بعد. أضِفها من «المزيد ← حسابات الاستقبال».",
+  "accNoMovements": "لا حركات على هذا الحساب في هذه الفترة.",
+  "accSale": "بيع · فاتورة #{id}",
+  "@accSale": {"placeholders":{"id":{"type":"int"}}},
+  "accRepayment": "تسديد دين",
+  "accSupplierPayment": "دفعة للمورد",
+  "accOpening": "رصيد البداية {amount}",
+  "@accOpening": {"placeholders":{"amount":{"type":"String"}}},
+  "accHint": "الرصيد = رصيد البداية + ما دخل من بيع وتسديد − ما دُفع للموردين.",
+  "accPickOut": "اختر الحساب الذي خرجت منه الدفعة",
+  "payFromAccount": "الحساب المدفوع منه",
+  "payFromAccountPick": "اختر الحساب",
+  "payFromAccountMissing": "اختر الحساب الذي خرجت منه الدفعة.",
+  "payAccountAfter": "رصيد الحساب بعد الدفعة",
+  "payAccountShort": "الدفعة أكبر من رصيد الحساب في التطبيق. تأكّد من الحساب.",
+  "supplierAccount": "الحساب"
 }

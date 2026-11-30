@@ -257,11 +257,78 @@ void main() {
     expect(find.text('أكبر من المبلغ اللي عليك'), findsOneWidget);
 
     await type(tester, 'supplier.amount', '100');
-    await tap(tester, find.byKey(const Key('goods.method.jawwal_pay')));
+    await tap(tester, find.byKey(const Key('goods.method.cash')));
     await tap(tester, find.byKey(const Key('supplier.savePayment')));
 
     final body = api.requestsTo('POST /suppliers/7/payments').single.data as Map<String, dynamic>;
-    expect(body, {'amount': '100.00', 'method': 'jawwal_pay'});
+    expect(body, {'amount': '100.00', 'method': 'cash'});
+  });
+
+  testWidgets('a transfer to the supplier names the account it left, and shows what stays in it', (tester) async {
+    api.on('GET /suppliers', const FakeResponse(200, {
+      'data': [{'id': 7, 'name': 'التاج مول', 'balance': '318.00', 'status': 'active'}],
+    }));
+    api.on('GET /suppliers/7', const FakeResponse(200, {
+      'data': {'id': 7, 'name': 'التاج مول', 'balance': '318.00', 'status': 'active', 'products': [], 'returns': [], 'payments': []},
+    }));
+    // Two PalPay accounts: the owner has to say which one paid.
+    api.on('GET /receiving-accounts', const FakeResponse(200, {
+      'data': [
+        {'id': 21, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000001', 'active': true},
+        {'id': 22, 'provider': 'palpay', 'account_name': 'حساب أبو أحمد', 'account_identifier': '0599000002', 'active': true},
+      ],
+    }));
+    api.on('GET /receiving-accounts/summary', const FakeResponse(200, {
+      'data': [
+        {'id': 21, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000001', 'opening_balance': '0.00', 'balance': '250.00', 'periods': {}},
+        {'id': 22, 'provider': 'palpay', 'account_name': 'حساب أبو أحمد', 'account_identifier': '0599000002', 'opening_balance': '0.00', 'balance': '40.00', 'periods': {}},
+      ],
+    }));
+    api.on('POST /suppliers/7/payments', const FakeResponse(201, {'data': {'balance': '218.00'}}));
+
+    await pumpApp(tester);
+    await tap(tester, find.byKey(const Key('nav.more')));
+    await tap(tester, find.byKey(const Key('more.suppliers')));
+    await tap(tester, find.byKey(const Key('suppliers.row.7')));
+    await tap(tester, find.byKey(const Key('supplier.pay')));
+    await type(tester, 'supplier.amount', '100');
+
+    // PalPay is the default: confirming without an account opens the picker.
+    await tap(tester, find.byKey(const Key('supplier.savePayment')));
+    expect(api.requestsTo('POST /suppliers/7/payments'), isEmpty);
+    expect(find.text('اختر الحساب الذي خرجت منه الدفعة'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('rx.account.22')));
+
+    final body = api.requestsTo('POST /suppliers/7/payments').single.data as Map<String, dynamic>;
+    expect(body, {'amount': '100.00', 'method': 'palpay', 'receiving_account_id': 22});
+  });
+
+  testWidgets('the account picked shows its balance after the payment', (tester) async {
+    api.on('GET /suppliers', const FakeResponse(200, {
+      'data': [{'id': 7, 'name': 'التاج مول', 'balance': '318.00', 'status': 'active'}],
+    }));
+    api.on('GET /suppliers/7', const FakeResponse(200, {
+      'data': {'id': 7, 'name': 'التاج مول', 'balance': '318.00', 'status': 'active', 'products': [], 'returns': [], 'payments': []},
+    }));
+    api.on('GET /receiving-accounts', const FakeResponse(200, {
+      'data': [{'id': 21, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000001', 'active': true}],
+    }));
+    api.on('GET /receiving-accounts/summary', const FakeResponse(200, {
+      'data': [{'id': 21, 'provider': 'palpay', 'account_name': 'حساب المحل', 'account_identifier': '0599000001', 'opening_balance': '0.00', 'balance': '250.00', 'periods': {}}],
+    }));
+
+    await pumpApp(tester);
+    await tap(tester, find.byKey(const Key('nav.more')));
+    await tap(tester, find.byKey(const Key('more.suppliers')));
+    await tap(tester, find.byKey(const Key('suppliers.row.7')));
+    await tap(tester, find.byKey(const Key('supplier.pay')));
+
+    // One PalPay account: chosen at once.
+    expect(find.text('حساب المحل'), findsOneWidget);
+    await type(tester, 'supplier.amount', '100');
+    expect(find.descendant(of: find.byKey(const Key('supplier.accountAfter')), matching: find.text('₪ 150.00')), findsOneWidget);
+    await type(tester, 'supplier.amount', '300');
+    expect(find.text('الدفعة أكبر من رصيد الحساب في التطبيق. تأكّد من الحساب.'), findsOneWidget);
   });
 
   FakeResponse stockValue(String cost, String selling, {int missing = 0}) => FakeResponse(200, {

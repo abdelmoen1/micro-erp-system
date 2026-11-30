@@ -5115,4 +5115,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cntHomeIdleSub =>
       'Back? Put the stock and debts of the break in order.';
+
+  @override
+  String get accTitle => 'Accounts';
+
+  @override
+  String get accAll => 'All accounts';
+
+  @override
+  String get accBalance => 'Balance';
+
+  @override
+  String get accBalanceNow => 'Balance now';
+
+  @override
+  String get accIn => 'In';
+
+  @override
+  String get accOut => 'Out';
+
+  @override
+  String get accToday => 'Today';
+
+  @override
+  String get accWeek => 'Week';
+
+  @override
+  String get accMonth => 'Month';
+
+  @override
+  String get accEmpty =>
+      'No transfer accounts yet. Add them from More → Receiving accounts.';
+
+  @override
+  String get accNoMovements => 'Nothing moved on this account in this period.';
+
+  @override
+  String accSale(int id) {
+    return 'Sale · invoice #$id';
+  }
+
+  @override
+  String get accRepayment => 'Debt repayment';
+
+  @override
+  String get accSupplierPayment => 'Supplier payment';
+
+  @override
+  String accOpening(String amount) {
+    return 'Starting balance $amount';
+  }
+
+  @override
+  String get accHint =>
+      'Balance = starting balance + sales and repayments in − supplier payments out.';
+
+  @override
+  String get accPickOut => 'Pick the account the payment left';
+
+  @override
+  String get payFromAccount => 'Paid from account';
+
+  @override
+  String get payFromAccountPick => 'Pick the account';
+
+  @override
+  String get payFromAccountMissing => 'Pick the account the payment left.';
+
+  @override
+  String get payAccountAfter => 'Account balance after';
+
+  @override
+  String get payAccountShort =>
+      'The payment is more than the account balance in the app. Check the account.';
+
+  @override
+  String get supplierAccount => 'Account';
 }

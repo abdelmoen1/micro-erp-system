@@ -12,7 +12,8 @@ class SupplierPayment extends Model
     use BelongsToStore;
     use Voidable;
 
-    protected $fillable = ['store_id', 'supplier_id', 'purchase_invoice_id', 'product_id', 'amount', 'method', 'created_by'];
+    protected $fillable = ['store_id', 'supplier_id', 'purchase_invoice_id', 'product_id', 'amount', 'method',
+        'receiving_account_id', 'account_snapshot_name', 'account_snapshot_identifier', 'created_by'];
 
     protected function casts(): array
     {
