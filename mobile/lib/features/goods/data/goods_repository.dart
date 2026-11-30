@@ -116,12 +116,13 @@ class GoodsRepository {
     required Money amount,
     required String method,
     required String operationId,
+    int? receivingAccountId,
   }) async {
     final key = await _keys.keyFor(operationId);
     try {
       await _api.post(
         '/suppliers/$supplierId/payments',
-        body: {'amount': amount.toApi(), 'method': method},
+        body: {'amount': amount.toApi(), 'method': method, 'receiving_account_id': ?receivingAccountId},
         idempotencyKey: key,
       );
       await _keys.complete(operationId);

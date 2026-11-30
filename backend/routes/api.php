@@ -235,6 +235,9 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
 
     // Transfer receiving accounts and server-persisted suspended sales.
     Route::get('receiving-accounts', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'index']);
+    // Account balances: in from sales and repayments, out to suppliers (owner / manager).
+    Route::get('receiving-accounts/summary', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'summary']);
+    Route::get('receiving-accounts/{account}/movements', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'movements'])->whereNumber('account');
     Route::post('receiving-accounts', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'store']);
     Route::match(['put', 'patch'], 'receiving-accounts/{account}', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'update']);
     Route::delete('receiving-accounts/{account}', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'destroy']);

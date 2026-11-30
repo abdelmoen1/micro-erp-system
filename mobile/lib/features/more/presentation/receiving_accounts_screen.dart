@@ -55,6 +55,8 @@ class _ReceivingAccountsScreenState extends ConsumerState<ReceivingAccountsScree
   Future<void> _editAccount([Map<String, dynamic>? account]) async {
     final name = TextEditingController(text: account?['account_name'] as String? ?? '');
     final identifier = TextEditingController(text: account?['account_identifier'] as String? ?? '');
+    // What was in the account before the app; the balance starts from it.
+    final opening = TextEditingController(text: '${account?['opening_balance'] ?? ''}'.replaceFirst(RegExp(r'\.00$'), ''));
     var provider = account?['provider'] as String? ?? 'palpay';
     var active = account?['active'] as bool? ?? true;
     var saving = false;
@@ -91,6 +93,18 @@ class _ReceivingAccountsScreenState extends ConsumerState<ReceivingAccountsScree
                   controller: identifier,
                   enabled: !saving,
                   decoration: const InputDecoration(labelText: 'رقم الحساب أو الهاتف'),
+                  textDirection: TextDirection.ltr,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  key: const Key('rxs.opening'),
+                  controller: opening,
+                  enabled: !saving,
+                  decoration: const InputDecoration(
+                    labelText: 'رصيد البداية (اختياري)',
+                    helperText: 'المبلغ الموجود في الحساب قبل استخدام التطبيق',
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   textDirection: TextDirection.ltr,
                 ),
                 if (account != null)
@@ -131,6 +145,7 @@ class _ReceivingAccountsScreenState extends ConsumerState<ReceivingAccountsScree
                           name: name.text.trim(),
                           identifier: identifier.text.trim(),
                           active: active,
+                          openingBalance: opening.text.trim().isEmpty ? '0' : opening.text.trim(),
                         );
                         if (dialogContext.mounted) Navigator.pop(dialogContext, true);
                       } on ApiFailure catch (failure) {

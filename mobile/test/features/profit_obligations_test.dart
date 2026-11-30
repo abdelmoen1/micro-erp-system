@@ -141,6 +141,73 @@ void main() {
       expect(find.descendant(of: find.byKey(const Key('home.moneyIn.0')), matching: find.text('60.00 ₪')), findsOneWidget);
       expect(find.text('جوال باي · بدون حساب محدد'), findsOneWidget);
     });
+
+    testWidgets('an account opens its balance and every movement; «كل الحسابات» lists them by period', (tester) async {
+      api.on(
+        'GET /dashboard',
+        dashboard(
+          profit: profit,
+          moneyIn: [
+            {
+              'method': 'palpay',
+              'account': {'id': 9, 'name': 'حساب المحل', 'identifier': '0599000000'},
+              'sales': '300.00',
+              'repayments': '0.00',
+              'total': '300.00',
+            },
+          ],
+        ),
+      );
+      final account = {
+        'id': 9,
+        'provider': 'palpay',
+        'account_name': 'حساب المحل',
+        'account_identifier': '0599000000',
+        'opening_balance': '0.00',
+        'balance': '180.00',
+        'total_in': '300.00',
+        'total_out': '120.00',
+        'periods': {
+          'today': {'in': '300.00', 'out': '120.00'},
+          'this_week': {'in': '450.00', 'out': '120.00'},
+          'this_month': {'in': '900.00', 'out': '500.00'},
+        },
+      };
+      api.on('GET /receiving-accounts/9/movements', FakeResponse(200, {
+        'data': {
+          'account': account,
+          'in': '300.00',
+          'out': '120.00',
+          'movements': [
+            {'kind': 'supplier_payment', 'direction': 'out', 'id': 5, 'at': '2026-11-30T10:00:00Z', 'amount': '120.00', 'name': 'شركة الأمل', 'supplier_id': 3},
+            {'kind': 'sale', 'direction': 'in', 'id': 41, 'at': '2026-11-30T08:00:00Z', 'amount': '300.00', 'name': null},
+          ],
+        },
+      }));
+      api.on('GET /receiving-accounts/summary', FakeResponse(200, {'data': [account]}));
+      await pumpApp(tester);
+
+      await tester.scrollUntilVisible(find.byKey(const Key('home.moneyIn')), 200);
+      await tap(tester, find.byKey(const Key('home.moneyIn.0')));
+      expect(find.descendant(of: find.byKey(const Key('account.balance')), matching: find.text('₪ 180.00')), findsOneWidget);
+      expect(find.text('دفعة للمورد'), findsOneWidget);
+      expect(find.text('شركة الأمل'), findsOneWidget);
+      expect(find.text('−₪ 120.00'), findsNWidgets(2), reason: 'the period figure and the payment');
+      expect(find.text('بيع · فاتورة #41'), findsOneWidget);
+      expect(find.text('+₪ 300.00'), findsWidgets);
+
+      // The week: asked of the server again for that period.
+      await tap(tester, find.byKey(const Key('accounts.period.this_week')));
+      expect(api.requestsTo('GET /receiving-accounts/9/movements').last.queryParameters['period'], 'this_week');
+      await tap(tester, find.byType(BackButton));
+
+      await tap(tester, find.byKey(const Key('home.accounts')));
+      expect(find.descendant(of: find.byKey(const Key('accounts.balance.9')), matching: find.text('₪ 180.00')), findsOneWidget);
+      expect(find.text('+₪ 300.00'), findsOneWidget);
+      await tap(tester, find.byKey(const Key('accounts.period.this_month')));
+      expect(find.text('+₪ 900.00'), findsOneWidget);
+      expect(find.text('−₪ 500.00'), findsOneWidget);
+    });
   });
 
   testWidgets('obligations: add the first one from More, then see its daily share', (tester) async {

@@ -165,13 +165,14 @@ class NetProfit {
 
 /// Money taken by one method into one account (cash has none): paid at the till plus debts repaid.
 class MoneyIn {
-  const MoneyIn({required this.method, required this.sales, required this.repayments, required this.total, this.accountName});
+  const MoneyIn({required this.method, required this.sales, required this.repayments, required this.total, this.accountName, this.accountId});
 
   factory MoneyIn.fromJson(Map<String, dynamic> json) {
     final account = json['account'] as Map<String, dynamic>?;
     return MoneyIn(
       method: json['method'] as String? ?? 'cash',
       accountName: account?['name'] as String?,
+      accountId: (account?['id'] as num?)?.toInt(),
       sales: '${json['sales'] ?? '0.00'}',
       repayments: '${json['repayments'] ?? '0.00'}',
       total: '${json['total'] ?? '0.00'}',
@@ -182,6 +183,9 @@ class MoneyIn {
 
   /// Null for cash, or for a transfer recorded before accounts were kept.
   final String? accountName;
+
+  /// The row opens that account's balance and movements; null for cash or an unknown account.
+  final int? accountId;
   final String sales;
   final String repayments;
   final String total;

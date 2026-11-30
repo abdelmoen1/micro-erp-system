@@ -12,7 +12,7 @@ class ReceivingAccount extends Model
     use BelongsToStore, SoftDeletes;
 
     protected $fillable = [
-        'store_id', 'provider', 'account_name', 'account_identifier',
+        'store_id', 'provider', 'account_name', 'account_identifier', 'opening_balance',
         'active', 'created_by', 'updated_by',
     ];
 
@@ -20,6 +20,7 @@ class ReceivingAccount extends Model
     {
         return [
             'active' => 'boolean',
+            'opening_balance' => 'decimal:2',
             'deleted_at' => 'datetime',
         ];
     }

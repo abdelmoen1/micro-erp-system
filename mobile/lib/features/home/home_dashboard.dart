@@ -21,6 +21,7 @@ import '../sale/presentation/sale_detail_screen.dart';
 import '../sale/presentation/sales_history_screen.dart';
 import '../shell/app_shell.dart';
 import '../stock_count/presentation/catch_up_screen.dart' show CountHomeCard;
+import 'accounts_screen.dart';
 import 'dashboard.dart';
 import 'drilldown_screens.dart';
 import 'net_profit_screen.dart';
@@ -164,7 +165,20 @@ class _Dashboard extends StatelessWidget {
             4,
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [_SectionTitle(t.homeByAccount), const SizedBox(height: 10), _MoneyIn(rows: rows)],
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _SectionTitle(t.homeByAccount)),
+                    TextButton(
+                      key: const Key('home.accounts'),
+                      onPressed: () => pushScreen<void>(context, const AccountsScreen()),
+                      child: Text(t.accAll),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                _MoneyIn(rows: rows),
+              ],
             ),
           ),
         ],
@@ -371,8 +385,16 @@ class _MoneyIn extends StatelessWidget {
           : Column(
               children: [
                 for (var i = 0; i < rows.length; i++)
-                  Container(
+                  InkWell(
                     key: Key('home.moneyIn.$i'),
+                    // An account row opens its balance and movements; cash has no account.
+                    onTap: rows[i].accountId == null
+                        ? null
+                        : () => pushScreen<void>(
+                            context,
+                            AccountDetailScreen(accountId: rows[i].accountId!, title: rows[i].accountName ?? ''),
+                          ),
+                    child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       border: i == 0 ? null : const Border(top: BorderSide(color: HisbahColors.border)),
@@ -419,7 +441,10 @@ class _MoneyIn extends StatelessWidget {
                           count: true,
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: HisbahColors.ink),
                         ),
+                        if (rows[i].accountId != null)
+                          const Icon(Icons.chevron_left_rounded, color: HisbahColors.inkMuted),
                       ],
+                    ),
                     ),
                   ),
               ],

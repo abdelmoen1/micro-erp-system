@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/config/env.dart';
 import '../../auth/domain/app_user.dart';
+import '../domain/accounts.dart';
 
 /// A manager or employee of the store (GET /users, owner only). The owner is not in the list.
 class StaffMember {
@@ -154,13 +155,41 @@ class MoreRepository {
   }
 
   /// The account as saved (with its id), so a new one can be chosen at once.
-  Future<Map<String, dynamic>> saveReceivingAccount({int? id, required String provider, required String name, required String identifier, required bool active}) async {
-    final body = {'provider': provider, 'account_name': name, 'account_identifier': identifier, 'active': active};
+  Future<Map<String, dynamic>> saveReceivingAccount({
+    int? id,
+    required String provider,
+    required String name,
+    required String identifier,
+    required bool active,
+    String? openingBalance,
+  }) async {
+    final body = {
+      'provider': provider,
+      'account_name': name,
+      'account_identifier': identifier,
+      'active': active,
+      'opening_balance': ?openingBalance,
+    };
     final answer = id == null ? await _api.post('/receiving-accounts', body: body) : await _api.patch('/receiving-accounts/$id', body: body);
     return Map<String, dynamic>.from(answer['data'] as Map? ?? const {});
   }
 
   Future<void> archiveReceivingAccount(int id) => _api.delete('/receiving-accounts/$id');
+
+  /// «الحسابات»: each transfer account's balance and its in / out today, this week, this month.
+  Future<List<AccountSummary>> accountsSummary() async {
+    final body = await _api.get('/receiving-accounts/summary');
+    return [
+      for (final row in body['data'] as List<dynamic>? ?? const [])
+        AccountSummary.fromJson(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  /// One account's movements in [period] (`today`, `this_week`, `this_month`), newest first.
+  Future<AccountMovements> accountMovements(int id, String period) async {
+    final body = await _api.get('/receiving-accounts/$id/movements', query: {'period': period});
+    return AccountMovements.fromJson(Map<String, dynamic>.from(body['data'] as Map));
+  }
 
   /// «الالتزامات»: the store's running costs (owner and managers).
   Future<List<Map<String, dynamic>>> obligations() async {

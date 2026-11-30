@@ -8,7 +8,8 @@ import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../customers/presentation/record_payment_screen.dart' show paymentMethods;
+import '../../customers/presentation/record_payment_screen.dart' show AccountSlot, paymentMethods;
+import '../../sale/presentation/receiving_account_picker.dart';
 import '../../more/presentation/more_widgets.dart' show pushScreen;
 import '../../returns/presentation/period_list.dart' show ListPeriod;
 import '../../returns/presentation/returns_screen.dart' show ReturnRow, showPurchaseReturn;
@@ -217,7 +218,9 @@ class SupplierScreen extends ConsumerWidget {
                           for (var i = 0; i < data.payments.length; i++)
                             _Row(
                               key: Key('supplier.payment.$i'),
-                              title: paymentMethodLabel(t, data.payments[i].method),
+                              title: data.payments[i].accountName == null
+                                  ? paymentMethodLabel(t, data.payments[i].method)
+                                  : '${paymentMethodLabel(t, data.payments[i].method)} · ${data.payments[i].accountName}',
                               sub: fullTime(data.payments[i].at),
                               trailing: Num(shekel(data.payments[i].amount), size: 16, weight: FontWeight.w700, color: StatusTone.success.fg),
                               onTap: () => showSaleSheet<void>(context, builder: (_) => _PaymentSheet(payment: data.payments[i])),
@@ -396,6 +399,7 @@ class _PaymentSheet extends StatelessWidget {
       facts: [
         _Fact(t.supplierAmount, shekel(payment.amount), strong: true),
         _Fact(t.supplierMethod, paymentMethodLabel(t, payment.method)),
+        if (payment.accountName != null) _Fact(t.supplierAccount, payment.accountName!),
         _Fact(t.supplierTime, fullTime(payment.at)),
         if (payment.by != null) _Fact(t.supplierBy, payment.by!),
       ],
@@ -452,6 +456,62 @@ class _SupplierPaySheetState extends ConsumerState<SupplierPaySheet> {
   bool _busy = false;
   String? _error;
 
+  /// The store's account a transfer leaves; required for a transfer (two PalPay accounts: which one).
+  Map<String, dynamic>? _account;
+  bool _accountMissing = false;
+
+  /// Each account's balance in the app, to show what is left in it after this payment.
+  Map<int, Money> _balances = const {};
+
+  int? get _accountId => _method == 'cash' ? null : (_account?['id'] as num?)?.toInt();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _autoPickAccount(_method);
+      _loadBalances();
+    });
+  }
+
+  Future<void> _loadBalances() async {
+    try {
+      final accounts = await ref.read(moreRepositoryProvider).accountsSummary();
+      if (mounted) setState(() => _balances = {for (final a in accounts) a.id: a.balance});
+    } on Object {
+      // Balances are a hint only.
+    }
+  }
+
+  /// One account for [method]: chosen at once. Several: the owner picks.
+  Future<void> _autoPickAccount(String method) async {
+    if (method == 'cash' || _account != null) return;
+    try {
+      final accounts = await ref.read(saleRepositoryProvider).receivingAccounts(method);
+      if (!mounted || accounts.length != 1 || _method != method || _account != null) return;
+      setState(() => _account = accounts.single);
+    } on Object {
+      // Not reachable: the row stays empty.
+    }
+  }
+
+  Future<void> _pickAccount(AppLocalizations t) async {
+    final account = await showReceivingAccountPicker(
+      context,
+      provider: _method,
+      providerLabel: paymentMethodLabel(t, _method),
+      selectedId: _accountId,
+      subtitle: t.accPickOut,
+    );
+    if (account != null && mounted) {
+      setState(() {
+        _account = account;
+        _accountMissing = false;
+      });
+    }
+  }
+
   @override
   void dispose() {
     _amount.dispose();
@@ -471,6 +531,12 @@ class _SupplierPaySheetState extends ConsumerState<SupplierPaySheet> {
     final amount = _value;
     if (amount == null) return setState(() => _error = t.formPriceInvalid);
     if (amount > widget.balance) return setState(() => _error = t.supplierPayTooMuch);
+    // A transfer is never recorded without the account it left: the picker opens first.
+    if (_method != 'cash' && _accountId == null) {
+      setState(() => _accountMissing = true);
+      await _pickAccount(t);
+      if (_accountId == null || !mounted) return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -478,7 +544,13 @@ class _SupplierPaySheetState extends ConsumerState<SupplierPaySheet> {
     try {
       await ref
           .read(goodsRepositoryProvider)
-          .pay(supplierId: widget.supplierId, amount: amount, method: _method, operationId: _operationId);
+          .pay(
+            supplierId: widget.supplierId,
+            amount: amount,
+            method: _method,
+            receivingAccountId: _accountId,
+            operationId: _operationId,
+          );
       if (mounted) Navigator.of(context).pop(true);
     } on ValidationFailed catch (failure) {
       if (!mounted) return;
@@ -530,7 +602,70 @@ class _SupplierPaySheetState extends ConsumerState<SupplierPaySheet> {
               onChanged: () => setState(() {}),
             ),
             const SizedBox(height: 12),
-            MethodChoices(selected: _method, onPick: (m) => setState(() => _method = m)),
+            MethodChoices(
+              selected: _method,
+              onPick: (m) {
+                if (m == _method) return;
+                // Another method: the account picked for the old one no longer applies.
+                setState(() {
+                  _method = m;
+                  _account = null;
+                  _accountMissing = false;
+                });
+                _autoPickAccount(m);
+              },
+            ),
+            if (_method != 'cash') ...[
+              const SizedBox(height: 12),
+              AccountSlot(
+                label: t.payFromAccount,
+                account: _account,
+                pickLabel: t.payFromAccountPick,
+                changeLabel: t.payAccountChange,
+                missing: _accountMissing && _account == null,
+                onTap: _busy ? null : () => _pickAccount(t),
+              ),
+              if (_accountMissing && _account == null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  t.payFromAccountMissing,
+                  key: const Key('supplier.accountMissing'),
+                  style: TextStyle(fontSize: 14, color: StatusTone.error.fg),
+                ),
+              ],
+              if (_balances[_accountId] case final balance?) ...[
+                const SizedBox(height: 8),
+                Builder(
+                  builder: (_) {
+                    final after = balance - (_value ?? Money.zero);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(t.payAccountAfter, style: const TextStyle(fontSize: 14, color: HisbahColors.inkMuted)),
+                            ),
+                            Num(
+                              shekel(after),
+                              key: const Key('supplier.accountAfter'),
+                              size: 15,
+                              weight: FontWeight.w700,
+                              color: after.isNegative ? StatusTone.error.fg : HisbahColors.ink,
+                            ),
+                          ],
+                        ),
+                        if (after.isNegative)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(t.payAccountShort, style: TextStyle(fontSize: 13, color: StatusTone.warning.fg)),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ],
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

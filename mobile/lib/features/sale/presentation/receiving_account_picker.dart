@@ -17,17 +17,21 @@ Future<Map<String, dynamic>?> showReceivingAccountPicker(
   required String provider,
   required String providerLabel,
   int? selectedId,
+  String? subtitle,
 }) => showSaleSheet<Map<String, dynamic>>(
   context,
-  builder: (_) => _ReceivingAccountSheet(provider: provider, providerLabel: providerLabel, selectedId: selectedId),
+  builder: (_) => _ReceivingAccountSheet(provider: provider, providerLabel: providerLabel, selectedId: selectedId, subtitle: subtitle),
 );
 
 class _ReceivingAccountSheet extends ConsumerStatefulWidget {
-  const _ReceivingAccountSheet({required this.provider, required this.providerLabel, this.selectedId});
+  const _ReceivingAccountSheet({required this.provider, required this.providerLabel, this.selectedId, this.subtitle});
 
   final String provider;
   final String providerLabel;
   final int? selectedId;
+
+  /// Under the title; «اختر الحساب الذي وصلته الحوالة» unless money is leaving (a supplier payment).
+  final String? subtitle;
 
   @override
   ConsumerState<_ReceivingAccountSheet> createState() => _ReceivingAccountSheetState();
@@ -118,7 +122,7 @@ class _ReceivingAccountSheetState extends ConsumerState<_ReceivingAccountSheet> 
     return FormSheet(
       header: SheetHeader(
         title: t.rxTitle(widget.providerLabel),
-        subtitle: Text(t.rxPick, style: const TextStyle(fontSize: 14, color: HisbahColors.inkMuted)),
+        subtitle: Text(widget.subtitle ?? t.rxPick, style: const TextStyle(fontSize: 14, color: HisbahColors.inkMuted)),
         closeLabel: t.cancel,
         onClose: _saving ? null : () => Navigator.of(context).pop(),
       ),

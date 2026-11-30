@@ -86,6 +86,11 @@ class SupplierController extends Controller
                 'by' => $payment->creator?->name,
                 'amount' => Money::of($payment->amount),
                 'method' => $payment->method,
+                'account' => $payment->account_snapshot_name === null ? null : [
+                    'id' => $payment->receiving_account_id,
+                    'name' => $payment->account_snapshot_name,
+                    'identifier' => $payment->account_snapshot_identifier,
+                ],
                 'purchase_invoice_id' => $payment->purchase_invoice_id,
                 'status' => $payment->isVoided() ? 'voided' : 'active',
                 'voided_at' => $payment->voided_at,
@@ -148,13 +153,21 @@ class SupplierController extends Controller
         $data = $request->validate([
             'amount' => ['required', ...Money::inputRules()],
             'method' => ['required', 'string', Rule::in(PaymentMethods::ALL)],
+            // The store's account the transfer left (the app requires it; older apps omit it).
+            'receiving_account_id' => ['nullable', 'integer'],
         ], [
             'amount.required' => 'اكتب المبلغ.',
             'amount.gt' => 'اكتب المبلغ.',
             'method.required' => 'اختر طريقة الدفع.',
         ]);
 
-        $this->purchases->pay($request->user(), $supplier, (string) $data['amount'], $data['method']);
+        $this->purchases->pay(
+            $request->user(),
+            $supplier,
+            (string) $data['amount'],
+            $data['method'],
+            isset($data['receiving_account_id']) ? (int) $data['receiving_account_id'] : null,
+        );
 
         return response()->json(['data' => ['balance' => $supplier->balance()]], 201);
     }

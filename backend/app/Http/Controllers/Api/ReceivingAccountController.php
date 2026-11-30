@@ -6,6 +6,8 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentMethods;
 use App\Models\ReceivingAccount;
+use App\Services\AccountLedgerService;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -38,6 +40,7 @@ class ReceivingAccountController extends Controller
             'provider' => ['required', Rule::in(PaymentMethods::TRANSFER_PROVIDERS)],
             'account_name' => ['required', 'string', 'max:255'],
             'account_identifier' => ['required', 'string', 'max:255'],
+            'opening_balance' => $this->openingRules(),
             'active' => ['sometimes', 'boolean'],
         ]);
         $account = ReceivingAccount::create($data + [
@@ -58,6 +61,7 @@ class ReceivingAccountController extends Controller
             'provider' => ['sometimes', 'required', Rule::in(PaymentMethods::TRANSFER_PROVIDERS)],
             'account_name' => ['sometimes', 'required', 'string', 'max:255'],
             'account_identifier' => ['sometimes', 'required', 'string', 'max:255'],
+            'opening_balance' => $this->openingRules(),
             'active' => ['sometimes', 'boolean'],
         ]);
         $account->update($data + ['updated_by' => $request->user()->id]);
@@ -73,6 +77,37 @@ class ReceivingAccountController extends Controller
         $account->update(['active' => false, 'updated_by' => $request->user()->id]);
         $account->delete();
         return response()->json(['message' => 'تمت أرشفة حساب الاستقبال.']);
+    }
+
+    /**
+     * GET /receiving-accounts/summary: each active account's balance and what came in and went out
+     * today, this week and this month (owner / manager).
+     */
+    public function summary(Request $request, AccountLedgerService $ledger)
+    {
+        $this->authorizeManage($request);
+
+        return response()->json(['data' => $ledger->summary($request->user()->store)]);
+    }
+
+    /** GET /receiving-accounts/{account}/movements?period=today|this_week|this_month */
+    public function movements(Request $request, ReceivingAccount $account, AccountLedgerService $ledger)
+    {
+        $this->authorizeManage($request);
+        if ($account->store_id !== $request->user()->store_id) {
+            abort(404);
+        }
+        $period = $request->validate([
+            'period' => ['nullable', Rule::in(AccountLedgerService::PERIODS)],
+        ])['period'] ?? 'today';
+
+        return response()->json(['data' => $ledger->movements($request->user()->store, $account, $period)]);
+    }
+
+    /** What was in the account before the app: zero or more. */
+    private function openingRules(): array
+    {
+        return ['sometimes', 'numeric', 'decimal:0,2', 'min:0', 'max:' . Money::MAX];
     }
 
     private function authorizeManage(Request $request): void
