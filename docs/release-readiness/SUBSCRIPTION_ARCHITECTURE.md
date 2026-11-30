@@ -38,7 +38,7 @@ active ─(≤ HISBAH_EXPIRING_DAYS left)──▶ expiring ──▶ expired
 any ──(platform admin suspends the store)──▶ suspended   (separate `stores.status`)
 ```
 
-- **Trial:** 14 days (`HISBAH_TRIAL_DAYS`, default changed 7 → 14; `render.yaml` too). Once per owner
+- **Trial:** 7 days (`HISBAH_TRIAL_DAYS`; owner decision 2026-11-30, was 14; `render.yaml` too). Once per owner
   number: deleting the store and registering again with the same number gives `has_access=false`
   immediately. Existing stores keep their current trial dates (nothing reset).
 - **After expiry:** business routes return `403 SUBSCRIPTION_EXPIRED`; still open: `/me`, `/logout`,
@@ -92,7 +92,7 @@ button is never the protection.
 
 ## Configuration
 
-`HISBAH_TRIAL_DAYS=14`, `HISBAH_EXPIRING_DAYS=3`, `HISBAH_DELETION_GRACE_DAYS=14`,
+`HISBAH_TRIAL_DAYS=7`, `HISBAH_EXPIRING_DAYS=3`, `HISBAH_DELETION_GRACE_DAYS=14`,
 `WHATSAPP_BUSINESS_NUMBER=[OWNER INPUT REQUIRED]`, `PAYMENT_CURRENCIES=ILS,USD,JOD`, provider flags
 (PAYMENT_INTEGRATION_GUIDE.md). Plans are edited at `/admin/subscriptions → الباقات` — no app update.
 

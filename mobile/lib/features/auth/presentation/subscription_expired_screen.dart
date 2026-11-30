@@ -26,8 +26,9 @@ final _date = DateFormat('dd/MM/yyyy', 'en');
 /// the server refuses every business call (403 SUBSCRIPTION_EXPIRED) until the subscription is
 /// active again. «تحقق من جديد» returns to the app once it is.
 ///
-/// Google Play consumption-only build: this screen never offers a way to buy or pay, never links to
-/// a payment method and never sends the user to WhatsApp to pay. It states the status only.
+/// Google Play payments policy: this screen never offers a way to buy or pay and never links to a
+/// payment method. Its only contact is a neutral «تواصل مع الدعم» WhatsApp button (no renewal, price
+/// or payment wording in the label or the pre-filled message), shown when the server has a number.
 class SubscriptionExpiredScreen extends ConsumerStatefulWidget {
   const SubscriptionExpiredScreen({super.key});
 
@@ -39,6 +40,7 @@ class _SubscriptionExpiredScreenState extends ConsumerState<SubscriptionExpiredS
   SubscriptionSummary? _summary;
   bool _checking = false;
   bool _stillInactive = false;
+  bool _supportFailed = false;
   ApiFailure? _failure;
 
   @override
@@ -69,6 +71,17 @@ class _SubscriptionExpiredScreenState extends ConsumerState<SubscriptionExpiredS
     }
   }
 
+  Future<void> _contactSupport(String number, AppUser? user) async {
+    final text = AppLocalizations.of(context).subscriptionSupportMessage(user?.storeName ?? '', user?.phone ?? '');
+    var opened = false;
+    try {
+      opened = await ref.read(externalLinkLauncherProvider)(Uri.parse('https://wa.me/$number?text=${Uri.encodeComponent(text)}'));
+    } catch (_) {
+      opened = false;
+    }
+    if (mounted) setState(() => _supportFailed = !opened);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -79,6 +92,7 @@ class _SubscriptionExpiredScreenState extends ConsumerState<SubscriptionExpiredS
     final summary = _summary;
     final paid = summary?.paidExpired ?? user?.subscriptionState == 'expired';
     final endedOn = paid ? summary?.subscriptionExpiresAt : (summary?.trialEndsAt ?? user?.trialEndsAt);
+    final supportNumber = summary?.supportWhatsapp ?? lapsed?.supportWhatsapp;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -140,7 +154,23 @@ class _SubscriptionExpiredScreenState extends ConsumerState<SubscriptionExpiredS
                               key: const Key('subscription.howTo'),
                               style: const TextStyle(fontSize: 14, height: 1.6, color: HisbahColors.inkMuted),
                             ),
-                            const SizedBox(height: 12),
+                            if (supportNumber != null) ...[
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                key: const Key('subscription.support'),
+                                onPressed: () => _contactSupport(supportNumber, user),
+                                icon: const Icon(Icons.support_agent_outlined),
+                                label: Text(t.subscriptionContactSupport),
+                              ),
+                              if (_supportFailed) ...[
+                                const SizedBox(height: 8),
+                                MessageBanner(
+                                  icon: Icons.warning_amber_rounded,
+                                  text: t.subscriptionWhatsappFailed(_localNumber(supportNumber)),
+                                ),
+                              ],
+                            ],
+                            const SizedBox(height: 8),
                             OutlinedButton(
                               key: const Key('subscription.checkAgain'),
                               onPressed: _checking ? null : () => _check(userAsked: true),
@@ -173,3 +203,6 @@ class _SubscriptionExpiredScreenState extends ConsumerState<SubscriptionExpiredS
     );
   }
 }
+
+/// 970592288354 → 0592288354 (how a Palestinian number is read and dialled locally).
+String _localNumber(String digits) => digits.startsWith('970') ? '0${digits.substring(3)}' : digits;

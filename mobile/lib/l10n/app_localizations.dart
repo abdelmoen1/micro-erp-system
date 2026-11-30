@@ -3349,23 +3349,17 @@ abstract class AppLocalizations {
   /// **'بياناتك محفوظة كما هي: الزبائن والديون والمبيعات والمخزن. يعود كل شيء فور تفعيل الاشتراك.'**
   String get subscriptionDataSafe;
 
-  /// No description provided for @subscriptionContactWhatsapp.
+  /// No description provided for @subscriptionContactSupport.
   ///
   /// In ar, this message translates to:
-  /// **'تواصل معنا عبر واتساب'**
-  String get subscriptionContactWhatsapp;
+  /// **'تواصل مع الدعم'**
+  String get subscriptionContactSupport;
 
-  /// No description provided for @subscriptionContactNoNumber.
+  /// No description provided for @subscriptionSupportMessage.
   ///
   /// In ar, this message translates to:
-  /// **'تواصل مع إدارة حسبة لتفعيل الاشتراك.'**
-  String get subscriptionContactNoNumber;
-
-  /// No description provided for @subscriptionWhatsappMessage.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرحباً، أريد تفعيل اشتراك متجر «{store}» على حسبة.\nالجوال: {phone}'**
-  String subscriptionWhatsappMessage(String store, String phone);
+  /// **'مرحباً، أحتاج مساعدة بخصوص متجر «{store}» على حسبة.\nالجوال: {phone}'**
+  String subscriptionSupportMessage(String store, String phone);
 
   /// No description provided for @subscriptionWhatsappFailed.
   ///

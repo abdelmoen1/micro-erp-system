@@ -1863,15 +1863,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your data is kept as it is: customers, debts, sales and products. Everything is back as soon as the subscription is activated.';
 
   @override
-  String get subscriptionContactWhatsapp => 'Contact us on WhatsApp';
+  String get subscriptionContactSupport => 'Contact support';
 
   @override
-  String get subscriptionContactNoNumber =>
-      'Contact Hisbah to activate the subscription.';
-
-  @override
-  String subscriptionWhatsappMessage(String store, String phone) {
-    return 'Hello, I would like to activate the subscription of «$store» on Hisbah.\nMobile: $phone';
+  String subscriptionSupportMessage(String store, String phone) {
+    return 'Hello, I need help with «$store» on Hisbah.\nMobile: $phone';
   }
 
   @override

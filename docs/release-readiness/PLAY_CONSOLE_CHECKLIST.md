@@ -48,7 +48,7 @@ Legend: ☐ to do · ⚠ blocked until a decision or a code change
 | Declaration | Suggested answer | Notes |
 |---|---|---|
 | Privacy policy | `https://hisbah-web.vercel.app/privacy` | in-app link built: «المزيد» → «سياسة الخصوصية» (default URL from 1.5.0+8 on) |
-| App access | "All or some functionality is restricted" → give reviewer credentials | ☐ create a **dedicated demo store** on production: owner phone + password, a few products/customers, **active subscription well past review** (a lapsed trial shows only the renewal screen). SMS codes are off, so no OTP step. Write the steps: open app → «تسجيل الدخول» → phone + password. Keep it usable for every future review |
+| App access | "All or some functionality is restricted" → give reviewer credentials | ☐ create a **dedicated demo store** on production: owner phone + password, a few products/customers, **active subscription well past review** (a lapsed trial shows only the renewal screen). SMS codes are off, so no OTP step. Write the steps: open app → «تسجيل الدخول» → phone + password. Keep it usable for every future review. Also mention «جرّب كضيف» (guest mode, since 1.8.0+12): a sample shop with no sign-in |
 | Ads | **No ads** (no ad SDK in `pubspec.yaml` / merged manifest) | |
 | Content rating (IARC) | Category *Utility, Productivity, Communication or Other*; no violence, sex, drugs, gambling; **no user-to-user interaction** (support tickets go to Hisbah only); **does not share the user's location**; digital purchases: depends on §7 | Expected: Everyone / PEGI 3 — the questionnaire decides |
 | Target audience | **18+ only** (business tool) | ☐ confirm; then "not appealing to children" |
@@ -89,7 +89,7 @@ behalf and are **not** "sharing" under Play's definition — keep that true by c
 
 - ☐ Short description (≤ 80 chars) and full description (≤ 4000) — drafts in **STORE_LISTING_DRAFT.md** (ar + en); accurate; no claims the app does
   not deliver (no "free forever" while a paid subscription follows the trial; disclose the
-  **14-day trial and that a store subscription is required afterwards**). Do **not** put prices,
+  **7-day trial and that a store subscription is required afterwards**). Do **not** put prices,
   payment instructions, WhatsApp-to-pay or links to the purchase page in the Play listing
   (consumption-only; Payments FAQ: no links or calls to action toward other payment methods).
 - ☐ App icon 512×512 PNG (32-bit, ≤ 1 MB). Feature graphic 1024×500.
@@ -113,16 +113,24 @@ behalf and are **not** "sharing" under Play's definition — keep that true by c
   31 Aug 2026 (extension to 1 Nov 2026 on request). Current build: target 36 ✓.
 - ☐ Re-answer Data safety whenever an SDK or data use changes (e.g. switching SMS codes on).
 
-## 7. Payments — consumption-only model (owner decision 2026-11-09)
+## 7. Payments — consumption-only model (owner decisions 2026-11-09 and 2026-11-30)
 
-The Play build sells nothing and links to no payment method: the renewal screen and the More tab
-show status only (FIXED on this branch, covered by Flutter tests). Purchasing (plans, WhatsApp
-request, future online provider) is on the website only. Play allows "consumption-only" apps where
-users access what they bought elsewhere, provided nothing is bought in the app and there are no
-links or encouraging language toward outside purchase (Payments FAQ 10281818). Keep it that way in
-every OTA patch: no prices, no "renew on our website" links, no WhatsApp-to-pay.
-Residual risk: Google decides on review; keep the reviewer demo store **active** so the renewal
-screen is not what the reviewer sees.
+The Play build sells nothing and links to no payment method. Purchasing (plans, WhatsApp request,
+future online provider such as Jawwal Pay) is on the website only. Play allows "consumption-only"
+apps where users access what they bought elsewhere, provided nothing is bought in the app and there
+are no links or encouraging language toward outside purchase (Payments FAQ 10281818).
+
+2026-11-30: the owner chose a 7-day trial and a **neutral support button** on the trial-ended
+screen: «تواصل مع الدعم» opens WhatsApp to `SUPPORT_WHATSAPP` (970592288354) with the pre-filled
+text «مرحباً، أحتاج مساعدة بخصوص متجر «…» على حسبة». No renewal, price or payment words in the
+label, the message or the screen (Flutter test `trial_and_registration_test.dart` asserts it). The
+owner then activates the store from `/admin`.
+
+Keep it that way in every OTA patch: no prices, no "renew on our website" links, no
+WhatsApp-to-pay, and **never put a payment gateway (Jawwal Pay, PalPay, …) inside the Android
+app** — it belongs on the website. Residual risk: a reviewer may still read the support button on
+the expired screen as steering; keep the reviewer demo store **active** so the renewal screen is
+not what the reviewer sees. If Google objects, the fallback is to hide the button (status only).
 
 ## Sources (checked 2026-11-08 / 2026-11-09)
 

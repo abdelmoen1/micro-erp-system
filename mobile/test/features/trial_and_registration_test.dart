@@ -237,10 +237,11 @@ void main() {
 
   group('screens', () {
     late List<Uri> launched;
-    const launchResult = true;
+    var launchResult = true;
 
-    Future<void> pumpApp(WidgetTester tester) async {
+    Future<void> pumpApp(WidgetTester tester, {bool launchOk = true}) async {
       launched = [];
+      launchResult = launchOk;
       tester.view.physicalSize = const Size(1080, 2340);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -353,10 +354,9 @@ void main() {
       expect(focused(tester, 'register.phone'), isTrue);
     });
 
-    testWidgets('an expired store lands on the Arabic renewal screen: status only, no way to pay (Play consumption-only)', (tester) async {
+    testWidgets('an expired store lands on the Arabic renewal screen: status and a neutral support button, no way to pay (Play)', (tester) async {
       disk.values[AuthRepository.tokenKey] = 'tok';
       api.on('GET /me', meOk(hasAccess: false));
-      // Even when the server knows a support number, the app never shows a payment route.
       api.on('GET /subscription', subscriptionOk());
       await pumpApp(tester);
 
@@ -365,16 +365,50 @@ void main() {
       expect(find.textContaining('بياناتك محفوظة'), findsOneWidget);
       expect(Directionality.of(tester.element(find.byType(SubscriptionExpiredScreen))), TextDirection.rtl);
 
-      expect(find.byKey(const Key('subscription.whatsapp')), findsNothing);
-      expect(find.textContaining('واتساب'), findsNothing);
+      // Google Play: no payment route, price or renewal call to action; the number is not printed.
       expect(find.textContaining('الدفع'), findsNothing);
+      expect(find.textContaining('ادفع'), findsNothing);
+      expect(find.textContaining('جدّد'), findsNothing);
+      expect(find.textContaining('شيكل'), findsNothing);
       expect(find.textContaining('970599000000'), findsNothing);
       expect(find.byKey(const Key('subscription.howTo')), findsOneWidget);
       expect(launched, isEmpty);
 
+      // The only contact is a neutral support button; its pre-filled message asks for help, not to pay.
+      expect(find.text('تواصل مع الدعم'), findsOneWidget);
+      await tapKey(tester, 'subscription.support');
+      expect(launched, hasLength(1));
+      expect(launched.single.host, 'wa.me');
+      expect(launched.single.path, '/970599000000');
+      final message = launched.single.queryParameters['text']!;
+      expect(message, contains('أحتاج مساعدة'));
+      expect(message, isNot(contains('اشتراك')));
+      expect(message, isNot(contains('دفع')));
+
       // Business screens are unreachable while lapsed; account deletion is not.
       expect(find.byKey(const Key('subscription.checkAgain')), findsOneWidget);
       expect(find.byKey(const Key('subscription.deleteAccount')), findsOneWidget);
+    });
+
+    testWidgets('no support number on the server: no support button', (tester) async {
+      disk.values[AuthRepository.tokenKey] = 'tok';
+      api.on('GET /me', meOk(hasAccess: false));
+      api.on('GET /subscription', subscriptionOk(supportWhatsapp: null));
+      await pumpApp(tester);
+
+      expect(find.byType(SubscriptionExpiredScreen), findsOneWidget);
+      expect(find.byKey(const Key('subscription.support')), findsNothing);
+      expect(find.byKey(const Key('subscription.checkAgain')), findsOneWidget);
+    });
+
+    testWidgets('WhatsApp missing on the phone: the support number is shown to dial by hand', (tester) async {
+      disk.values[AuthRepository.tokenKey] = 'tok';
+      api.on('GET /me', meOk(hasAccess: false));
+      api.on('GET /subscription', subscriptionOk());
+      await pumpApp(tester, launchOk: false);
+
+      await tapKey(tester, 'subscription.support');
+      expect(find.text('تعذّر فتح واتساب. رقم الدعم: 0599000000'), findsOneWidget);
     });
 
     testWidgets('account deletion opens from the renewal screen and needs the password', (tester) async {

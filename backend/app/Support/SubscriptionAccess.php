@@ -29,7 +29,7 @@ final class SubscriptionAccess
             'trial_days_left' => $trialEnds && $trialEnds->isFuture() ? (int) ceil(now()->diffInSeconds($trialEnds) / 86400) : 0,
             'days_left' => $ends && $ends->isFuture() ? (int) ceil(now()->diffInSeconds($ends) / 86400) : 0,
             'entitlements' => $store->entitlements(),
-            // Used by the website only; the Android app never shows it.
+            // Website: renewal contact. Android app: a neutral «تواصل مع الدعم» button only.
             'support_whatsapp' => config('hisbah.support_whatsapp'),
         ];
     }
