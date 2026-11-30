@@ -1363,6 +1363,62 @@ class AppLocalizationsEn extends AppLocalizations {
       'This customer is inactive: hidden from new sales, payments are still accepted.';
 
   @override
+  String get custStatementSend => 'Send statement on WhatsApp';
+
+  @override
+  String get custStatementPreparing => 'Preparing the link…';
+
+  @override
+  String custStatementWhatsappText(
+    String customer,
+    String store,
+    String total,
+    String link,
+  ) {
+    return 'Hello $customer,\nhere is your statement from $store.\nAmount due: $total ILS\nInvoice details: $link';
+  }
+
+  @override
+  String get custStatementHint =>
+      'Opens WhatsApp on the customer\'s chat with the message ready; you press Send.';
+
+  @override
+  String get custStatementNoPhone =>
+      'The customer\'s number does not work with WhatsApp; pick their chat yourself.';
+
+  @override
+  String get custStatementOpenFailed =>
+      'Couldn\'t open WhatsApp. Make sure it is installed.';
+
+  @override
+  String get custStatementError =>
+      'Couldn\'t prepare the statement link. Try again.';
+
+  @override
+  String get custStatementMenu => 'Statement link';
+
+  @override
+  String get custStatementRenew => 'Renew statement link';
+
+  @override
+  String get custStatementRenewBody =>
+      'The link you sent before stops at once; send the new link to the customer.';
+
+  @override
+  String get custStatementStop => 'Stop statement link';
+
+  @override
+  String get custStatementStopBody =>
+      'The customer can no longer open the statement from the sent link. You can send a new link any time.';
+
+  @override
+  String get custStatementRenewed =>
+      'Link renewed. Send it to the customer again.';
+
+  @override
+  String get custStatementStopped => 'Statement link stopped.';
+
+  @override
   String payTitle(String name) {
     return 'Payment from $name';
   }

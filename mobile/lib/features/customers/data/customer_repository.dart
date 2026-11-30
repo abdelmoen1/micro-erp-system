@@ -6,6 +6,7 @@ import '../../../core/offline/offline_fallback.dart';
 import '../../../core/offline/offline_store.dart';
 import '../domain/customer.dart';
 import '../domain/ledger.dart';
+import '../domain/statement_link.dart';
 
 /// The customer endpoints of the sale flow (M-05 picker, quick-create) and of the customer tab
 /// (M-07 list, M-08 detail, M-09 payment).
@@ -84,6 +85,16 @@ class CustomerRepository {
     final data = body['data'] as List<dynamic>? ?? const [];
     return [for (final row in data) CollectedPayment.fromJson(row as Map<String, dynamic>)];
   }
+
+  /// The customer's statement link for WhatsApp: the same link every time, created on first use.
+  /// [renew] (owner / manager) replaces it, and the link sent before stops opening.
+  Future<StatementLink> statementLink(int customerId, {bool renew = false}) async {
+    final body = await _api.post('/customers/$customerId/statement-link', body: {if (renew) 'renew': true});
+    return StatementLink.fromJson(body['data'] as Map<String, dynamic>? ?? const {});
+  }
+
+  /// Stops the link (owner / manager): the customer can no longer open the statement from it.
+  Future<void> stopStatementLink(int customerId) => _api.delete('/customers/$customerId/statement-link');
 
   Future<List<Debtor>> debtors() async {
     final body = await _api.get('/debts/balances');

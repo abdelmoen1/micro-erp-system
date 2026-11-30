@@ -109,6 +109,8 @@ class StoreIsolationSweepTest extends TestCase
             // Public, not store data: an unknown deletion reference and a provider that is not enabled are 404 too.
             'reference' => (string) Str::uuid(),
             'provider' => 'palpay',
+            // A customer's public statement: an unknown link is 404 (StatementLinkTest covers stopped ones).
+            'token' => Str::random(43),
             'customer' => $customer->id,
             'invoice' => $invoice->id,
             'debt' => $invoice->debt->id,

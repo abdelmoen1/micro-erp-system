@@ -1,0 +1,162 @@
+/* /s/{token} · the customer's debt statement (Statement.jsx). The brand's "Ledger" tokens from
+   hisbah.css; one column for the phone the WhatsApp link opens on. The total owed carries the
+   brand's double rule (the line under a final total in the Hisbah mark); everything else stays quiet. */
+
+.stm {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+}
+
+/* The shop is the sender: its name on the deep green band. */
+.stm-band {
+  background: var(--deep);
+  color: var(--on-deep);
+  padding: 28px 16px 64px;
+}
+.stm-band > * { max-width: 560px; margin-inline: auto; }
+.stm-from { font-size: 14px; color: var(--on-deep-muted); }
+.stm-shop { font-size: clamp(24px, 6.4vw, 30px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+
+.stm-main {
+  width: 100%;
+  max-width: 592px;
+  margin: -44px auto 0;
+  padding: 0 16px 32px;
+  flex: 1;
+}
+
+/* The sheet with the total: what the customer opened the link for. */
+.stm-total {
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 20px 20px;
+  box-shadow: 0 1px 0 var(--border), 0 12px 28px -18px rgba(20, 38, 46, 0.35);
+}
+.stm-who { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.stm-label { font-size: 14px; color: var(--ink-muted); margin-top: 14px; }
+.stm-amount {
+  display: inline-block;
+  margin-top: 4px;
+  padding-bottom: 10px;
+  font-size: clamp(38px, 11vw, 52px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--debt-fg);
+  /* The ledger's double rule under a final total. */
+  border-bottom: 5px double currentColor;
+}
+.stm-amount.is-clear { color: var(--success-fg); }
+.stm-asof { margin-top: 12px; font-size: 13px; color: var(--ink-subtle); }
+
+.stm-list-title { font-size: 17px; font-weight: 700; margin-top: 28px; }
+.stm-hint { font-size: 13px; color: var(--ink-subtle); margin-top: 2px; }
+
+.stm-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.stm-inv + .stm-inv { border-top: 1px solid var(--border); }
+
+.stm-inv-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  text-align: start;
+}
+.stm-inv-head:hover { background: var(--hover-row); }
+.stm-inv-head:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.stm-inv.is-open .stm-inv-head { background: var(--primary-tint); }
+
+.stm-inv-what { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.stm-inv-title { font-weight: 700; font-size: 15px; }
+.stm-inv-date { font-size: 13px; color: var(--ink-muted); display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
+.stm-late {
+  margin-inline-start: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--error-fg);
+  background: var(--error-bg);
+}
+.stm-inv-left { display: flex; flex-direction: column; align-items: flex-end; }
+.stm-inv-rem { font-weight: 700; color: var(--debt-fg); white-space: nowrap; }
+.stm-inv-remlabel { font-size: 12px; color: var(--ink-subtle); }
+.stm-chev { flex: none; color: var(--ink-muted); transform: rotate(-90deg); transition: transform 0.18s ease; }
+.stm-inv.is-open .stm-chev { transform: rotate(90deg); }
+
+/* The opened invoice: lines, then the money, like the paper receipt. */
+.stm-panel { padding: 4px 14px 16px; background: var(--raised); animation: stm-open 0.18s ease; }
+.stm-panel[hidden] { display: none; }
+@keyframes stm-open { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.stm-table-wrap { overflow-x: auto; margin-inline: -14px; padding-inline: 14px; }
+.stm-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stm-table th, .stm-table td { padding: 9px 4px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--border); }
+.stm-table thead th { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.stm-table tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.stm-table .n { text-align: end; white-space: nowrap; }
+.stm-strong { font-weight: 700; }
+.stm-sub { display: block; font-size: 12px; font-weight: 400; color: var(--ink-subtle); }
+.stm-note { font-size: 14px; color: var(--ink-muted); padding: 10px 0; }
+
+.stm-sum { margin: 12px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.stm-sum > div { display: flex; justify-content: space-between; gap: 12px; }
+.stm-sum dt { color: var(--ink-muted); }
+.stm-sum dd { margin: 0; }
+.stm-sum .stm-sum-total {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-strong);
+  font-size: 16px;
+  font-weight: 700;
+}
+.stm-sum-total dt { color: var(--ink); }
+.stm-sum-total dd { color: var(--debt-fg); }
+
+.stm-fail { margin-top: 48px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.stm-fail h1 { font-size: 22px; }
+.stm-fail p { color: var(--ink-muted); max-width: 34ch; }
+
+.stm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 16px 24px;
+  font-size: 12px;
+  color: var(--ink-subtle);
+  text-align: center;
+}
+.stm-foot svg { flex: none; color: var(--primary); }
+
+.stm-sk { border-radius: 12px; background: var(--skeleton); }
+.stm-band .stm-sk { background: var(--on-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stm-chev { transition: none; }
+  .stm-panel { animation: none; }
+}
+
+@media print {
+  .stm { background: #fff; }
+  .stm-band { background: none; color: var(--ink); padding-bottom: 8px; }
+  .stm-from { color: var(--ink-muted); }
+  .stm-main { margin-top: 0; }
+  .stm-panel[hidden] { display: block; }
+  .stm-chev, .stm-hint { display: none; }
+}

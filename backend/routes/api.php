@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\CustomerDebtController;
+use App\Http\Controllers\Api\CustomerStatementLinkController;
+use App\Http\Controllers\Api\PublicStatementController;
 use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\InvoiceController;
@@ -54,6 +56,9 @@ Route::middleware('throttle:register')->group(function () {
 // limited per address and in total (config hisbah.demo.max_active).
 Route::post('/guest', GuestController::class)->middleware('throttle:guest');
 Route::get('/account-deletion/{reference}', [AccountDeletionController::class, 'status'])->whereUuid('reference')->middleware('throttle:30,1');
+// A customer's debt statement from the shop's WhatsApp link (the website's /s/{token} page). No
+// sign-in: the long random token is the key (StatementLinkService). Throttled against guessing.
+Route::get('/public/statements/{token}', PublicStatementController::class)->where('token', '[A-Za-z0-9]{1,64}')->middleware('throttle:30,1');
 
 // Online payment notifications. Unauthenticated: the provider adapter verifies the signature.
 // No provider is enabled yet, so this answers 404 (config/payments.php).
@@ -199,6 +204,10 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     Route::get('customers/{customer}/statement', [CustomerController::class, 'statement']);
     Route::post('customers/{customer}/deactivate', [CustomerController::class, 'deactivate']);
     Route::post('customers/{customer}/reactivate', [CustomerController::class, 'reactivate']);
+    // The public statement link the shop sends on WhatsApp (the owner presses Send in WhatsApp).
+    Route::get('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'show']);
+    Route::post('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'store'])->middleware(['real.store', 'throttle:30,1']);
+    Route::delete('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'destroy'])->middleware('real.store');
 
     Route::get(
         '/customers/{customer}/debts',
