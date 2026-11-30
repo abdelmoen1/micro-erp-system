@@ -8,11 +8,16 @@ import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/ltr_value.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/api/api_failure.dart';
 import '../../auth/application/session_controller.dart';
+import '../../auth/presentation/subscription_expired_screen.dart' show externalLinkLauncherProvider;
+import '../../guest/guest_mode.dart' show isGuest;
+import '../../more/presentation/more_widgets.dart' show showNote;
 import '../../sale/presentation/sale_detail_screen.dart';
 import '../../sale/presentation/sale_widgets.dart';
 import '../domain/customer.dart';
 import '../domain/ledger.dart';
+import '../domain/statement_link.dart';
 import 'legacy_debt_screen.dart';
 import 'record_payment_screen.dart';
 
@@ -45,9 +50,27 @@ class CustomerDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final ledger = ref.watch(customerLedgerProvider(customer.id));
+    final session = ref.watch(sessionProvider);
+    // Renewing or stopping the statement link: owner / manager, never in a guest's sample shop.
+    final canManageLink = session is SignedIn && session.user.canOverride && !isGuest(ref);
 
     return Scaffold(
-      appBar: AppBar(title: Text(customer.name)),
+      appBar: AppBar(
+        title: Text(customer.name),
+        actions: [
+          if (canManageLink)
+            PopupMenuButton<_LinkAction>(
+              key: const Key('customer.statementMenu'),
+              tooltip: t.custStatementMenu,
+              icon: const Icon(Icons.link_rounded),
+              onSelected: (action) => _manageLink(context, ref, action),
+              itemBuilder: (_) => [
+                PopupMenuItem(key: const Key('customer.statementRenew'), value: _LinkAction.renew, child: Text(t.custStatementRenew)),
+                PopupMenuItem(key: const Key('customer.statementStop'), value: _LinkAction.stop, child: Text(t.custStatementStop)),
+              ],
+            ),
+        ],
+      ),
       body: FadeSwitcher(fill: true, child: ledger.when(
         loading: () => const LoadingView.detail(),
         error: (_, _) =>
@@ -98,6 +121,122 @@ class CustomerDetailScreen extends ConsumerWidget {
           ),
         ),
       )),
+    );
+  }
+
+  /// Renew (the old link stops at once) or stop the statement link, after a confirmation.
+  Future<void> _manageLink(BuildContext context, WidgetRef ref, _LinkAction action) async {
+    final t = AppLocalizations.of(context);
+    final renew = action == _LinkAction.renew;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(renew ? t.custStatementRenew : t.custStatementStop),
+        content: Text(renew ? t.custStatementRenewBody : t.custStatementStopBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t.cancel)),
+          FilledButton(
+            key: const Key('customer.statementConfirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+            child: Text(renew ? t.custStatementRenew : t.custStatementStop),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final repository = ref.read(customerRepositoryProvider);
+    try {
+      if (renew) {
+        await repository.statementLink(customer.id, renew: true);
+      } else {
+        await repository.stopStatementLink(customer.id);
+      }
+      if (context.mounted) showNote(context, renew ? t.custStatementRenewed : t.custStatementStopped);
+    } on ApiFailure catch (failure) {
+      if (context.mounted) showNote(context, _statementError(t, failure));
+    }
+  }
+}
+
+enum _LinkAction { renew, stop }
+
+String _statementError(AppLocalizations t, ApiFailure failure) => switch (failure) {
+  NetworkFailure() => t.networkError,
+  _ => failure.message ?? t.custStatementError,
+};
+
+/// «إرسال الكشف على واتساب»: opens WhatsApp on the customer's chat with a short message, the total
+/// and the statement link typed in. Nothing is sent from the app: the owner presses Send in WhatsApp.
+class _StatementWhatsappButton extends ConsumerStatefulWidget {
+  const _StatementWhatsappButton({required this.customer});
+
+  final Customer customer;
+
+  @override
+  ConsumerState<_StatementWhatsappButton> createState() => _StatementWhatsappButtonState();
+}
+
+class _StatementWhatsappButtonState extends ConsumerState<_StatementWhatsappButton> {
+  bool _busy = false;
+  String? _problem;
+
+  Future<void> _send() async {
+    final t = AppLocalizations.of(context);
+    final session = ref.read(sessionProvider);
+    final store = session is SignedIn ? session.user.storeName : '';
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    String? problem;
+    try {
+      final link = await ref.read(customerRepositoryProvider).statementLink(widget.customer.id);
+      final url = link.url;
+      if (url == null) {
+        problem = t.custStatementError;
+      } else {
+        final text = t.custStatementWhatsappText(widget.customer.name, store, plainAmount(link.totalDue), url);
+        var opened = false;
+        try {
+          opened = await ref.read(externalLinkLauncherProvider)(whatsappUri(phone: link.whatsappPhone, text: text));
+        } on Object {
+          opened = false;
+        }
+        problem = !opened ? t.custStatementOpenFailed : (link.whatsappPhone == null ? t.custStatementNoPhone : null);
+      }
+    } on ApiFailure catch (failure) {
+      problem = _statementError(t, failure);
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _problem = problem;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton.icon(
+          key: const Key('customer.whatsapp'),
+          onPressed: _busy ? null : _send,
+          icon: _busy
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.chat_outlined),
+          label: Text(_busy ? t.custStatementPreparing : t.custStatementSend),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          _problem ?? t.custStatementHint,
+          key: const Key('customer.whatsappNote'),
+          style: TextStyle(fontSize: 12, color: _problem == null ? HisbahColors.inkMuted : StatusTone.error.fg),
+        ),
+      ],
     );
   }
 }
@@ -158,6 +297,11 @@ class _BalanceCard extends ConsumerWidget {
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(HisbahSize.button)),
               child: Text(t.custRecordPayment),
             ),
+            // A guest's sample customers may carry real people's numbers: no WhatsApp there.
+            if (summary.remaining.isPositive && !isGuest(ref)) ...[
+              const SizedBox(height: 8),
+              _StatementWhatsappButton(customer: customer),
+            ],
             if (canRecordOld) ...[
               const SizedBox(height: 8),
               OutlinedButton.icon(

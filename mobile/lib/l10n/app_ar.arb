@@ -711,6 +711,36 @@
   "custReversed": "معكوسة",
   "custDetailError": "تعذّر تحميل ملف الزبون.",
   "custInactiveNote": "هذا الزبون موقوف: لا يظهر في البيع الجديد، ودفعاته مقبولة.",
+  "custStatementSend": "إرسال الكشف على واتساب",
+  "custStatementPreparing": "جارٍ تجهيز الرابط…",
+  "custStatementWhatsappText": "مرحباً {customer}،\nهذا كشف حسابك من {store}.\nالمبلغ المستحق: {total} شيكل\nتفاصيل الفواتير: {link}",
+  "@custStatementWhatsappText": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "custStatementHint": "يفتح واتساب على محادثة الزبون والرسالة جاهزة، وأنت من يضغط «إرسال».",
+  "custStatementNoPhone": "رقم الزبون لا يصلح لواتساب، فاختر محادثته بنفسك.",
+  "custStatementOpenFailed": "تعذّر فتح واتساب. تأكد أنه مثبت على الجوال.",
+  "custStatementError": "تعذّر تجهيز رابط الكشف. حاول مرة أخرى.",
+  "custStatementMenu": "رابط كشف الحساب",
+  "custStatementRenew": "تجديد رابط الكشف",
+  "custStatementRenewBody": "سيتوقف الرابط المرسل سابقاً فوراً، وتحتاج أن ترسل الرابط الجديد للزبون.",
+  "custStatementStop": "إيقاف رابط الكشف",
+  "custStatementStopBody": "لن يفتح الزبون كشفه من الرابط المرسل. يمكنك إرسال رابط جديد في أي وقت.",
+  "custStatementRenewed": "جُدّد الرابط. أرسله للزبون من جديد.",
+  "custStatementStopped": "أُوقف رابط الكشف.",
   "payTitle": "دفعة من {name}",
   "@payTitle": {
     "placeholders": {

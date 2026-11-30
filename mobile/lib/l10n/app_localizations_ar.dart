@@ -1354,6 +1354,60 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الزبون موقوف: لا يظهر في البيع الجديد، ودفعاته مقبولة.';
 
   @override
+  String get custStatementSend => 'إرسال الكشف على واتساب';
+
+  @override
+  String get custStatementPreparing => 'جارٍ تجهيز الرابط…';
+
+  @override
+  String custStatementWhatsappText(
+    String customer,
+    String store,
+    String total,
+    String link,
+  ) {
+    return 'مرحباً $customer،\nهذا كشف حسابك من $store.\nالمبلغ المستحق: $total شيكل\nتفاصيل الفواتير: $link';
+  }
+
+  @override
+  String get custStatementHint =>
+      'يفتح واتساب على محادثة الزبون والرسالة جاهزة، وأنت من يضغط «إرسال».';
+
+  @override
+  String get custStatementNoPhone =>
+      'رقم الزبون لا يصلح لواتساب، فاختر محادثته بنفسك.';
+
+  @override
+  String get custStatementOpenFailed =>
+      'تعذّر فتح واتساب. تأكد أنه مثبت على الجوال.';
+
+  @override
+  String get custStatementError => 'تعذّر تجهيز رابط الكشف. حاول مرة أخرى.';
+
+  @override
+  String get custStatementMenu => 'رابط كشف الحساب';
+
+  @override
+  String get custStatementRenew => 'تجديد رابط الكشف';
+
+  @override
+  String get custStatementRenewBody =>
+      'سيتوقف الرابط المرسل سابقاً فوراً، وتحتاج أن ترسل الرابط الجديد للزبون.';
+
+  @override
+  String get custStatementStop => 'إيقاف رابط الكشف';
+
+  @override
+  String get custStatementStopBody =>
+      'لن يفتح الزبون كشفه من الرابط المرسل. يمكنك إرسال رابط جديد في أي وقت.';
+
+  @override
+  String get custStatementRenewed => 'جُدّد الرابط. أرسله للزبون من جديد.';
+
+  @override
+  String get custStatementStopped => 'أُوقف رابط الكشف.';
+
+  @override
   String payTitle(String name) {
     return 'دفعة من $name';
   }

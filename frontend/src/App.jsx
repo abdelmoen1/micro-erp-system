@@ -47,6 +47,8 @@ const DeleteAccount = lazy(() => import("./pages/DeleteAccount"));
 // Public legal pages (Google Play: privacy policy linked in the app and the store listing).
 const PrivacyPage = lazy(() => import("./pages/Legal").then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import("./pages/Legal").then((m) => ({ default: m.TermsPage })));
+// Public: a customer's debt statement from the shop's WhatsApp link (no sign-in, read only).
+const Statement = lazy(() => import("./pages/Statement"));
 const AdminCatalog = lazy(() => import("./pages/AdminProducts").then((m) => ({ default: m.AdminCatalog })));
 
 export default function App() {
@@ -62,6 +64,7 @@ export default function App() {
           <Route path="/delete-account" element={<DeleteAccount />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
+          <Route path="/s/:token" element={<Statement />} />
           {/* Old links (and the mobile app) still point at /register. */}
           <Route path="/register" element={<Navigate to="/join" replace />} />
           <Route element={<ProtectedRoute />}>

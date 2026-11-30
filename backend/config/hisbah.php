@@ -16,6 +16,9 @@ return [
     // a deploy can be checked without a Render key.
     'commit' => env('RENDER_GIT_COMMIT') ?: null,
 
+    // The public website: a customer's debt statement link opens its /s/{token} page.
+    'web_url' => rtrim((string) env('HISBAH_WEB_URL', 'https://hisbah-web.vercel.app'), '/'),
+
     // Free trial a new store gets from its registration time, in days (once per owner number).
     'trial_days' => (int) env('HISBAH_TRIAL_DAYS', 14),
 

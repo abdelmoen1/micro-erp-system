@@ -24,6 +24,12 @@ class Customer extends Model
         'store_id',
     ];
 
+    /** The public statement link (StatementLinkService) never leaves the server in a model dump. */
+    protected $hidden = [
+        'statement_token_hash',
+        'statement_token',
+    ];
+
     public function isActive(): bool
     {
         return ($this->status ?? self::STATUS_ACTIVE) === self::STATUS_ACTIVE;
@@ -34,6 +40,9 @@ class Customer extends Model
         return [
             // US-0305: NULL = no limit (BR-01, D-26).
             'credit_limit' => 'decimal:2',
+            // Kept only so the shop can send the same link again; the lookup uses the hash.
+            'statement_token' => 'encrypted',
+            'statement_link_issued_at' => 'datetime',
         ];
     }
 

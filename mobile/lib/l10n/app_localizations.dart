@@ -2480,6 +2480,95 @@ abstract class AppLocalizations {
   /// **'هذا الزبون موقوف: لا يظهر في البيع الجديد، ودفعاته مقبولة.'**
   String get custInactiveNote;
 
+  /// No description provided for @custStatementSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الكشف على واتساب'**
+  String get custStatementSend;
+
+  /// No description provided for @custStatementPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تجهيز الرابط…'**
+  String get custStatementPreparing;
+
+  /// No description provided for @custStatementWhatsappText.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً {customer}،\nهذا كشف حسابك من {store}.\nالمبلغ المستحق: {total} شيكل\nتفاصيل الفواتير: {link}'**
+  String custStatementWhatsappText(
+    String customer,
+    String store,
+    String total,
+    String link,
+  );
+
+  /// No description provided for @custStatementHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح واتساب على محادثة الزبون والرسالة جاهزة، وأنت من يضغط «إرسال».'**
+  String get custStatementHint;
+
+  /// No description provided for @custStatementNoPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الزبون لا يصلح لواتساب، فاختر محادثته بنفسك.'**
+  String get custStatementNoPhone;
+
+  /// No description provided for @custStatementOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح واتساب. تأكد أنه مثبت على الجوال.'**
+  String get custStatementOpenFailed;
+
+  /// No description provided for @custStatementError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز رابط الكشف. حاول مرة أخرى.'**
+  String get custStatementError;
+
+  /// No description provided for @custStatementMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط كشف الحساب'**
+  String get custStatementMenu;
+
+  /// No description provided for @custStatementRenew.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد رابط الكشف'**
+  String get custStatementRenew;
+
+  /// No description provided for @custStatementRenewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتوقف الرابط المرسل سابقاً فوراً، وتحتاج أن ترسل الرابط الجديد للزبون.'**
+  String get custStatementRenewBody;
+
+  /// No description provided for @custStatementStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف رابط الكشف'**
+  String get custStatementStop;
+
+  /// No description provided for @custStatementStopBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يفتح الزبون كشفه من الرابط المرسل. يمكنك إرسال رابط جديد في أي وقت.'**
+  String get custStatementStopBody;
+
+  /// No description provided for @custStatementRenewed.
+  ///
+  /// In ar, this message translates to:
+  /// **'جُدّد الرابط. أرسله للزبون من جديد.'**
+  String get custStatementRenewed;
+
+  /// No description provided for @custStatementStopped.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُوقف رابط الكشف.'**
+  String get custStatementStopped;
+
   /// No description provided for @payTitle.
   ///
   /// In ar, this message translates to:
