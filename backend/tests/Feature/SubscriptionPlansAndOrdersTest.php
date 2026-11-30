@@ -52,16 +52,16 @@ class SubscriptionPlansAndOrdersTest extends TestCase
         return $store;
     }
 
-    public function test_a_new_store_gets_one_fourteen_day_trial_with_every_feature(): void
+    public function test_a_new_store_gets_one_seven_day_trial_with_every_feature(): void
     {
         $token = $this->register('0599100100')->assertCreated()->json('token');
         $store = Store::latest('id')->first();
 
-        $this->assertSame(14, (int) round($store->trial_started_at->diffInDays($store->trial_ends_at)));
+        $this->assertSame(7, (int) round($store->trial_started_at->diffInDays($store->trial_ends_at)));
         $this->withToken($token)->getJson('/api/v1/subscription')->assertOk()
             ->assertJsonPath('data.lifecycle', 'trial')
             ->assertJsonPath('data.has_access', true)
-            ->assertJsonPath('data.days_left', 14)
+            ->assertJsonPath('data.days_left', 7)
             ->assertJsonPath('data.entitlements.features', array_keys(config('hisbah.features')));
     }
 
