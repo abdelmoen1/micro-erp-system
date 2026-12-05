@@ -1153,6 +1153,7 @@
   "purchasesAdd": "+ Invoice",
   "homePurchasesToday": "Purchases today",
   "homeReturnsToday": "Returns today",
+  "salesNetOfReturns": "After {returns} in returns, from {gross}",
   "collectionsAtSale": "At the sale",
   "collectionsRepayments": "Debt repayments",
   "collectionsRefunded": "Cash refunded",

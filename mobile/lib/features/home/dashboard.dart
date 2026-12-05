@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/money/fixed_point.dart';
 import '../../core/providers.dart';
 
 /// Today's figures for the Home tab, from `GET /dashboard?period=today`.
@@ -10,6 +11,7 @@ import '../../core/providers.dart';
 class TodayDashboard {
   const TodayDashboard({
     required this.totalSales,
+    required this.netSales,
     required this.cashSales,
     required this.creditSales,
     required this.collectedToday,
@@ -50,8 +52,12 @@ class TodayDashboard {
     Map<String, dynamic> card(String key) => insights[key] as Map<String, dynamic>? ?? const {};
     int count(String key) => (card(key)['count'] as num?)?.toInt() ?? 0;
 
+    final totalSales = '${sales['total'] ?? summary['total_sales'] ?? '0.00'}';
+    final returnsTotal = '${returns['total'] ?? '0.00'}';
+
     return TodayDashboard(
-      totalSales: '${sales['total'] ?? summary['total_sales'] ?? '0.00'}',
+      totalSales: totalSales,
+      netSales: _netSales(summary, totalSales, returnsTotal),
       cashSales: '${sales['cash'] ?? '0.00'}',
       creditSales: '${sales['credit'] ?? '0.00'}',
       collectedToday: '${payments['today'] ?? '0.00'}',
@@ -70,7 +76,7 @@ class TodayDashboard {
       refunded: '${collections['refunded'] ?? '0.00'}',
       collectedNet: '${collections['net'] ?? collections['total'] ?? '0.00'}',
       returnsCount: (returns['count'] as num?)?.toInt() ?? 0,
-      returnsTotal: '${returns['total'] ?? '0.00'}',
+      returnsTotal: returnsTotal,
       purchasesCount: (purchases?['count'] as num?)?.toInt() ?? 0,
       purchasesTotal: purchases?['total'] as String?,
       owedToSuppliers: '${purchases?['owed_to_suppliers'] ?? '0.00'}',
@@ -87,7 +93,11 @@ class TodayDashboard {
   /// Null for an employee, or from a server without the figure: Home then shows the collections.
   final NetProfit? profit;
 
+  /// The day's sale invoices as rung up, before anything was brought back.
   final String totalSales;
+
+  /// «مبيعات اليوم» on the green card: the sales less the returns made today (on any day's sale).
+  final String netSales;
   final String cashSales;
   final String creditSales;
   final String collectedToday;
@@ -121,6 +131,8 @@ class TodayDashboard {
   final String? purchasesTotal;
   final int purchasesCount;
   final String owedToSuppliers;
+
+  bool get hasReturns => !Money.parse(returnsTotal).isZero;
 
   bool get needsAttention => overdueCount + dueTodayCount + lowStockCount + negativeStockCount > 0;
 }
@@ -222,25 +234,49 @@ final dashboardProvider = FutureProvider.autoDispose<TodayDashboard>((ref) async
   return TodayDashboard.fromJson(body['data'] as Map<String, dynamic>? ?? const {});
 });
 
+/// The server's `net_sales` (sales less the period's returns); an older server without it gets
+/// the same arithmetic here.
+String _netSales(Map<String, dynamic> summary, String total, String returns) =>
+    summary['net_sales'] as String? ?? (Money.parse(total) - Money.parse(returns)).toApi();
+
 /// One period's sales as the dashboard counts them (active sales, voided ones left out).
 class SalesSummary {
-  const SalesSummary({required this.total, required this.cash, required this.credit, required this.count});
+  const SalesSummary({
+    required this.total,
+    required this.cash,
+    required this.credit,
+    required this.count,
+    this.returns = '0.00',
+    String? net,
+  }) : net = net ?? total;
 
   factory SalesSummary.fromJson(Map<String, dynamic> json) {
     final sales = json['sales'] as Map<String, dynamic>? ?? const {};
     final summary = json['summary'] as Map<String, dynamic>? ?? const {};
+    final returns = json['returns'] as Map<String, dynamic>? ?? const {};
+    final total = '${sales['total'] ?? summary['total_sales'] ?? '0.00'}';
+    final returned = '${returns['total'] ?? '0.00'}';
     return SalesSummary(
-      total: '${sales['total'] ?? summary['total_sales'] ?? '0.00'}',
+      total: total,
       cash: '${sales['cash'] ?? '0.00'}',
       credit: '${sales['credit'] ?? '0.00'}',
       count: (summary['invoices_count'] as num?)?.toInt() ?? 0,
+      returns: returned,
+      net: _netSales(summary, total, returned),
     );
   }
 
+  /// The period's sale invoices as rung up, before returns.
   final String total;
+
+  /// Goods brought back in the period, and the sales left after them.
+  final String returns;
+  final String net;
   final String cash;
   final String credit;
   final int count;
+
+  bool get hasReturns => !Money.parse(returns).isZero;
 }
 
 /// `today`, `this_week` (Monday on) or `this_month`, in the store's own time zone.
