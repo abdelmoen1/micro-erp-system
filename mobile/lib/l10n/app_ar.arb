@@ -1948,6 +1948,17 @@
   "purchasesAdd": "+ فاتورة",
   "homePurchasesToday": "مشتريات اليوم",
   "homeReturnsToday": "مرتجعات اليوم",
+  "salesNetOfReturns": "بعد خصم مرتجعات {returns} من {gross}",
+  "@salesNetOfReturns": {
+    "placeholders": {
+      "returns": {
+        "type": "String"
+      },
+      "gross": {
+        "type": "String"
+      }
+    }
+  },
   "collectionsAtSale": "عند البيع",
   "collectionsRepayments": "سداد ديون",
   "collectionsRefunded": "مرتجع نقداً للزبائن",

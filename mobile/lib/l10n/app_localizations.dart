@@ -6049,6 +6049,12 @@ abstract class AppLocalizations {
   /// **'مرتجعات اليوم'**
   String get homeReturnsToday;
 
+  /// No description provided for @salesNetOfReturns.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد خصم مرتجعات {returns} من {gross}'**
+  String salesNetOfReturns(String returns, String gross);
+
   /// No description provided for @collectionsAtSale.
   ///
   /// In ar, this message translates to:

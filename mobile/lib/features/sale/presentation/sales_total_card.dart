@@ -34,7 +34,9 @@ class SalesTotalCard extends ConsumerWidget {
     final summary = selected == null ? null : ref.watch(salesSummaryProvider(selected));
 
     String amountOf(SalesSummary s) => switch (type) {
-      SalesType.all => s.total,
+      // All sales: what is left after the period's returns. Cash / credit stay as rung up: a
+      // return is not split that way.
+      SalesType.all => s.net,
       SalesType.cash => s.cash,
       SalesType.onCredit => s.credit,
     };
@@ -112,6 +114,12 @@ class SalesTotalCard extends ConsumerWidget {
                     ],
                   ),
           ),
+          if (value != null && type == SalesType.all && value.hasReturns && !hidden)
+            Text(
+              t.salesNetOfReturns(shekel(Money.parse(value.returns)), shekel(Money.parse(value.total))),
+              key: const Key('sales.total.returns'),
+              style: const TextStyle(fontSize: 13, color: HisbahColors.onPrimaryMuted),
+            ),
           const SizedBox(height: 10),
           const Divider(height: 1, color: HisbahColors.onPrimaryLine),
           const SizedBox(height: 8),
