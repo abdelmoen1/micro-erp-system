@@ -303,13 +303,23 @@ class _TodayCard extends ConsumerWidget {
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
                     child: _Amount(
-                      today.totalSales,
+                      today.netSales,
                       key: const Key('home.totalSales'),
                       hidden: hidden,
                       count: true,
                       style: const TextStyle(color: onTeal, fontSize: 34, fontWeight: FontWeight.w800, height: 1.2),
                     ),
                   ),
+                  // A return comes off the figure above; this says by how much, so it adds up.
+                  if (today.hasReturns && !hidden)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        t.salesNetOfReturns(formatShekel(today.returnsTotal), formatShekel(today.totalSales)),
+                        key: const Key('home.salesReturns'),
+                        style: const TextStyle(color: onTealMuted, fontSize: 13),
+                      ),
+                    ),
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),

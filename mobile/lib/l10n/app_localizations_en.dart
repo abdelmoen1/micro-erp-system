@@ -3404,6 +3404,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeReturnsToday => 'Returns today';
 
   @override
+  String salesNetOfReturns(String returns, String gross) {
+    return 'After $returns in returns, from $gross';
+  }
+
+  @override
   String get collectionsAtSale => 'At the sale';
 
   @override

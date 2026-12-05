@@ -3376,6 +3376,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeReturnsToday => 'مرتجعات اليوم';
 
   @override
+  String salesNetOfReturns(String returns, String gross) {
+    return 'بعد خصم مرتجعات $returns من $gross';
+  }
+
+  @override
   String get collectionsAtSale => 'عند البيع';
 
   @override
