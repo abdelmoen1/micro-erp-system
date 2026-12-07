@@ -103,6 +103,11 @@
 .l-inside { margin: 0; display: flex; flex-direction: column; gap: 12px; }
 .l-inside-shot { display: block; width: 100%; padding: 0; border: 0; border-radius: 18px; overflow: hidden; cursor: zoom-in; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -28px rgb(20 38 46 / 0.4); }
 .l-inside-shot img { display: block; width: 100%; height: auto; }
+.l-shot:not([data-loaded]) { background: linear-gradient(100deg, var(--ground) 35%, var(--surface) 50%, var(--ground) 65%) 0 0 / 300% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .l-shot:not([data-loaded]) { animation: l-sheen 1.6s linear infinite; }
+}
+@keyframes l-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
 .l-inside figcaption { font-size: 15px; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) {
   .l-panel { animation: panel-in 0.28s var(--ease) both; }

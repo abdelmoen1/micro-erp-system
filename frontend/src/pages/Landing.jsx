@@ -103,10 +103,14 @@ const FAQ = [
 
 const TICK = <Icon name="check" size={16} strokeWidth={2.6} aria-hidden="true" />;
 
+// Until a screen arrives (slow lines are common) its frame shows a soft moving sheen, not a blank.
+const markLoaded = (event) => event.currentTarget.setAttribute("data-loaded", "");
+
 function Phone({ src, alt, eager, onOpen }) {
   return (
     <button type="button" className="l-phone" onClick={() => onOpen({ src, alt, ...SCREEN })} aria-label={`تكبير: ${alt}`}>
       <img
+        className="l-shot"
         src={src}
         alt=""
         width={SCREEN.width}
@@ -114,6 +118,7 @@ function Phone({ src, alt, eager, onOpen }) {
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : undefined}
         decoding="async"
+        onLoad={markLoaded}
       />
     </button>
   );
@@ -124,16 +129,24 @@ function Tour({ onOpen }) {
   const tabs = useRef([]);
   const tab = TABS[current];
 
-  // The other screens are small; fetch them once the page is idle so a tap shows them at once.
-  useEffect(() => {
-    const load = () => TABS.forEach((t) => [t.shot.src, t.inside?.src].filter(Boolean).forEach((src) => (new Image().src = src)));
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(load, { timeout: 4000 });
-      return () => window.cancelIdleCallback(id);
+  const [touched, setTouched] = useState(false);
+  const fetched = useRef(new Set());
+
+  // A tab's screens are fetched when the visitor points at or focuses it, so on a slow line they
+  // never compete with the screen being looked at.
+  const prefetch = (t) => {
+    for (const src of [t.shot.src, t.inside?.src]) {
+      if (src && !fetched.current.has(src)) {
+        fetched.current.add(src);
+        new Image().src = src;
+      }
     }
-    const id = window.setTimeout(load, 2000);
-    return () => window.clearTimeout(id);
-  }, []);
+  };
+
+  const select = (i) => {
+    setTouched(true);
+    setCurrent(i);
+  };
 
   // Arrow keys move along the bar in reading order (right to left); Home and End jump to the ends.
   const onKeyDown = (event) => {
@@ -141,7 +154,7 @@ function Tour({ onOpen }) {
     if (next === undefined) return;
     event.preventDefault();
     const i = (next + TABS.length) % TABS.length;
-    setCurrent(i);
+    select(i);
     tabs.current[i]?.focus();
   };
 
@@ -163,7 +176,9 @@ function Tour({ onOpen }) {
               aria-controls="tour-panel"
               tabIndex={i === current ? 0 : -1}
               className={`l-bar-tab${t.center ? " l-center" : ""}`}
-              onClick={() => setCurrent(i)}
+              onClick={() => select(i)}
+              onPointerEnter={() => prefetch(t)}
+              onFocus={() => prefetch(t)}
             >
               <span className="l-bar-ic" aria-hidden="true">
                 <Icon name={t.icon} size={t.center ? 24 : 22} strokeWidth={t.center ? 2.4 : 2} />
@@ -187,11 +202,20 @@ function Tour({ onOpen }) {
               ))}
             </ul>
           </div>
-          <Phone src={tab.shot.src} alt={tab.shot.alt} onOpen={onOpen} />
+          <Phone src={tab.shot.src} alt={tab.shot.alt} eager={touched} onOpen={onOpen} />
           {tab.inside ? (
             <figure className="l-inside">
               <button type="button" className="l-inside-shot" onClick={() => onOpen(tab.inside)} aria-label={`تكبير: ${tab.inside.alt}`}>
-                <img src={tab.inside.src} alt="" width={tab.inside.width} height={tab.inside.height} loading="lazy" decoding="async" />
+                <img
+                  className="l-shot"
+                  src={tab.inside.src}
+                  alt=""
+                  width={tab.inside.width}
+                  height={tab.inside.height}
+                  loading={touched ? "eager" : "lazy"}
+                  decoding="async"
+                  onLoad={markLoaded}
+                />
               </button>
               <figcaption>{tab.inside.caption}</figcaption>
             </figure>
