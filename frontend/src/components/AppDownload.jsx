@@ -43,6 +43,17 @@ function DownloadButton({ apk, className = "btn btn-p" }) {
   );
 }
 
+/** The download button on its own (landing hero); the release is read once and shared. */
+export function AppDownloadButton({ className }) {
+  return <DownloadButton apk={useLatestApk()} className={className} />;
+}
+
+/** The newest Android version («1.9.0»), or nothing while it cannot be read. */
+export function AppVersion() {
+  const apk = useLatestApk();
+  return apk.data ? <span className="m">{apk.data.version.split("+")[0]}</span> : null;
+}
+
 const STEPS = [
   ["نزّل التطبيق", "من متصفح جوال أندرويد."],
   ["اسمح بالتثبيت", "وافق على التثبيت من هذا المصدر."],
