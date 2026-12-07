@@ -1,489 +1,246 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppDownloadButton, AppDownloadSection, AppVersion } from "../components/AppDownload";
-import HisbahLogo, { HisbahMark } from "../components/HisbahLogo";
+import HisbahLogo from "../components/HisbahLogo";
 import Icon from "../components/Icon";
 import { session } from "../services/apiClient";
 import "../styles/landing.css";
 
-// Every claim on this page is something the app does today: barcode and weighed sales, cartons,
-// partial payment and debt with a per-customer limit, sales and payments kept on the phone while
-// offline, the morning summary, the WhatsApp statement, and the web dashboard. Screens are
-// illustrations drawn after the app's own screens (mobile/lib/core/theme/hisbah_tokens.dart).
+// The screens on this page are the app's own screens (public/screens), rendered from the real
+// Flutter widgets with a sample shop's data (mobile/tool/store). Every claim is something the app
+// does today; the tour follows the app's own bottom bar so a visitor learns where things are.
 
 const NAV = [
-  ["#day", "جولة في التطبيق"],
-  ["#dashboard", "لوحة الإدارة"],
+  ["#tour", "جولة في التطبيق"],
+  ["#offline", "بدون إنترنت"],
   ["#app", "التنزيل"],
   ["#faq", "الأسئلة"],
 ];
 
-/* ---------- the phone and its screens ---------- */
+const SCREEN = { width: 540, height: 960 };
 
-function Phone({ clock, children, className = "" }) {
-  return (
-    <div className={`ph ${className}`}>
-      <div className="ph-screen">
-        <div className="ph-status">
-          <span className="m">{clock}</span>
-          <span className="ph-notch" />
-          <span className="ph-sig" />
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function AppBar({ title, back }) {
-  return (
-    <div className="s-bar">
-      {back ? <Icon name="arrow" size={16} strokeWidth={2.2} className="s-back" /> : null}
-      <b>{title}</b>
-    </div>
-  );
-}
-
-function TabBar({ on }) {
-  const tabs = [
-    ["home", "الرئيسية"],
-    ["barcode", "بيع"],
-    ["products", "المخزون"],
-    ["customers", "الزبائن"],
-  ];
-  return (
-    <div className="s-tabs">
-      {tabs.map(([icon, label]) => (
-        <span key={icon} className={icon === on ? "on" : undefined}>
-          <Icon name={icon} size={16} strokeWidth={2} />
-          {label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function ScreenHome({ notice }) {
-  return (
-    <div className="scr s-home">
-      {notice ? (
-        <div className="s-notice">
-          <span className="s-notice-ic">
-            <HisbahMark size={14} />
-          </span>
-          <span>
-            <b>ملخص الصباح</b>
-            <small>
-              مبيعات أمس <span className="m">₪1,284</span> · ديون مستحقة اليوم <span className="m">3</span>
-            </small>
-          </span>
-        </div>
-      ) : null}
-      <div className="s-hero-card">
-        <small>مبيعات اليوم</small>
-        <b className="m">₪486.50</b>
-        <span className="s-split">
-          <span>
-            نقداً <span className="m">₪392.00</span>
-          </span>
-          <span>
-            ديناً <span className="m">₪94.50</span>
-          </span>
-        </span>
-      </div>
-      <div className="s-row2">
-        <div className="s-mini">
-          <small>ديون على الزبائن</small>
-          <b className="m">₪2,140</b>
-        </div>
-        <div className="s-mini warn">
-          <small>قارب على النفاد</small>
-          <b>
-            <span className="m">4</span> أصناف
-          </b>
-        </div>
-      </div>
-      <p className="s-label">دخل اليوم حسب الحساب</p>
-      <div className="s-list">
-        <div className="s-li">
-          <span>صندوق المحل</span>
-          <b className="m">₪392.00</b>
-        </div>
-        <div className="s-li">
-          <span>محفظة الجوال</span>
-          <b className="m">₪60.00</b>
-        </div>
-      </div>
-      <TabBar on="home" />
-    </div>
-  );
-}
-
-function ScreenScan() {
-  return (
-    <div className="scr s-scan">
-      <div className="s-cam">
-        <div className="s-shelf" />
-        <div className="s-pack">
-          <span className="s-code" />
-          <span className="m">6251234567890</span>
-        </div>
-        <div className="s-frame">
-          <i />
-          <i />
-          <i />
-          <i />
-          <span className="s-laser" />
-        </div>
-        <p className="s-cam-hint">وجّه الباركود داخل الإطار</p>
-      </div>
-      <div className="s-found">
-        <span className="s-found-ic">
-          <Icon name="check" size={14} strokeWidth={3} />
-        </span>
-        <span>
-          <b>حليب طويل الأجل 1 لتر</b>
-          <small>
-            <span className="m">2</span> × <span className="m">₪6.50</span> · المسح الثاني زاد الكمية
-          </small>
-        </span>
-        <b className="m">₪13.00</b>
-      </div>
-      <div className="s-cartbar">
-        <span>
-          السلة · <span className="m">3</span> أصناف
-        </span>
-        <b className="m">₪46.50</b>
-      </div>
-    </div>
-  );
-}
-
-function ScreenWeigh() {
-  return (
-    <div className="scr s-weigh">
-      <AppBar title="بيع جديد" />
-      <div className="s-list dim">
-        <div className="s-li">
-          <span>حليب طويل الأجل</span>
-          <b className="m">₪13.00</b>
-        </div>
-      </div>
-      <div className="s-sheet">
-        <span className="s-grip" />
-        <b className="s-sheet-t">أدخل الوزن · لوز نيء</b>
-        <div className="s-weight">
-          <span className="m">0.750</span>
-          <small>كغ</small>
-        </div>
-        <p className="s-calc">
-          <span className="m">0.750</span> كغ × <span className="m">₪40.00</span> = <b className="m">₪30.00</b>
-        </p>
-        <div className="s-keys">
-          {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"].map((k) => (
-            <span key={k} className="m">
-              {k}
-            </span>
-          ))}
-        </div>
-        <span className="s-btn">أضف إلى السلة</span>
-      </div>
-    </div>
-  );
-}
-
-function ScreenPay() {
-  return (
-    <div className="scr s-pay">
-      <AppBar title="الدفع" back />
-      <div className="s-total">
-        <small>الإجمالي</small>
-        <b className="m">₪64.50</b>
-        <span className="s-rule" />
-      </div>
-      <div className="s-seg">
-        <span>نقداً كاملاً</span>
-        <span className="on">جزئي</span>
-        <span>دين كامل</span>
-      </div>
-      <div className="s-field">
-        <small>المدفوع الآن</small>
-        <b className="m">₪20.00</b>
-      </div>
-      <div className="s-field">
-        <small>إلى الحساب</small>
-        <b>صندوق المحل</b>
-      </div>
-      <div className="s-debt">
-        <span className="s-avatar">أ</span>
-        <span>
-          <b>أبو محمد</b>
-          <small>
-            سقف الدين <span className="m">₪300</span>
-          </small>
-        </span>
-        <span className="s-debt-v">
-          <small>دين</small>
-          <b className="m">₪44.50</b>
-        </span>
-      </div>
-      <span className="s-btn">تأكيد البيع</span>
-    </div>
-  );
-}
-
-function ScreenOffline() {
-  return (
-    <div className="scr s-off">
-      <AppBar title="المبيعات" />
-      <div className="s-banner">
-        <span className="s-dot" />
-        <span className="s-banner-off">
-          لا يوجد اتصال · <span className="m">3</span> عمليات محفوظة على الهاتف
-        </span>
-        <span className="s-banner-on">عاد الاتصال · أُرسلت كل العمليات</span>
-      </div>
-      {[
-        ["فاتورة · سكر وأرز", "₪27.00", "16:02"],
-        ["دفعة من أم خالد", "₪50.00", "16:09"],
-        ["فاتورة · لوز نيء", "₪30.00", "16:15"],
-      ].map(([t, v, at], i) => (
-        <div key={t} className="s-li s-q" style={{ "--q": i }}>
-          <span>
-            {t}
-            <small className="m">{at}</small>
-          </span>
-          <b className="m">{v}</b>
-          <span className="s-qs">
-            <Icon name="clock" size={14} strokeWidth={2.2} className="wait" />
-            <Icon name="check" size={14} strokeWidth={3} className="sent" />
-          </span>
-        </div>
-      ))}
-      <p className="s-note">البيع لا يتوقف، ولا يُسجَّل مرتين.</p>
-      <TabBar on="barcode" />
-    </div>
-  );
-}
-
-function ScreenStock() {
-  return (
-    <div className="scr s-stock">
-      <AppBar title="شوكولاتة بالحليب 40غ" back />
-      <div className="s-carton">
-        <span className="s-box">
-          {Array.from({ length: 8 }, (_, i) => (
-            <i key={i} />
-          ))}
-        </span>
-        <span>
-          <small>في المخزون</small>
-          <b>
-            <span className="m">3</span> كراتين و<span className="m">5</span> قطع
-          </b>
-          <small>
-            = <span className="m">77</span> قطعة
-          </small>
-        </span>
-      </div>
-      <div className="s-list">
-        <div className="s-li">
-          <span>عدد القطع في الكرتونة</span>
-          <b className="m">24</b>
-        </div>
-        <div className="s-li">
-          <span>سعر القطعة</span>
-          <b className="m">₪2.00</b>
-        </div>
-        <div className="s-li">
-          <span>سعر الكرتونة</span>
-          <b className="m">₪42.00</b>
-        </div>
-        <div className="s-li">
-          <span>الحد الأدنى</span>
-          <b className="m">24</b>
-        </div>
-      </div>
-      <p className="s-label">استلام بضاعة · مورد الحلويات</p>
-      <div className="s-li s-recv">
-        <span>
-          +<span className="m">3</span> كراتين
-        </span>
-        <b className="m">₪126.00</b>
-      </div>
-      <TabBar on="products" />
-    </div>
-  );
-}
-
-function ScreenStatement() {
-  return (
-    <div className="scr s-stmt">
-      <AppBar title="أبو محمد" back />
-      <div className="s-total debt">
-        <small>عليه</small>
-        <b className="m">₪164.50</b>
-        <span className="s-rule" />
-      </div>
-      <div className="s-list">
-        {[
-          ["فاتورة", "#1042", "+44.50"],
-          ["دفعة نقداً", null, "−30.00"],
-          ["فاتورة", "#1017", "+150.00"],
-        ].map(([t, n, v]) => (
-          <div key={v} className="s-li">
-            <span>
-              {t} {n ? <span className="m">{n}</span> : null}
-            </span>
-            <b className={`m${v.startsWith("−") ? " paid" : ""}`}>{v}</b>
-          </div>
-        ))}
-      </div>
-      <span className="s-btn wa">
-        <Icon name="phone" size={15} strokeWidth={2} />
-        إرسال الكشف على واتساب
-      </span>
-      <div className="s-bubble">
-        <b>كشف حساب · بقالة النور</b>
-        <small>
-          الرصيد عليك <span className="m">₪164.50</span>. التفاصيل في الرابط.
-        </small>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- a day in the shop ---------- */
-
-const DAY = [
+/** The app's bottom bar, in its order (start → end): Home, Customers, Sell, Stock, More. */
+const TABS = [
   {
-    clock: "07:30",
-    title: "قبل أن تفتح المحل",
-    text: "يصلك ملخص الصباح على الجوال: مبيعات أمس، والديون المستحقة اليوم، وما قارب على النفاد.",
-    screen: <ScreenHome notice />,
+    id: "home",
+    label: "الرئيسية",
+    icon: "home",
+    title: "يومك كله بنظرة",
+    points: ["مبيعات اليوم وعدد الفواتير", "النقدي والآجل كل واحد لحاله", "صافي ربح اليوم بعد التكلفة والالتزامات", "الديون المستحقة وعدد الزبائن المدينين"],
+    shot: { src: "/screens/home.webp", alt: "شاشة الرئيسية: مبيعات اليوم 204 شيكل في 6 فواتير، النقدي والآجل، صافي الربح والديون المستحقة" },
+    inside: {
+      src: "/screens/alerts-crop.webp",
+      width: 600,
+      height: 694,
+      caption: "جرس التنبيهات: ديون متأخرة، بضاعة تحت الحد، وموردون لم تُسدَّد فواتيرهم.",
+      alt: "شاشة التنبيهات: ديون الزبائن وما عليك للموردين، ديون متأخرة وبضاعة تحت الحد",
+    },
   },
   {
-    clock: "09:10",
-    title: "امسح المنتج، والسعر محسوب",
-    text: "كاميرا الجوال تقرأ الباركود. مسح الصنف نفسه مرة ثانية يزيد الكمية، وباركود غير معروف يفتح استلام البضاعة لتضيفه.",
-    screen: <ScreenScan />,
+    id: "customers",
+    label: "الزبائن",
+    icon: "customers",
+    title: "مين عليه، وكم",
+    points: ["الباقي على كل زبون، والمتأخر منه", "حد دين لكل زبون", "قبض دفعة وتسجيل دين قديم من الدفتر الورقي", "كشف الحساب يُرسل على واتساب"],
+    shot: { src: "/screens/customers.webp", alt: "شاشة الزبائن: قائمة الزبائن والمبلغ الباقي على كل واحد" },
+    inside: {
+      src: "/screens/statement-crop.webp",
+      width: 600,
+      height: 533,
+      caption: "داخل الزبون: الباقي عليه، المتأخر، حد الدين، وزر إرسال الكشف على واتساب.",
+      alt: "صفحة زبون: الباقي عليه 217 شيكل، متأخر 113، حد الدين 400، وأزرار قبض دفعة وإرسال الكشف على واتساب",
+    },
   },
   {
-    clock: "10:45",
-    title: "بالكيلو، حتى الغرام",
-    text: "للوز والبهارات والقهوة: تكتب الوزن، ويحسب حسبة السعر من سعر الكيلو.",
-    screen: <ScreenWeigh />,
+    id: "sell",
+    label: "بيع",
+    icon: "plus",
+    center: true,
+    title: "السلة والدفع",
+    points: ["امسح الباركود بالكاميرا أو ابحث بالاسم", "غيّر السعر والكمية، أو بِع الكرتونة كاملة", "علّق السلة وخدّم زبوناً ثانياً، ثم ارجع لها", "الأصناف بالكيلو تُوزن حتى الغرام"],
+    shot: { src: "/screens/sell.webp", alt: "شاشة البيع: أصناف في السلة بسعر القطعة والكمية، وزر الكرتونة، والإجمالي 110 شيكل وزرّا الدفع والتعليق" },
+    inside: {
+      src: "/screens/pay-crop.webp",
+      width: 600,
+      height: 489,
+      caption: "شاشة الدفع: كاش كامل أو جزئي أو دين، ونقداً أو بال باي أو جوال باي أو بنك فلسطين.",
+      alt: "شاشة الدفع: طريقة البيع كاش كامل أو جزئي أو دين، ووسيلة الدفع نقداً أو بال باي أو جوال باي أو بنك فلسطين",
+    },
   },
   {
-    clock: "12:20",
-    title: "يدفع جزءاً، والباقي دين باسمه",
-    text: "تختار الزبون والحساب الذي دخله المال. لكل زبون سقف دين لا يتخطاه الموظف.",
-    screen: <ScreenPay />,
+    id: "stock",
+    label: "المخزن",
+    icon: "products",
+    title: "كم عندك، وبكم",
+    points: ["قيمة البضاعة بسعر الشراء وبسعر البيع", "كل صنف بالكراتين والقطع", "فلاتر: منخفض، سالب، موقوف", "إضافة بضاعة من المورد مع فاتورته"],
+    shot: { src: "/screens/stock.webp", alt: "شاشة المخزن: قيمة البضاعة 59,175 شيكل بسعر الشراء، وجدول الأصناف بالكراتين وعدد القطع وسعر القطعة" },
+    inside: {
+      src: "/screens/product-crop.webp",
+      width: 600,
+      height: 717,
+      caption: "داخل الصنف: الكمية الآن، سعر القطعة والكرتونة، وكل حركة بيع وشراء.",
+      alt: "صفحة صنف: 40 قطعة موجودة، سعر القطعة 5 شيكل، كرتونة 40 قطعة بـ 240، وحركات البيع والشراء",
+    },
   },
   {
-    clock: "16:00",
-    title: "انقطع الإنترنت؟ البيع مستمر",
-    text: "الفواتير والدفعات تُحفظ على الهاتف، وتُرسل وحدها عند عودة الاتصال.",
-    screen: <ScreenOffline />,
-  },
-  {
-    clock: "18:30",
-    title: "بالقطعة وبالكرتونة",
-    text: "تستلم البضاعة بالكرتونة وتبيع بالقطعة. المخزون يظهر كراتين وقطعاً، وينقص مع كل بيع.",
-    screen: <ScreenStock />,
-  },
-  {
-    clock: "21:00",
-    title: "كشف الحساب على واتساب",
-    text: "قبل الإغلاق، ترسل للزبون كشف دينه برسالة جاهزة، وأنت من يضغط «إرسال».",
-    screen: <ScreenStatement />,
+    id: "more",
+    label: "المزيد",
+    icon: "menu",
+    title: "إعدادات المحل",
+    points: ["الموظفون: دعوة، تغيير الدور، إيقاف", "بيانات المحل التي تظهر على الإيصال", "جرد المحل بعد انقطاع أو كل فترة", "مراجعة الأصناف التي بيعت بأكثر من المسجّل"],
+    shot: { src: "/screens/more.webp", alt: "شاشة المزيد: حساب المالك، الموظفون، بيانات المحل، بضاعة قرّبت تخلص، جرد المحل ومخزون سالب للمراجعة" },
   },
 ];
 
-function DayTour() {
-  const [active, setActive] = useState(0);
-  const list = useRef(null);
+const FAQ = [
+  ["ماذا يحدث إن انقطع الإنترنت؟", "يستمر البيع. الفواتير والدفعات تُحفظ على الجوال وتُرسل وحدها عند عودة الاتصال، ولا يُسجَّل البيع مرتين. إضافة صنف جديد وتعديله يحتاجان اتصالاً."],
+  ["أقدر أجرب قبل ما أسجّل؟", "نعم. افتح التطبيق واختر «جرّب التطبيق بمحل تجريبي»: أصناف وزبائن وفواتير جاهزة، بلا تسجيل. وعند إنشاء متجرك تبدأ بفترة تجربة مجانية."],
+  ["أبيع بالكيلو وبالقطعة وبالكرتونة، هل يناسبني؟", "نعم. لكل صنف وحدته: قطعة أو كيلو. أصناف الكيلو تُوزن حتى الغرام، وأصناف القطعة يمكن أن تكون لها كرتونة بعدد قطع وسعر خاص."],
+  ["ماذا لو أخطأ الموظف في فاتورة؟", "لا تُعدَّل الفاتورة بعد حفظها. يلغيها المالك أو المدير مع كتابة السبب، فيعود المخزون ويُلغى الدين المرتبط، وتبقى في السجل بحالة «ملغاة»."],
+  ["من يرى بيانات متجري؟", "أنت وموظفوك فقط، وكل واحد حسب دوره. العمليات المالية مسجّلة باسم من قام بها."],
+  ["هل يوجد شيء على الحاسوب؟", "نعم، لوحة إدارة من المتصفح بنفس الحساب: المبيعات والديون والموردون والمخزون. البيع اليومي يكون من الجوال."],
+];
 
-  // The chapter crossing the middle of the viewport drives the pinned phone. Without
-  // IntersectionObserver the first screen stays and every chapter keeps its own phone.
+const TICK = <Icon name="check" size={16} strokeWidth={2.6} aria-hidden="true" />;
+
+function Phone({ src, alt, eager, onOpen }) {
+  return (
+    <button type="button" className="l-phone" onClick={() => onOpen({ src, alt, ...SCREEN })} aria-label={`تكبير: ${alt}`}>
+      <img
+        src={src}
+        alt=""
+        width={SCREEN.width}
+        height={SCREEN.height}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
+        decoding="async"
+      />
+    </button>
+  );
+}
+
+function Tour({ onOpen }) {
+  const [current, setCurrent] = useState(0);
+  const tabs = useRef([]);
+  const tab = TABS[current];
+
+  // The other screens are small; fetch them once the page is idle so a tap shows them at once.
   useEffect(() => {
-    const el = list.current;
-    if (!el || !("IntersectionObserver" in window)) return undefined;
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(Number(e.target.dataset.i));
-        }),
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    el.querySelectorAll("[data-i]").forEach((n) => io.observe(n));
-    return () => io.disconnect();
+    const load = () => TABS.forEach((t) => [t.shot.src, t.inside?.src].filter(Boolean).forEach((src) => (new Image().src = src)));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(load, 2000);
+    return () => window.clearTimeout(id);
   }, []);
 
+  // Arrow keys move along the bar in reading order (right to left); Home and End jump to the ends.
+  const onKeyDown = (event) => {
+    const next = { ArrowLeft: current + 1, ArrowRight: current - 1, Home: 0, End: TABS.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const i = (next + TABS.length) % TABS.length;
+    setCurrent(i);
+    tabs.current[i]?.focus();
+  };
+
   return (
-    <section id="day" className="tour" aria-labelledby="day-t">
-      <div className="lp-wrap">
-        <header className="tour-head">
-          <h2 id="day-t">يوم كامل في المحل، على جوال واحد</h2>
-          <p className="lp-text">من ملخص الصباح إلى كشف الحساب قبل الإغلاق. هكذا يبدو حسبة داخل الجوال.</p>
-        </header>
-        <div className="tour-grid">
-          <ol className="tour-list" ref={list}>
-            {DAY.map((d, i) => (
-              <li key={d.clock} data-i={i} className={`tour-ch${i === active ? " on" : ""}`}>
-                <span className="tour-clock m">{d.clock}</span>
-                <h3>{d.title}</h3>
-                <p>{d.text}</p>
-                <div className="tour-inline" aria-hidden="true">
-                  <Phone clock={d.clock} className={i === active ? "on" : undefined}>
-                    {d.screen}
-                  </Phone>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="tour-stage" aria-hidden="true">
-            <div className="tour-pin">
-              <Phone clock={DAY[active].clock} className="big">
-                {DAY.map((d, i) => (
-                  <div key={d.clock} className={`tour-layer${i === active ? " on" : ""}`}>
-                    {d.screen}
-                  </div>
-                ))}
-              </Phone>
-              <div className="tour-dial">
-                {DAY.map((d, i) => (
-                  <i key={d.clock} className={i === active ? "on" : i < active ? "past" : undefined} />
-                ))}
-              </div>
-            </div>
-          </div>
+    <section id="tour" className="l-tour" aria-labelledby="tour-t">
+      <div className="l-wrap">
+        <h2 id="tour-t">تعرّف على التطبيق قبل ما تنزّله</h2>
+        <p className="l-lead">هذا شريط التطبيق نفسه. اضغط أي قسم لترى شاشته الحقيقية، واضغط الشاشة لتكبيرها.</p>
+
+        <div className="l-bar" role="tablist" aria-label="أقسام التطبيق" onKeyDown={onKeyDown}>
+          {TABS.map((t, i) => (
+            <button
+              key={t.id}
+              ref={(el) => (tabs.current[i] = el)}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={i === current}
+              aria-controls="tour-panel"
+              tabIndex={i === current ? 0 : -1}
+              className={`l-bar-tab${t.center ? " l-center" : ""}`}
+              onClick={() => setCurrent(i)}
+            >
+              <span className="l-bar-ic" aria-hidden="true">
+                <Icon name={t.icon} size={t.center ? 24 : 22} strokeWidth={t.center ? 2.4 : 2} />
+              </span>
+              {t.label}
+            </button>
+          ))}
         </div>
-        <p className="lp-fineprint">الشاشات توضيحية ببيانات تجريبية.</p>
+
+        <div id="tour-panel" role="tabpanel" aria-labelledby={`tab-${tab.id}`} className="l-panel" key={tab.id}>
+          <div className="l-panel-copy">
+            <h3>
+              {tab.label}: {tab.title}
+            </h3>
+            <ul className="l-ticks">
+              {tab.points.map((p) => (
+                <li key={p}>
+                  {TICK}
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Phone src={tab.shot.src} alt={tab.shot.alt} onOpen={onOpen} />
+          {tab.inside ? (
+            <figure className="l-inside">
+              <button type="button" className="l-inside-shot" onClick={() => onOpen(tab.inside)} aria-label={`تكبير: ${tab.inside.alt}`}>
+                <img src={tab.inside.src} alt="" width={tab.inside.width} height={tab.inside.height} loading="lazy" decoding="async" />
+              </button>
+              <figcaption>{tab.inside.caption}</figcaption>
+            </figure>
+          ) : null}
+        </div>
       </div>
     </section>
   );
 }
 
-const FAQ = [
-  ["ماذا يحدث إن انقطع الإنترنت؟", "يستمر البيع. الفواتير والدفعات تُحفظ على الهاتف، وتُرسل وحدها عند عودة الاتصال، ولا يُسجَّل البيع مرتين. إضافة صنف جديد وتعديل بياناته يحتاجان اتصالاً."],
-  ["أبيع بالكيلو وبالقطعة وبالكرتونة، هل يناسبني؟", "نعم. لكل صنف وحدته: قطعة أو كيلو. أصناف الكيلو تفتح شاشة الوزن حتى الغرام، وأصناف القطعة يمكن أن تكون لها كرتونة بعدد قطع وسعر خاص بها."],
-  ["أقدر أجرب قبل ما أسجل؟", "نعم. في التطبيق محل تجريبي فيه أصناف وزبائن وفواتير جاهزة، بلا تسجيل. وعند إنشاء متجرك تبدأ بفترة تجربة مجانية."],
-  ["ماذا لو أخطأ الموظف في فاتورة؟", "لا تُعدَّل الفاتورة بعد حفظها. يلغيها المالك أو المدير مع كتابة السبب، فيعود المخزون ويُلغى الدين المرتبط، وتبقى في السجل بحالة «ملغاة»."],
-  ["من يرى بيانات متجري؟", "أنت وموظفوك فقط. كل متجر يرى بياناته وحده، والعمليات المالية مسجّلة باسم من قام بها."],
-  ["هل أحتاج أجهزة خاصة؟", "لا. البيع من جوال أندرويد يقرأ الباركود بكاميرته، والإدارة من متصفح أي حاسوب."],
-];
+function Lightbox({ image, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (image && !dialog.open) dialog.showModal();
+    if (!image && dialog.open) dialog.close();
+  }, [image]);
+  return (
+    <dialog
+      ref={ref}
+      className="l-lightbox"
+      aria-label={image?.alt ?? "صورة من التطبيق"}
+      onClose={onClose}
+      onClick={(event) => event.target === ref.current && onClose()}
+    >
+      {image ? (
+        <>
+          <img src={image.src} alt={image.alt} width={image.width} height={image.height} />
+          <button type="button" className="l-lightbox-close" onClick={onClose} aria-label="إغلاق">
+            <Icon name="close" size={22} />
+          </button>
+        </>
+      ) : null}
+    </dialog>
+  );
+}
 
 /** The public landing page (Arabic only). */
 export default function Landing() {
   const [scrolled, setScrolled] = useState(false);
+  const [zoomed, setZoomed] = useState(null);
   // A stored session swaps «sign in / create a store» for the dashboard. An expired token is
   // caught by the dashboard's first call (401 → /login?expired=1), so it is not checked here.
   const [signedIn] = useState(() => Boolean(session.token()));
   const storeName = signedIn ? session.user()?.store?.name : null;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -494,29 +251,29 @@ export default function Landing() {
       <a href="#main" className="skip-link">
         تخطَّ إلى المحتوى
       </a>
-      <header className={scrolled ? "lp-head scrolled" : "lp-head"}>
-        <div className="lp-wrap lp-head-row">
-          <Link to="/" className="lp-brand" aria-label="حسبة — الصفحة الرئيسية">
-            <HisbahLogo size={32} />
+      <header className={scrolled ? "l-head l-scrolled" : "l-head"}>
+        <div className="l-wrap l-head-row">
+          <Link to="/" className="l-brand" aria-label="حسبة — الصفحة الرئيسية">
+            <HisbahLogo size={30} />
           </Link>
-          <nav className="lp-nav" aria-label="أقسام الصفحة">
+          <nav className="l-nav" aria-label="أقسام الصفحة">
             {NAV.map(([href, label]) => (
               <a key={href} href={href}>
                 {label}
               </a>
             ))}
           </nav>
-          <div className="lp-head-actions">
+          <div className="l-head-actions">
             {signedIn ? (
-              <Link to="/dashboard" className="lp-btn brass">
+              <Link to="/dashboard" className="l-btn l-primary">
                 لوحة التحكم
               </Link>
             ) : (
               <>
-                <Link to="/login" className="lp-btn ghost">
+                <Link to="/login" className="l-btn l-quiet">
                   تسجيل الدخول
                 </Link>
-                <Link to="/join" className="lp-btn brass">
+                <Link to="/join" className="l-btn l-primary">
                   أنشئ متجرك
                 </Link>
               </>
@@ -526,138 +283,76 @@ export default function Landing() {
       </header>
 
       <main id="main">
-        <section className="hero" aria-labelledby="hero-t">
-          <div className="lp-wrap hero-grid">
-            <div className="hero-copy">
-              <h1 id="hero-t">
-                دفتر متجرك،
-                <br />
-                في جيبك
-              </h1>
-              <p className="hero-lede">
-                حسبة تطبيق للبقالات والمحامص ومحلات البهارات: تبيع بالباركود وبالوزن، تسجّل الدين باسم الزبون، ويبقى المخزون محسوباً. حتى لو انقطع الإنترنت.
+        <section className="l-hero" aria-labelledby="hero-t">
+          <div className="l-wrap l-hero-grid">
+            <div className="l-hero-copy">
+              <h1 id="hero-t">دفتر محلك، على جوالك</h1>
+              <p className="l-hero-lede">
+                حسبة تطبيق للبقالات والمحامص ومحلات البهارات. تبيع بالباركود، تسجّل الدين على الزبون، وتعرف كم في المخزن. ويكمل البيع لو انقطع الإنترنت.
               </p>
-              <div className="hero-actions">
+              <div className="l-actions">
                 {signedIn ? (
-                  <Link to="/dashboard" className="lp-btn brass big">
+                  <Link to="/dashboard" className="l-btn l-primary l-big">
                     <span>
                       افتح لوحة التحكم
                       {storeName ? <small> · {storeName}</small> : null}
                     </span>
                   </Link>
                 ) : (
-                  <Link to="/join" className="lp-btn brass big">
-                    أنشئ متجرك
-                  </Link>
+                  <AppDownloadButton className="l-btn l-primary l-big" />
                 )}
-                <AppDownloadButton className="lp-btn ghost big" />
+                <a href="#tour" className="l-btn l-outline l-big">
+                  شوف التطبيق من جوّا
+                </a>
               </div>
-              <dl className="hero-facts">
-                <div>
-                  <dt>البيع</dt>
-                  <dd>بالباركود وبالكيلو</dd>
-                </div>
-                <div>
-                  <dt>بدون إنترنت</dt>
-                  <dd>يُحفظ ويُرسل لاحقاً</dd>
-                </div>
-                <div>
-                  <dt>الجوال</dt>
-                  <dd>
-                    أندرويد <AppVersion />
-                  </dd>
-                </div>
-              </dl>
+              <p className="l-hero-note">
+                أندرويد <AppVersion />. بعد التثبيت تقدر تجرّب محلاً تجريبياً بلا تسجيل.
+              </p>
+              <ul className="l-ticks l-hero-ticks">
+                <li>{TICK}يعمل بدون إنترنت</li>
+                <li>{TICK}تجربة مجانية عند إنشاء المتجر</li>
+                <li>{TICK}بالعربي، وبالشيكل</li>
+              </ul>
             </div>
-            <div className="hero-stage" aria-hidden="true">
-              <Phone clock="07:30" className="big hero-ph">
-                <ScreenHome />
-              </Phone>
-              <span className="hero-tag t1">
-                <Icon name="barcode" size={16} strokeWidth={2.2} />
-                <span className="m">₪6.50</span>
-              </span>
-              <span className="hero-tag t2">
-                <Icon name="scale" size={16} strokeWidth={2.2} />
-                <span className="m">0.750</span> كغ
-              </span>
-              <span className="hero-tag t3">
-                أبو محمد · <span className="m">₪44.50</span>
-              </span>
-            </div>
+            <Phone src={TABS[0].shot.src} alt={TABS[0].shot.alt} eager onOpen={setZoomed} />
           </div>
         </section>
 
-        <DayTour />
+        <Tour onOpen={setZoomed} />
 
-        <section id="dashboard" className="desk" aria-labelledby="desk-t">
-          <div className="lp-wrap desk-grid">
+        <section id="offline" className="l-offline" aria-labelledby="offline-t">
+          <div className="l-wrap l-offline-grid">
             <div>
-              <h2 id="desk-t">ومتجرك كله على الحاسوب</h2>
-              <p className="lp-text">كل ما يُباع من الجوال يصل إلى لوحة الإدارة: المبيعات، والديون، والموردون، والمخزون وقيمته. من متصفح أي حاسوب، باسم المالك وحده.</p>
-              <ul className="desk-points">
-                <li>دعوة الموظفين بصلاحيات: مالك، مدير، موظف</li>
-                <li>المشتريات والمرتجعات وطباعة الفواتير</li>
-                <li>قيمة المخزون وما قارب على النفاد</li>
-              </ul>
-              <Link to={signedIn ? "/dashboard" : "/join"} className="lp-btn ink big">
-                {signedIn ? "افتح لوحة التحكم" : "أنشئ متجرك"}
-              </Link>
+              <h2 id="offline-t">النت قطع؟ كمّل بيع</h2>
+              <p className="l-lead">
+                أعلى كل شاشة في التطبيق تظهر حالة الاتصال. إن انقطع، تُحفظ الفواتير والدفعات على الجوال، وتُرسل وحدها لما يرجع النت. البيع لا يُسجَّل مرتين.
+              </p>
+              <p className="l-small">إضافة صنف جديد وتعديله يحتاجان اتصالاً.</p>
             </div>
-            <div className="win" aria-hidden="true">
-              <div className="win-bar">
-                <i />
-                <i />
-                <i />
-                <span>لوحة إدارة حسبة</span>
-              </div>
-              <div className="win-body">
-                <div className="win-side">
-                  {["الرئيسية", "المبيعات", "الزبائن", "المخزون", "الموردون"].map((t, i) => (
-                    <span key={t} className={i === 0 ? "on" : undefined}>
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="win-main">
-                  <div className="win-tiles">
-                    <div>
-                      <small>مبيعات الشهر</small>
-                      <b className="m">₪18,420</b>
-                    </div>
-                    <div>
-                      <small>ديون مستحقة</small>
-                      <b className="m debt">₪2,140</b>
-                    </div>
-                    <div>
-                      <small>قيمة المخزون</small>
-                      <b className="m">₪9,860</b>
-                    </div>
-                  </div>
-                  <div className="win-chart">
-                    {[38, 52, 47, 64, 58, 80, 72, 90, 66, 84, 77, 96].map((h, i) => (
-                      <i key={i} style={{ height: `${h}%` }} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <figure className="l-status">
+              <img src="/screens/status-crop.webp" alt="أعلى شاشة التطبيق: شعار حسبة واسم المحل، جرس التنبيهات، وحالة الاتصال «متصل»" width={600} height={94} loading="lazy" decoding="async" />
+              <figcaption>حالة الاتصال كما تظهر في التطبيق.</figcaption>
+            </figure>
           </div>
         </section>
 
         <AppDownloadSection />
+        <div className="l-wrap l-after-app">
+          <p>
+            ما بدك تسجّل هلّق؟ افتح التطبيق واختر <b>«جرّب التطبيق بمحل تجريبي»</b>. وعندك متجر؟{" "}
+            <Link to={signedIn ? "/dashboard" : "/login"}>{signedIn ? "افتح لوحة التحكم" : "ادخل لوحة الإدارة من الحاسوب"}</Link>.
+          </p>
+        </div>
 
-        <section id="faq" className="faq" aria-labelledby="faq-t">
-          <div className="lp-wrap narrow">
+        <section id="faq" className="l-faq" aria-labelledby="faq-t">
+          <div className="l-wrap l-narrow">
             <h2 id="faq-t">أسئلة أصحاب المحلات</h2>
-            <div className="faq-list">
+            <div className="l-faq-list">
               {FAQ.map(([q, a], i) => (
                 <details key={q} name="faq" open={i === 0}>
                   <summary>
                     <span>{q}</span>
-                    <span className="faq-ic" aria-hidden="true">
-                      <Icon name="plus" size={16} strokeWidth={2.4} />
-                    </span>
+                    <Icon name="plus" size={18} strokeWidth={2.4} className="l-faq-ic" aria-hidden="true" />
                   </summary>
                   <p>{a}</p>
                 </details>
@@ -665,73 +360,41 @@ export default function Landing() {
             </div>
           </div>
         </section>
-
-        <section className="close" aria-labelledby="close-t">
-          <div className="lp-wrap close-inner">
-            <HisbahMark size={56} className="close-mark" />
-            <h2 id="close-t">افتح الدفتر الجديد اليوم</h2>
-            <p className="lp-text">
-              {signedIn ? "تابع مبيعات اليوم والديون والمخزون من لوحة التحكم." : "أنشئ المتجر، وأضف أول صنف، وسجّل أول بيع من الجوال."}
-            </p>
-            <div className="hero-actions center">
-              {signedIn ? (
-                <Link to="/dashboard" className="lp-btn brass big">
-                  افتح لوحة التحكم
-                </Link>
-              ) : (
-                <>
-                  <Link to="/join" className="lp-btn brass big">
-                    أنشئ متجرك
-                  </Link>
-                  <Link to="/login" className="lp-btn ghost big">
-                    تسجيل الدخول
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
       </main>
 
-      <footer className="lp-foot">
-        <div className="lp-wrap">
-          <div className="lp-foot-grid">
-            <div className="lp-foot-brand">
-              <HisbahLogo size={32} />
-              <p>البيع والدين والمخزون لمتجرك، بالعربية وبالأرقام كما تقرؤها على الميزان.</p>
-            </div>
-            <nav aria-label="حسبة">
-              <h3>حسبة</h3>
-              <a href="#day">جولة في التطبيق</a>
-              <a href="#dashboard">لوحة الإدارة</a>
-              <a href="#faq">الأسئلة</a>
-            </nav>
-            <nav aria-label="حسابك">
-              <h3>حسابك</h3>
-              {signedIn ? (
-                <Link to="/dashboard">لوحة التحكم</Link>
-              ) : (
-                <>
-                  <Link to="/login">تسجيل الدخول</Link>
-                  <Link to="/join">إنشاء متجر</Link>
-                </>
-              )}
-            </nav>
-            <nav aria-label="قانوني">
-              <h3>قانوني</h3>
-              <Link to="/privacy">سياسة الخصوصية</Link>
-              <Link to="/terms">شروط الاستخدام</Link>
-              <Link to="/delete-account">حذف الحساب</Link>
-            </nav>
+      <footer className="l-foot">
+        <div className="l-wrap l-foot-grid">
+          <div className="l-foot-brand">
+            <HisbahLogo size={30} />
+            <p>البيع والدين والمخزن لمحلك، بالعربي.</p>
           </div>
-          <div className="lp-foot-bottom">
-            <span>
-              © <span className="m">2026</span> حسبة. جميع الحقوق محفوظة.
-            </span>
-            <span>دفتر متجرك، في جيبك</span>
-          </div>
+          <nav aria-label="حسبة">
+            <a href="#tour">جولة في التطبيق</a>
+            <a href="#app">التنزيل</a>
+            <a href="#faq">الأسئلة</a>
+          </nav>
+          <nav aria-label="حسابك">
+            {signedIn ? (
+              <Link to="/dashboard">لوحة التحكم</Link>
+            ) : (
+              <>
+                <Link to="/login">تسجيل الدخول</Link>
+                <Link to="/join">إنشاء متجر</Link>
+              </>
+            )}
+          </nav>
+          <nav aria-label="قانوني">
+            <Link to="/privacy">سياسة الخصوصية</Link>
+            <Link to="/terms">شروط الاستخدام</Link>
+            <Link to="/delete-account">حذف الحساب</Link>
+          </nav>
+        </div>
+        <div className="l-wrap l-foot-bottom">
+          © <span className="m">2026</span> حسبة
         </div>
       </footer>
+
+      <Lightbox image={zoomed} onClose={() => setZoomed(null)} />
     </div>
   );
 }
