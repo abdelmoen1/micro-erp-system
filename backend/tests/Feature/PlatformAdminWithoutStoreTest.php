@@ -47,7 +47,7 @@ class PlatformAdminWithoutStoreTest extends TestCase
         $this->assertNull($admin->fresh()->store_id);
     }
 
-    public function test_leave_store_is_refused_while_the_shop_has_other_accounts(): void
+    public function test_leave_store_is_refused_while_the_shop_has_other_active_accounts(): void
     {
         $store = $this->makeStore('Shop');
         $admin = $this->makeUser($store, 'owner', ['phone' => '0592288354']);
@@ -57,6 +57,25 @@ class PlatformAdminWithoutStoreTest extends TestCase
 
         $this->assertSame($store->id, $admin->fresh()->store_id);
         $this->assertFalse($admin->fresh()->isPlatformAdmin());
+    }
+
+    public function test_a_stopped_employee_does_not_keep_the_admin_in_the_shop(): void
+    {
+        $store = $this->makeStore('إدارة حسبة');
+        $admin = $this->makeUser($store, 'owner', ['phone' => '0592288354']);
+        $admin->forceFill(['is_platform_admin' => true])->save();
+        $stopped = $this->makeUser($store, 'employee', ['status' => User::STATUS_INACTIVE]);
+
+        $this->artisan('hisbah:platform-admin', ['phone' => '0592288354', '--leave-store' => true])->assertExitCode(0);
+
+        $this->assertNull($admin->fresh()->store_id);
+        $this->assertSame($store->id, $stopped->fresh()->store_id, 'The stopped account stays with the shop.');
+
+        // Deleting the shop from /admin takes the stopped account with it.
+        $this->actingAs($admin->fresh(), 'sanctum')
+            ->deleteJson("/api/v1/admin/stores/{$store->id}", ['confirm_name' => 'إدارة حسبة'])
+            ->assertSuccessful();
+        $this->assertNull(User::find($stopped->id));
     }
 
     public function test_a_storeless_admin_cannot_be_revoked_or_combined_with_revoke(): void

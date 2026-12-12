@@ -135,8 +135,10 @@ Artisan::command('hisbah:platform-admin {phone : Mobile number of an existing ac
     }
 
     $store = $leaveStore ? $user->store : null;
-    if ($store && $store->users()->whereKeyNot($user->id)->exists()) {
-        $this->error("Store #{$store->id} has other accounts. Remove them (or transfer the store) before the platform admin leaves it.");
+    // Active staff would be left in a shop with no owner. Stopped accounts cannot sign in, so they
+    // stay with the shop (and go with it if it is deleted from /admin).
+    if ($store && $store->users()->whereKeyNot($user->id)->where('status', User::STATUS_ACTIVE)->exists()) {
+        $this->error("Store #{$store->id} has other active accounts. Stop or remove them (or transfer the store) before the platform admin leaves it.");
 
         return 1;
     }
