@@ -5905,6 +5905,12 @@ abstract class AppLocalizations {
   /// **'يُخصم من الدين'**
   String get docToDebt;
 
+  /// No description provided for @docToCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجع لرصيد الزبون'**
+  String get docToCredit;
+
   /// No description provided for @docToBalance.
   ///
   /// In ar, this message translates to:
@@ -6612,6 +6618,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يعود {amount} على دين {name}.'**
   String cancelSaleReturnDebt(String amount, String name);
+
+  /// No description provided for @cancelSaleReturnCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسحب {amount} من رصيد {name}، وإن لم يكفِ عاد على دينه.'**
+  String cancelSaleReturnCredit(String amount, String name);
 
   /// No description provided for @cancelSaleReturnRefund.
   ///

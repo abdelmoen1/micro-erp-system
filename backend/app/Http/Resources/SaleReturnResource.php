@@ -21,6 +21,8 @@ class SaleReturnResource extends JsonResource
             'customer' => $this->whenLoaded('customer', fn() => $this->customer ? ['id' => $this->customer->id, 'name' => $this->customer->name] : null),
             'total_amount' => Money::of($this->total_amount),
             'debt_reduction' => Money::of($this->debt_reduction),
+            // Paid by the customer's credit, so it went back to that credit, not out of the till.
+            'credit_restored' => Money::of($this->credit_restored),
             'refund_amount' => Money::of($this->refund_amount),
             'reason' => $this->reason,
             'created_by' => $this->whenLoaded('creator', fn() => $this->creator?->name),

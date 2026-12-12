@@ -147,6 +147,7 @@ class SaleReceipt {
     this.returned,
     this.localRef,
     this.openDebt = Money.zero,
+    this.creditPaid = Money.zero,
     this.returns = const [],
   });
 
@@ -177,6 +178,7 @@ class SaleReceipt {
       voidReason: data['void_reason'] as String?,
       returned: data['returned_amount'] is String ? Money.parse(data['returned_amount'] as String) : null,
       openDebt: debt != null && debt['status'] != 'cancelled' ? Money.parse('${debt['remaining_amount'] ?? '0.00'}') : Money.zero,
+      creditPaid: debt != null && debt['status'] != 'cancelled' ? Money.parse('${debt['credit_paid'] ?? '0.00'}') : Money.zero,
       returns: [
         for (final row in data['returns'] as List<dynamic>? ?? const []) SaleReturnRecord.fromJson(row as Map<String, dynamic>),
       ],
@@ -225,6 +227,9 @@ class SaleReceipt {
 
   /// What is still owed on this sale now; a return lowers it before any cash goes back.
   final Money openDebt;
+
+  /// What the customer's credit paid on this sale; a return gives it back to the credit before cash.
+  final Money creditPaid;
   final List<SaleReturnRecord> returns;
 
   /// R2: saved on the phone, waiting for the sync. There is no server number (and no void) yet.

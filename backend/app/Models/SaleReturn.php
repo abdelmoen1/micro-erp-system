@@ -18,6 +18,7 @@ class SaleReturn extends Model
         'customer_id',
         'total_amount',
         'debt_reduction',
+        'credit_restored',
         'refund_amount',
         'reason',
         'created_by',
@@ -28,6 +29,7 @@ class SaleReturn extends Model
         return [
             'total_amount' => 'decimal:2',
             'debt_reduction' => 'decimal:2',
+            'credit_restored' => 'decimal:2',
             'refund_amount' => 'decimal:2',
         ];
     }

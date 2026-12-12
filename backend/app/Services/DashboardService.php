@@ -125,19 +125,20 @@ class DashboardService
         return Money::sub(Money::sum($created), Money::sum($cancelled));
     }
 
-    /** @return array{count: int, total: string, debt_reduction: string, refunded: string} */
+    /** @return array{count: int, total: string, debt_reduction: string, credit_restored: string, refunded: string} */
     private function returnMetrics(int $storeId, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $returns = SaleReturn::query()
             ->where('store_id', $storeId)
             ->notVoided()
             ->whereBetween('created_at', BusinessClock::toUtc($from, $to))
-            ->get(['total_amount', 'debt_reduction', 'refund_amount']);
+            ->get(['total_amount', 'debt_reduction', 'credit_restored', 'refund_amount']);
 
         return [
             'count' => $returns->count(),
             'total' => Money::sum($returns->pluck('total_amount')),
             'debt_reduction' => Money::sum($returns->pluck('debt_reduction')),
+            'credit_restored' => Money::sum($returns->pluck('credit_restored')),
             'refunded' => Money::sum($returns->pluck('refund_amount')),
         ];
     }

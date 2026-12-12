@@ -67,6 +67,7 @@ export function saleReturnDoc(r, invoiceId = r.invoice_id, customerName = r.cust
     totals: [
       ["الإجمالي", shekel(r.total_amount), true],
       ...(isPositiveAmount(r.debt_reduction) ? [["يُخصم من الدين", shekel(r.debt_reduction)]] : []),
+      ...(isPositiveAmount(r.credit_restored) ? [["يرجع لرصيد الزبون", shekel(r.credit_restored)]] : []),
       ...(isPositiveAmount(r.refund_amount) ? [["يُعاد للزبون نقداً", shekel(r.refund_amount)]] : []),
     ],
     note: `السبب: ${r.reason}`,

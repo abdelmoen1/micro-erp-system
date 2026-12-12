@@ -265,6 +265,10 @@ export function CancelReturnDialog({ ret, kind, onClose }) {
       : isPositiveAmount(ret.balance_reduction)
         ? [[`يعود لرصيد ${ret.supplier?.name ?? "المورد"}`, `+${shekel(ret.balance_reduction)}`]]
         : []),
+    // Paid by the customer's credit: cancelling takes it back out of the credit (or onto the debt).
+    ...(sale && isPositiveAmount(ret.credit_restored)
+      ? [[`يُسحب من رصيد ${ret.customer?.name ?? "الزبون"} (وإن لم يكفِ عاد على دينه)`, shekel(ret.credit_restored)]]
+      : []),
     ...(isPositiveAmount(ret.refund_amount) ? [[sale ? "مبلغ رُدّ للزبون نقداً: استرجعه منه" : "مبلغ ردّه المورد: أعده إليه", shekel(ret.refund_amount)]] : []),
   ];
   return (

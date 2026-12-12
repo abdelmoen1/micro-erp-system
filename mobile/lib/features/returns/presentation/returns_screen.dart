@@ -163,6 +163,7 @@ void showSaleReturn(BuildContext context, WidgetRef ref, SaleReturnRecord row, {
                 effects: [
                   if (row.lines.any((l) => !l.flagged)) t.cancelSaleReturnStock,
                   if (row.toDebt.isPositive) t.cancelSaleReturnDebt(shekel(row.toDebt), row.customerName ?? t.salesWalkIn),
+                  if (row.toCredit.isPositive) t.cancelSaleReturnCredit(shekel(row.toCredit), row.customerName ?? t.salesWalkIn),
                   if (row.refund.isPositive) t.cancelSaleReturnRefund(shekel(row.refund)),
                 ],
                 cancel: (reason) => ref.read(saleRepositoryProvider).voidSaleReturn(row.id, reason: reason),

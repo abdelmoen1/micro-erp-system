@@ -230,6 +230,91 @@ class CustomerCreditTest extends TestCase
         ]]]);
     }
 
+    /**
+     * Credit 30 paid 30 of a 50 credit sale. Goods worth 40 come back: 20 comes off the debt and
+     * 20 goes back to the credit, none out of the till. Cancelling the return puts it all back.
+     */
+    public function test_a_return_on_a_sale_the_credit_paid_goes_back_to_the_credit(): void
+    {
+        $customer = $this->makeCustomer($this->store);
+        $this->pay($customer, '30.00');
+        $sale = $this->creditSale($customer, '0.00');
+        $this->assertSame('20.00', Debt::query()->where('invoice_id', $sale['id'])->sole()->remaining_amount);
+
+        $return = $this->returnGoods($sale, 4)
+            ->assertCreated()
+            ->assertJsonPath('data.total_amount', '40.00')
+            ->assertJsonPath('data.debt_reduction', '20.00')
+            ->assertJsonPath('data.credit_restored', '20.00')
+            ->assertJsonPath('data.refund_amount', '0.00');
+
+        $this->getJson("/api/v1/customers/{$customer->id}/summary")
+            ->assertJsonPath('data.remaining', '0.00')
+            ->assertJsonPath('data.credit', '20.00');
+        $this->getJson("/api/v1/customers/{$customer->id}/statement")->assertJsonPath('data.closing_balance', '-20.00');
+        // Nothing left the till for it.
+        $this->getJson('/api/v1/dashboard')
+            ->assertJsonPath('data.returns.refunded', '0.00')
+            ->assertJsonPath('data.returns.credit_restored', '20.00');
+
+        $this->postJson("/api/v1/returns/sales/{$return->json('data.id')}/void", ['reason' => 'خطأ'], $this->idem())->assertOk();
+        $this->getJson("/api/v1/customers/{$customer->id}/summary")
+            ->assertJsonPath('data.remaining', '20.00')
+            ->assertJsonPath('data.credit', '0.00');
+        $this->getJson("/api/v1/customers/{$customer->id}/statement")->assertJsonPath('data.closing_balance', '20.00');
+    }
+
+    /** Paid 10 at the till, 30 by credit, 10 owed: a full return is 10 off the debt, 30 to credit, 10 cash. */
+    public function test_a_full_return_splits_debt_credit_and_cash(): void
+    {
+        $customer = $this->makeCustomer($this->store);
+        $this->pay($customer, '30.00');
+        $sale = $this->creditSale($customer, '10.00');
+
+        $this->returnGoods($sale, 5)
+            ->assertCreated()
+            ->assertJsonPath('data.debt_reduction', '10.00')
+            ->assertJsonPath('data.credit_restored', '30.00')
+            ->assertJsonPath('data.refund_amount', '10.00');
+
+        $this->getJson("/api/v1/customers/{$customer->id}/summary")
+            ->assertJsonPath('data.remaining', '0.00')
+            ->assertJsonPath('data.credit', '30.00');
+        $this->assertSame('0.00', Debt::query()->where('invoice_id', $sale['id'])->sole()->remaining_amount);
+    }
+
+    /** No credit on the sale: the return is exactly as before (debt first, then cash). */
+    public function test_a_return_with_no_credit_is_unchanged(): void
+    {
+        $customer = $this->makeCustomer($this->store);
+        $sale = $this->creditSale($customer, '30.00');
+
+        $this->returnGoods($sale, 4)
+            ->assertJsonPath('data.debt_reduction', '20.00')
+            ->assertJsonPath('data.credit_restored', '0.00')
+            ->assertJsonPath('data.refund_amount', '20.00');
+    }
+
+    /** @return array<string, mixed> a sale of 5 × 10.00 to the customer, [paid] at the till */
+    private function creditSale(Customer $customer, string $paid): array
+    {
+        $product = $this->makeProduct($this->store, ['selling_price' => '10.00']);
+
+        return $this->actingAs($this->owner, 'sanctum')->postJson('/api/v1/sales', [
+            'customer_id' => $customer->id,
+            'items' => [['product_id' => $product->id, 'quantity' => 5]],
+            'paid_amount' => $paid,
+        ] + ($paid !== '0.00' ? ['payment_method' => 'cash'] : []), $this->idem())->assertCreated()->json('data');
+    }
+
+    private function returnGoods(array $sale, int $quantity)
+    {
+        return $this->actingAs($this->owner, 'sanctum')->postJson("/api/v1/sales/{$sale['id']}/returns", [
+            'items' => [['invoice_item_id' => $sale['items'][0]['id'], 'quantity' => $quantity]],
+            'reason' => 'رجّعها',
+        ], $this->idem());
+    }
+
     private function pay(Customer $customer, string $amount)
     {
         return $this->actingAs($this->owner, 'sanctum')
