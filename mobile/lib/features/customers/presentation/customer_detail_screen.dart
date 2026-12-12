@@ -253,6 +253,8 @@ class _BalanceCard extends ConsumerWidget {
     final limit = summary.creditLimit;
     final session = ref.watch(sessionProvider);
     final canRecordOld = session is SignedIn && session.user.canOverride && customer.isActive;
+    // Paid beyond their debts: the card shows what the shop holds for them instead of «owes 0».
+    final holdsCredit = summary.credit.isPositive && !summary.remaining.isPositive;
     return LineCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -260,13 +262,20 @@ class _BalanceCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              t.custRemaining,
+              holdsCredit ? t.custCreditTitle : t.custRemaining,
               style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted, fontWeight: FontWeight.w600),
             ),
             MoneyText(
-              summary.remaining.toApi(),
-              style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: StatusTone.debt.fg),
+              (holdsCredit ? summary.credit : summary.remaining).toApi(),
+              key: const Key('customer.balance'),
+              style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w800,
+                color: holdsCredit ? StatusTone.success.fg : StatusTone.debt.fg,
+              ),
             ),
+            if (holdsCredit)
+              Text(t.custCreditHint, style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
@@ -274,6 +283,8 @@ class _BalanceCard extends ConsumerWidget {
               children: [
                 if (summary.overdue.isPositive)
                   _Chip(text: t.custOverdueAmount(formatShekel(summary.overdue.toApi())), tone: StatusTone.error),
+                if (summary.credit.isPositive && !holdsCredit)
+                  _Chip(text: t.custCreditChip(formatShekel(summary.credit.toApi())), tone: StatusTone.success),
                 _Chip(
                   text: limit == null ? t.custNoLimit : t.custLimit(formatShekel(limit.toApi())),
                   tone: StatusTone.neutral,
@@ -284,16 +295,16 @@ class _BalanceCard extends ConsumerWidget {
             const SizedBox(height: 12),
             FilledButton(
               key: const Key('customer.pay'),
-              onPressed: summary.remaining.isPositive
-                  ? () async {
-                      final paid = await Navigator.of(context, rootNavigator: true).push<bool>(
-                        MaterialPageRoute(
-                          builder: (_) => RecordPaymentScreen(customer: customer, remaining: summary.remaining),
-                        ),
-                      );
-                      if (paid == true) ref.invalidate(customerLedgerProvider(customer.id));
-                    }
-                  : null,
+              // Always open: a customer who owes nothing may still leave money as credit.
+              onPressed: () async {
+                final paid = await Navigator.of(context, rootNavigator: true).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        RecordPaymentScreen(customer: customer, remaining: summary.remaining, credit: summary.credit),
+                  ),
+                );
+                if (paid == true) ref.invalidate(customerLedgerProvider(customer.id));
+              },
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(HisbahSize.button)),
               child: Text(t.custRecordPayment),
             ),

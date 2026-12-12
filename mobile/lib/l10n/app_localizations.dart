@@ -1592,6 +1592,12 @@ abstract class AppLocalizations {
   /// **'نقداً'**
   String get methodCash;
 
+  /// No description provided for @methodCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'من رصيده'**
+  String get methodCredit;
+
   /// No description provided for @methodJawwalPay.
   ///
   /// In ar, this message translates to:
@@ -2665,11 +2671,53 @@ abstract class AppLocalizations {
   /// **'أدخل مبلغاً صحيحاً بخانتين عشريتين على الأكثر.'**
   String get payInvalid;
 
-  /// No description provided for @payTooMuch.
+  /// No description provided for @payCreditNote.
   ///
   /// In ar, this message translates to:
-  /// **'المبلغ أكبر من المتبقي ({amount}).'**
-  String payTooMuch(String amount);
+  /// **'الزائد {amount} يبقى رصيداً للزبون عندك، ويُخصم من أول دين جديد عليه.'**
+  String payCreditNote(String amount);
+
+  /// No description provided for @payNoDebtNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عليه دين: المبلغ كله يبقى رصيداً له عندك.'**
+  String get payNoDebtNote;
+
+  /// No description provided for @payCreditAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصير رصيده عندك'**
+  String get payCreditAfter;
+
+  /// No description provided for @payDoneCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد {name} عندك الآن {amount}'**
+  String payDoneCredit(String name, String amount);
+
+  /// No description provided for @custCreditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيده عندك'**
+  String get custCreditTitle;
+
+  /// No description provided for @custCreditChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'له رصيد {amount}'**
+  String custCreditChip(String amount);
+
+  /// No description provided for @custCreditHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُخصم وحده من أول دين جديد عليه.'**
+  String get custCreditHint;
+
+  /// No description provided for @custListCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'له رصيد'**
+  String get custListCredit;
 
   /// No description provided for @payNothing.
   ///

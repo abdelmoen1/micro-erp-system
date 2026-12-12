@@ -64,9 +64,12 @@ class SyncController extends Controller
                 ->when($since, fn($q) => $q->where(fn($w) => $w
                     ->where('updated_at', '>=', $since)
                     ->orWhere('deleted_at', '>=', $since)
-                    ->orWhereHas('ledgerDebts', fn($d) => $d->where('updated_at', '>=', $since))))
+                    ->orWhereHas('ledgerDebts', fn($d) => $d->where('updated_at', '>=', $since))
+                    // A payment taken or reversed changes the customer's credit.
+                    ->orWhereHas('payments', fn($p) => $p->where('updated_at', '>=', $since))))
                 ->where('id', '>', $afterId)
                 ->withSum('ledgerDebts as balance', 'remaining_amount')
+                ->withCredit()
                 ->withSum(['ledgerDebts as overdue' => fn($q) => $q
                     ->where('status', '<>', 'cancelled')
                     ->where('remaining_amount', '>', 0)

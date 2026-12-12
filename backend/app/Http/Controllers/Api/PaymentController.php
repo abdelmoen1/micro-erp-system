@@ -40,8 +40,11 @@ class PaymentController extends Controller
         $timezone = BusinessClock::forStore($user->store)->timezone();
 
         $scoped = function () use ($user, $filters, $timezone): Builder {
+            // Money taken in only: a payment from the customer's credit moved none (the credit
+            // itself is listed when it was paid).
             return Payment::query()
                 ->where('payments.store_id', $user->store_id)
+                ->where('payments.method', '<>', Payment::METHOD_CREDIT)
                 ->when($filters['customer_id'] ?? null, fn($q, $id) => $q->where('customer_id', $id))
                 ->when($filters['invoice_id'] ?? null, fn($q, $id) => $q->whereHas('debt', fn($d) => $d->where('invoice_id', $id)))
                 ->when($filters['from'] ?? null, fn($q, $day) => $q->where('paid_at', '>=', CarbonImmutable::parse($day, $timezone)->startOfDay()->utc()))

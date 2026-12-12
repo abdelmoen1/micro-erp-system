@@ -7,11 +7,13 @@ class CustomerSummary {
     required this.overdue,
     required this.openDebts,
     required this.creditLimit,
+    this.credit = Money.zero,
     this.local = false,
   });
 
   factory CustomerSummary.fromJson(Map<String, dynamic> json) => CustomerSummary(
     remaining: Money.parse('${json['remaining'] ?? '0.00'}'),
+    credit: Money.parse('${json['credit'] ?? '0.00'}'),
     overdue: Money.parse('${json['overdue'] ?? '0.00'}'),
     openDebts: (json['open_debts_count'] as num?)?.toInt() ?? 0,
     creditLimit: json['credit_limit'] == null ? null : Money.parse('${json['credit_limit']}'),
@@ -21,6 +23,9 @@ class CustomerSummary {
   final Money overdue;
   final int openDebts;
   final Money? creditLimit;
+
+  /// Paid beyond the debts: the shop holds it for the customer and it pays their next debt.
+  final Money credit;
 
   /// Offline: from the phone's cache, with queued sales and payments applied (R2).
   final bool local;
@@ -92,10 +97,20 @@ class PaymentRow {
 
 /// The server's answer to a payment: what was paid and what is left (US-0705).
 class PaymentReceipt {
-  const PaymentReceipt({required this.paid, required this.remainingAfter, this.localRef});
+  const PaymentReceipt({
+    required this.paid,
+    required this.remainingAfter,
+    this.creditAdded = Money.zero,
+    this.creditAfter = Money.zero,
+    this.localRef,
+  });
 
   final Money paid;
   final Money remainingAfter;
+
+  /// The part paid beyond what was owed, kept as the customer's credit, and their credit now.
+  final Money creditAdded;
+  final Money creditAfter;
 
   /// Saved on the phone and waiting for the sync (R2); the server has not seen it yet.
   final String? localRef;

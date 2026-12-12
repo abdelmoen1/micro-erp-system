@@ -847,6 +847,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get methodCash => 'نقداً';
 
   @override
+  String get methodCredit => 'من رصيده';
+
+  @override
   String get methodJawwalPay => 'جوال باي';
 
   @override
@@ -1464,9 +1467,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get payInvalid => 'أدخل مبلغاً صحيحاً بخانتين عشريتين على الأكثر.';
 
   @override
-  String payTooMuch(String amount) {
-    return 'المبلغ أكبر من المتبقي ($amount).';
+  String payCreditNote(String amount) {
+    return 'الزائد $amount يبقى رصيداً للزبون عندك، ويُخصم من أول دين جديد عليه.';
   }
+
+  @override
+  String get payNoDebtNote => 'ما عليه دين: المبلغ كله يبقى رصيداً له عندك.';
+
+  @override
+  String get payCreditAfter => 'يصير رصيده عندك';
+
+  @override
+  String payDoneCredit(String name, String amount) {
+    return 'رصيد $name عندك الآن $amount';
+  }
+
+  @override
+  String get custCreditTitle => 'رصيده عندك';
+
+  @override
+  String custCreditChip(String amount) {
+    return 'له رصيد $amount';
+  }
+
+  @override
+  String get custCreditHint => 'يُخصم وحده من أول دين جديد عليه.';
+
+  @override
+  String get custListCredit => 'له رصيد';
 
   @override
   String get payNothing => 'لا يوجد على هذا الزبون مبلغ متبقٍّ.';

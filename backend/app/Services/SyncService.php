@@ -241,6 +241,8 @@ class SyncService
             $occurredAt->utc()->format('Y-m-d H:i:s'),
             $validated['notes'] ?? null,
             isset($validated['receiving_account_id']) ? (int) $validated['receiving_account_id'] : null,
+            // Offline the balance may have moved: no more extra than the cashier meant (D-03).
+            Money::of($validated['credit'] ?? '0.00'),
         );
 
         Payment::query()->where('payment_group_id', $result['payment_group_id'])->update(['synced_at' => now()]);
@@ -373,6 +375,8 @@ class SyncService
             $conflict->occurred_at?->utc()->format('Y-m-d H:i:s'),
             $payload['notes'] ?? null,
             isset($payload['receiving_account_id']) ? (int) $payload['receiving_account_id'] : null,
+            // Applied only when it fits, with no more credit than the cashier meant to leave.
+            Money::of($payload['credit'] ?? '0.00'),
         );
 
         Payment::query()->where('payment_group_id', $result['payment_group_id'])->update(['synced_at' => now()]);

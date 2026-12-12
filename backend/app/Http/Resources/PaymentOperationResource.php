@@ -30,7 +30,8 @@ class PaymentOperationResource extends JsonResource
             'applied_to' => $this->payments->map(fn($payment) => [
                 'debt_id' => $payment->debt_id,
                 'invoice_id' => $payment->debt?->invoice_id,
-                'source' => $payment->debt?->invoice?->source?->value,
+                // No debt: the extra kept as the customer's credit.
+                'source' => $payment->debt_id === null ? 'credit' : $payment->debt?->invoice?->source?->value,
                 'amount' => Money::of($payment->amount),
             ])->values(),
             'customer' => $this->customer ? [

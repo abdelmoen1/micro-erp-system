@@ -56,6 +56,7 @@ class Customer {
     required this.creditLimit,
     this.overdue = Money.zero,
     this.isActive = true,
+    this.credit = Money.zero,
   });
 
   factory Customer.fromJson(Map<String, dynamic> json) => Customer(
@@ -66,7 +67,17 @@ class Customer {
     creditLimit: json['credit_limit'] == null ? null : Money.parse(json['credit_limit'] as String),
     overdue: Money.parse(json['overdue'] as String? ?? '0.00'),
     isActive: (json['status'] ?? 'active') == 'active',
+    credit: Money.parse(json['credit'] as String? ?? '0.00'),
   );
+
+  /// From a net figure (what they owe less the credit they hold): above zero they owe it, below
+  /// zero the shop holds it for them. The offline cache keeps the net so queued sales and payments
+  /// move it either way.
+  factory Customer.fromNet(Map<String, dynamic> json, Money net) => Customer.fromJson({
+    ...json,
+    'balance': (net.isPositive ? net : Money.zero).toApi(),
+    'credit': (net.isNegative ? Money.cents(-net.cents) : Money.zero).toApi(),
+  });
 
   final int id;
   final String name;
@@ -81,6 +92,9 @@ class Customer {
 
   /// Inactive customers stay payable but are hidden from new sales (US-0301 AC4).
   final bool isActive;
+
+  /// What the customer paid beyond their debts: the shop holds it, and it pays their next debt.
+  final Money credit;
 
   /// The avatar letter: the name without the kunya «أبو» / «أم» (hi-fi M-05).
   String get initial {

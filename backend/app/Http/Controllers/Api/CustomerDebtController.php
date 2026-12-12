@@ -31,8 +31,9 @@ class CustomerDebtController extends Controller
         $summary = [
             'debts_count' => (clone $query)->count(),
             'total_debt' => Money::sum((clone $query)->pluck('amount')),
+            // Money the customer paid on these debts; what their credit paid moved no money.
             'total_payments' => Money::sum(Payment::query()
-                ->where('is_reversed', false)
+                ->moneyIn()
                 ->whereHas('debt', function ($debtQuery) use ($request, $customer) {
                     $debtQuery
                         ->where('store_id', $request->user()->store_id)
@@ -70,6 +71,7 @@ class CustomerDebtController extends Controller
             $validated['paid_at'] ?? null,
             $validated['notes'] ?? null,
             isset($validated['receiving_account_id']) ? (int) $validated['receiving_account_id'] : null,
+            isset($validated['credit']) ? Money::of($validated['credit']) : null,
         );
 
         return self::paidResponse($result, isset($validated['amount']));

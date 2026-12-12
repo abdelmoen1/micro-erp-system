@@ -62,6 +62,20 @@ class Customer extends Model
         return $this->hasMany(Debt::class, 'customer_id');
     }
 
+    /** Every payment of the customer, those without a debt being credit they left with the shop. */
+    public function payments()
+    {
+        return $this->hasMany(Payment::class, 'customer_id');
+    }
+
+    /** Adds `credit_in` and `credit_used`; CustomerResource turns them into the customer's credit. */
+    public function scopeWithCredit($query)
+    {
+        return $query
+            ->withSum(['payments as credit_in' => fn($q) => $q->whereNull('debt_id')->where('is_reversed', false)], 'amount')
+            ->withSum(['payments as credit_used' => fn($q) => $q->where('method', Payment::METHOD_CREDIT)->where('is_reversed', false)], 'amount');
+    }
+
     public function debts()
     {
         return $this->hasManyThrough(

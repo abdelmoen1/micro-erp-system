@@ -176,12 +176,10 @@ class AccountLedgerService
             ->where('paid_amount', '>', 0);
     }
 
-    /** Debt repayments, not reversed. */
+    /** Money customers paid later (repayments and credit they left), not reversed. */
     private function repayments(int $storeId): Builder
     {
-        return Payment::query()
-            ->whereHas('debt', fn(Builder $q) => $q->where('store_id', $storeId))
-            ->where('is_reversed', false);
+        return Payment::query()->where('store_id', $storeId)->moneyIn();
     }
 
     /** Payments to suppliers, not voided. */

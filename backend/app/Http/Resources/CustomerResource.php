@@ -30,6 +30,11 @@ class CustomerResource extends JsonResource
                 array_key_exists('balance', $this->resource->getAttributes()),
                 fn() => Money::of($this->balance),
             ),
+            // What the customer paid beyond their debts and the shop holds for them, when summed.
+            'credit' => $this->when(
+                array_key_exists('credit_in', $this->resource->getAttributes()),
+                fn() => Money::maxZero(Money::sub(Money::of($this->credit_in ?? 0), Money::of($this->credit_used ?? 0))),
+            ),
             // Σ remaining past its due date (store timezone), when the query summed it.
             'overdue' => $this->when(
                 array_key_exists('overdue', $this->resource->getAttributes()),

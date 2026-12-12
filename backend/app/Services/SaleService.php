@@ -8,6 +8,7 @@ use App\Exceptions\ApiException;
 use App\Models\Customer;
 use App\Models\Debt;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ReceivingAccount;
 use App\Models\StockMovement;
@@ -45,6 +46,7 @@ class SaleService
     public function __construct(
         private readonly StockService $stock,
         private readonly AuditService $audit,
+        private readonly CustomerCreditService $credits,
     ) {}
 
     /**
@@ -176,6 +178,8 @@ class SaleService
                     'status' => 'unpaid',
                     'due_date' => $data['due_date'] ?? null,
                 ]);
+                // Credit the customer left with the shop pays the new debt first.
+                $this->credits->apply($actor, $actor->store_id, $customer->id);
             }
 
             $this->audit->record('sale.created', $invoice, [
@@ -233,7 +237,7 @@ class SaleService
 
             $debt = Debt::query()->where('invoice_id', $locked->id)->lockForUpdate()->first();
 
-            if ($debt && $debt->payments()->where('is_reversed', false)->exists()) {
+            if ($debt && $debt->payments()->where('is_reversed', false)->where('method', '<>', Payment::METHOD_CREDIT)->exists()) {
                 throw ApiException::conflict(
                     'INVOICE_HAS_PAYMENTS',
                     'لا يمكن إلغاء الفاتورة لأن على دينها دفعات قائمة. اعكس الدفعات أولًا.'
@@ -247,10 +251,14 @@ class SaleService
             $restored = $this->restoreStock($actor, $locked);
 
             if ($debt) {
+                // What the customer's credit paid on this debt goes back to their credit.
+                $this->credits->release($actor, $debt, 'إلغاء الفاتورة: رجع لرصيد الزبون');
                 $debt->update([
                     'status' => Debt::STATUS_CANCELLED,
                     'remaining_amount' => '0.00',
                 ]);
+                // Credit given back pays any other open debt of the customer.
+                $this->credits->apply($actor, $debt->store_id, $debt->customer_id);
             }
 
             $locked->update([
