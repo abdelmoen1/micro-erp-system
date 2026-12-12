@@ -50,6 +50,7 @@ class CustomerRepository {
       final customer = await local.customer(customerId);
       return CustomerSummary(
         remaining: customer?.balance ?? Money.zero,
+        credit: customer?.credit ?? Money.zero,
         overdue: customer?.overdue ?? Money.zero,
         openDebts: 0,
         creditLimit: customer?.creditLimit,
@@ -128,7 +129,9 @@ class CustomerRepository {
     return Money.parse('${debt['remaining_amount'] ?? amount.toApi()}');
   }
 
-  /// US-0705: the whole balance when [amount] is null, else that amount to the oldest debts first.
+  /// US-0705: the whole balance when [amount] is null, else that amount to the oldest debts first;
+  /// what exceeds the debts stays with the shop as the customer's credit. [credit] is that extra as
+  /// the cashier saw the balance; the offline sync accepts no more extra than it.
   /// The same [idempotencyKey] on a retry can never record the payment twice (AC3).
   Future<PaymentReceipt> pay({
     required int customerId,
@@ -136,16 +139,24 @@ class CustomerRepository {
     required String idempotencyKey,
     Money? amount,
     int? receivingAccountId,
+    Money? credit,
   }) async {
     final body = await _api.post(
       '/customers/$customerId/debts/pay-all',
-      body: {'method': method, 'amount': ?amount?.toApi(), 'receiving_account_id': ?receivingAccountId},
+      body: {
+        'method': method,
+        'amount': ?amount?.toApi(),
+        'receiving_account_id': ?receivingAccountId,
+        'credit': ?credit?.toApi(),
+      },
       idempotencyKey: idempotencyKey,
     );
     final data = body['data'] as Map<String, dynamic>? ?? const {};
     return PaymentReceipt(
       paid: Money.parse('${data['total_paid'] ?? '0.00'}'),
       remainingAfter: Money.parse('${data['remaining_after'] ?? '0.00'}'),
+      creditAdded: Money.parse('${data['credit_added'] ?? '0.00'}'),
+      creditAfter: Money.parse('${data['credit_after'] ?? '0.00'}'),
     );
   }
 
@@ -161,8 +172,10 @@ class CustomerRepository {
     required String idempotencyKey,
     required Money amount,
     required Money remainingBefore,
+    Money creditBefore = Money.zero,
     bool sendAmount = true,
     int? receivingAccountId,
+    Money? credit,
   }) async {
     final item = await local.enqueue(
       clientTransactionId: idempotencyKey,
@@ -173,10 +186,19 @@ class CustomerRepository {
         'method': method,
         if (sendAmount) 'amount': amount.toApi(),
         'receiving_account_id': ?receivingAccountId,
+        // Same body as [pay]: the extra meant as credit, so the sync can tell it from a stale balance.
+        if (sendAmount) 'credit': ?credit?.toApi(),
       },
       summary: {'amount': amount.toApi(), 'method': method, 'customer_name': customer.name},
       effects: [OutboxEffect.balance(customer.id, Money.cents(-amount.cents))],
     );
-    return PaymentReceipt(paid: amount, remainingAfter: remainingBefore - amount, localRef: item.localRef);
+    final net = remainingBefore - creditBefore - amount;
+    return PaymentReceipt(
+      paid: amount,
+      remainingAfter: net.isPositive ? net : Money.zero,
+      creditAdded: amount > remainingBefore ? amount - remainingBefore : Money.zero,
+      creditAfter: net.isNegative ? Money.cents(-net.cents) : Money.zero,
+      localRef: item.localRef,
+    );
   }
 }

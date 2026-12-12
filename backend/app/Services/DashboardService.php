@@ -359,13 +359,12 @@ class DashboardService
         ];
     }
 
+    /** Money customers paid after the sale, credit they left included; a payment from credit moved no money. */
     private function paymentQuery(int $storeId): Builder
     {
-        return Payment::query()->whereHas(
-            'debt',
-            fn(Builder $query) =>
-            $query->where('store_id', $storeId)
-        );
+        return Payment::query()
+            ->where('payments.store_id', $storeId)
+            ->where('payments.method', '<>', Payment::METHOD_CREDIT);
     }
 
     private function collectedBetween(int $storeId, CarbonImmutable $from, CarbonImmutable $to): Builder
@@ -517,12 +516,12 @@ class DashboardService
     private function recentPayments(int $storeId, CarbonImmutable $from, CarbonImmutable $to): array
     {
         return $this->paymentQuery($storeId)->whereBetween('paid_at', BusinessClock::toUtc($from, $to))
-            ->with('debt.invoice.customer:id,name')->latest('paid_at')->limit(10)->get()
+            ->with('customer:id,name')->latest('paid_at')->limit(10)->get()
             ->map(fn(Payment $payment) => [
                 'id' => $payment->id,
-                'customer' => $payment->debt?->invoice?->customer ? [
-                    'id' => $payment->debt->invoice->customer->id,
-                    'name' => $payment->debt->invoice->customer->name,
+                'customer' => $payment->customer ? [
+                    'id' => $payment->customer->id,
+                    'name' => $payment->customer->name,
                 ] : null,
                 'amount' => Money::of($payment->amount),
                 'method' => $payment->method,

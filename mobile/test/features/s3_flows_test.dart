@@ -242,9 +242,11 @@ void main() {
 
       await tap(tester, find.byKey(const Key('customer.pay')));
       await tap(tester, find.text('مبلغ آخر'));
+      // More than is owed is allowed: the screen says the extra stays as the customer's credit.
       await tester.enterText(find.byKey(const Key('payment.amount')), '400');
       await tester.pumpAndSettle();
-      expect(find.textContaining('المبلغ أكبر من المتبقي'), findsOneWidget);
+      expect(find.textContaining('الزائد ₪ 55.00 يبقى رصيداً للزبون'), findsOneWidget);
+      expect(find.byKey(const Key('payment.creditAfter')), findsOneWidget);
 
       await tester.enterText(find.byKey(const Key('payment.amount')), '150');
       await tester.pumpAndSettle();
@@ -267,6 +269,68 @@ void main() {
       expect(sent.first.headers['Idempotency-Key'], isNotNull);
       expect(sent.last.headers['Idempotency-Key'], sent.first.headers['Idempotency-Key']);
       expect(sent.last.data, {'method': 'palpay', 'amount': '150.00', 'receiving_account_id': 9});
+    });
+
+    testWidgets('paying more than is owed sends the extra as credit and says what the shop now holds', (tester) async {
+      api.on(
+        'POST /customers/4/debts/pay-all',
+        const FakeResponse(201, {
+          'data': {
+            'payment_group_id': 'g2',
+            'debts_count': 2,
+            'total_paid': '400.00',
+            'remaining_after': '0.00',
+            'credit_added': '55.00',
+            'credit_after': '55.00',
+          },
+        }),
+      );
+      await pumpApp(tester);
+      await tap(tester, find.byKey(const Key('nav.customers')));
+      await tap(tester, find.byKey(const Key('customers.row.4')));
+      await tap(tester, find.byKey(const Key('customer.pay')));
+      await tap(tester, find.text('مبلغ آخر'));
+      await tester.enterText(find.byKey(const Key('payment.amount')), '400');
+      await tester.pumpAndSettle();
+      await tap(tester, find.byKey(const Key('payment.confirm')));
+
+      expect(api.requestsTo('POST /customers/4/debts/pay-all').single.data, {
+        'method': 'palpay',
+        'amount': '400.00',
+        'receiving_account_id': 9,
+        'credit': '55.00',
+      });
+      expect(find.byKey(const Key('payment.done')), findsOneWidget);
+      expect(find.text('رصيد أبو محمد عندك الآن ₪ 55.00'), findsOneWidget);
+    });
+
+    testWidgets('a customer holding credit: the card shows it in place of «owes 0», and can still pay', (tester) async {
+      api.on(
+        'GET /customers',
+        const FakeResponse(200, {
+          'data': [
+            {'id': 4, 'name': 'أبو محمد', 'phone': '0599123456', 'credit_limit': null, 'status': 'active', 'balance': '0.00', 'overdue': '0.00', 'credit': '20.00'},
+          ],
+        }),
+      );
+      api.on(
+        'GET /customers/4/summary',
+        const FakeResponse(200, {
+          'data': {'remaining': '0.00', 'overdue': '0.00', 'open_debts_count': 0, 'credit_limit': null, 'credit': '20.00'},
+        }),
+      );
+      api.on('GET /debts', const FakeResponse(200, {'data': []}));
+      await pumpApp(tester);
+      await tap(tester, find.byKey(const Key('nav.customers')));
+      expect(find.text('له رصيد'), findsOneWidget);
+
+      await tap(tester, find.byKey(const Key('customers.row.4')));
+      expect(find.text('رصيده عندك'), findsOneWidget);
+      expect(find.text('يُخصم وحده من أول دين جديد عليه.'), findsOneWidget);
+
+      await tap(tester, find.byKey(const Key('customer.pay')));
+      expect(find.text('كل الباقي'), findsNothing, reason: 'nothing is owed, so the amount is typed');
+      expect(find.text('ما عليه دين: المبلغ كله يبقى رصيداً له عندك.'), findsOneWidget);
     });
   });
 

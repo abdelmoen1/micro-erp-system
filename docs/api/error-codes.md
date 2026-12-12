@@ -87,9 +87,11 @@ A repeated request with the same key and body returns the **original** status an
 | HTTP | `code` | Meaning |
 |---|---|---|
 | 422 | `DEBT_ALREADY_PAID` | The debt has no remaining amount |
-| 422 | `PAYMENT_EXCEEDS_REMAINING` | Amount is larger than the remaining debt (`errors.amount`) |
+| 422 | `PAYMENT_EXCEEDS_REMAINING` | Amount is larger than the remaining debt (`errors.amount`). A pay-all accepts more than is owed (the extra becomes the customer's credit) unless the request caps it: an offline payment synced with more extra than its `credit` field is refused this way and held for review |
 | 422 | `NOTHING_TO_PAY` | Pay-all on a customer with nothing outstanding |
 | 422 | `PAYMENT_ALREADY_REVERSED` | The payment or payment group is already reversed |
+| 422 | `CREDIT_PAYMENT_NOT_REVERSIBLE` | A payment of method `credit` (paid from the customer's credit) cannot be reversed by hand; voiding its sale gives the credit back |
+| 422 | `CREDIT_ALREADY_USED` | Reversing a payment whose extra became the customer's credit, after a later debt used that credit. `details.credit_taken`, `details.credit_left` |
 | 422 | `REVERSE_GROUP_REQUIRED` | `POST /payments/{id}/reverse` on a payment that belongs to a pay-all group (D-11, DEF-10). `details.payment_group_id` names the group; reverse it with `POST /payment-groups/{id}/reverse` |
 
 ### Products and stock

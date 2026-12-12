@@ -265,7 +265,8 @@ class OfflineStore {
         'search_key': searchKey(row['name'] as String? ?? ''),
         'phone': row['phone'] ?? '',
         'status': row['status'] ?? 'active',
-        'balance_cents': Money.parse('${row['balance'] ?? '0.00'}').cents,
+        // Net: what they owe less the credit they hold (below zero = the shop holds money for them).
+        'balance_cents': Money.parse('${row['balance'] ?? '0.00'}').cents - Money.parse('${row['credit'] ?? '0.00'}').cents,
         'json': jsonEncode(row),
       }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
@@ -344,7 +345,7 @@ class OfflineStore {
 
   static Customer _customer(Map<String, Object?> row) {
     final json = jsonDecode(row['json']! as String) as Map<String, dynamic>;
-    return Customer.fromJson({...json, 'balance': Money.cents(row['balance']! as int).toApi()});
+    return Customer.fromNet(json, Money.cents(row['balance']! as int));
   }
 
   // ---- outbox (offline writes) ----

@@ -65,8 +65,8 @@ class AlertService
                 ->whereHas('invoice', fn(Builder $q) => $q->whereBetween('voided_at', [$from, $to]))->pluck('amount')),
         );
         $collected = Money::sum(Payment::query()
-            ->whereHas('debt', fn(Builder $q) => $q->where('store_id', $store->id))
-            ->where('is_reversed', false)
+            ->where('store_id', $store->id)
+            ->moneyIn()
             ->whereBetween('paid_at', [$from, $to])
             ->pluck('amount'));
         $returned = Money::sum(SaleReturn::query()->where('store_id', $store->id)->notVoided()

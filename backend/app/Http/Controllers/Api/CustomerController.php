@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Customer;
+use App\Models\Payment;
 use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
 use App\Http\Resources\CustomerResource;
@@ -45,6 +46,7 @@ class CustomerController extends Controller
             ->withCount('debts')
             ->withSum('ledgerDebts as balance', 'remaining_amount')
             ->withSum(['ledgerDebts as overdue' => $overdue], 'remaining_amount')
+            ->withCredit()
             ->when($filters['search'] ?? null, function ($query, string $search) {
                 $query->where(fn($q) => $q->where('name', 'like', '%' . $search . '%')
                     ->orWhere('phone', 'like', '%' . preg_replace('/\s+/', '', $search) . '%'));
@@ -112,8 +114,8 @@ class CustomerController extends Controller
         // Employees cannot delete customers; store isolation is enforced by route binding.
         $this->authorize('delete', $customer);
 
-        // Customer with any financial history cannot be deleted
-        if ($customer->invoices()->exists()) {
+        // Customer with any financial history cannot be deleted (credit they left is history too)
+        if ($customer->invoices()->exists() || Payment::query()->where('customer_id', $customer->id)->exists()) {
             return response()->json([
                 'message' => 'لا يمكن حذف العميل لأنه يمتلك سجلًا ماليًا.',
             ], 422);

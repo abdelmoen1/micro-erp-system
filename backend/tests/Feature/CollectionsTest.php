@@ -101,10 +101,12 @@ class CollectionsTest extends TestCase
         $this->assertSame($customer->id, $payment->customer_id);
         $this->assertSame($this->owner->id, $payment->created_by);
 
+        // More than owed settles everything and keeps the rest as the customer's credit.
         $this->actingAs($this->owner, 'sanctum')
             ->postJson("/api/v1/customers/{$customer->id}/debts/pay-all", ['amount' => '500.00', 'method' => 'cash'], $this->idem())
-            ->assertStatus(422)
-            ->assertJsonPath('code', 'PAYMENT_EXCEEDS_REMAINING');
+            ->assertCreated()
+            ->assertJsonPath('data.remaining_after', '0.00')
+            ->assertJsonPath('data.credit_added', '365.00');
     }
 
     /** TC-0703-02/03 (DEF-10): a group payment reverses only with its group; reverser recorded. */

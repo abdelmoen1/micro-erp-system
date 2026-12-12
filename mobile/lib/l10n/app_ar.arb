@@ -378,6 +378,7 @@
   "paidErrorNotBelowTotal": "المدفوع يساوي الإجمالي أو يزيد عليه. اختر «كاش كامل» بدلاً من «جزئي».",
   "paymentMethodLabel": "وسيلة الدفع",
   "methodCash": "نقداً",
+  "methodCredit": "من رصيده",
   "methodJawwalPay": "جوال باي",
   "methodPalPay": "بال باي",
   "methodBankOfPalestine": "بنك فلسطين",
@@ -778,14 +779,38 @@
   "payRetry": "إعادة المحاولة",
   "payUncertain": "لم يصل رد الخادم، فلا نعرف إن سُجّلت الدفعة. اضغط «إعادة المحاولة»: تُرسل بنفس المفتاح فلن تُسجَّل مرتين.",
   "payInvalid": "أدخل مبلغاً صحيحاً بخانتين عشريتين على الأكثر.",
-  "payTooMuch": "المبلغ أكبر من المتبقي ({amount}).",
-  "@payTooMuch": {
+  "payCreditNote": "الزائد {amount} يبقى رصيداً للزبون عندك، ويُخصم من أول دين جديد عليه.",
+  "@payCreditNote": {
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
+  "payNoDebtNote": "ما عليه دين: المبلغ كله يبقى رصيداً له عندك.",
+  "payCreditAfter": "يصير رصيده عندك",
+  "payDoneCredit": "رصيد {name} عندك الآن {amount}",
+  "@payDoneCredit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "custCreditTitle": "رصيده عندك",
+  "custCreditChip": "له رصيد {amount}",
+  "@custCreditChip": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "custCreditHint": "يُخصم وحده من أول دين جديد عليه.",
+  "custListCredit": "له رصيد",
   "payNothing": "لا يوجد على هذا الزبون مبلغ متبقٍّ.",
   "payDone": "استُلمت {amount}",
   "@payDone": {

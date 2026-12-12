@@ -847,6 +847,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get methodCash => 'Cash';
 
   @override
+  String get methodCredit => 'From credit';
+
+  @override
   String get methodJawwalPay => 'Jawwal Pay';
 
   @override
@@ -1475,9 +1478,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payInvalid => 'Enter a valid amount with at most 2 decimals.';
 
   @override
-  String payTooMuch(String amount) {
-    return 'That is more than is owed ($amount).';
+  String payCreditNote(String amount) {
+    return 'The extra $amount stays with you as the customer\'s credit and pays their next debt.';
   }
+
+  @override
+  String get payNoDebtNote =>
+      'Owes nothing: the whole amount stays with you as their credit.';
+
+  @override
+  String get payCreditAfter => 'Their credit after';
+
+  @override
+  String payDoneCredit(String name, String amount) {
+    return '$name now has $amount credit with you';
+  }
+
+  @override
+  String get custCreditTitle => 'Their credit with you';
+
+  @override
+  String custCreditChip(String amount) {
+    return 'Credit $amount';
+  }
+
+  @override
+  String get custCreditHint => 'It pays their next debt by itself.';
+
+  @override
+  String get custListCredit => 'Credit';
 
   @override
   String get payNothing => 'This customer owes nothing.';

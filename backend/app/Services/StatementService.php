@@ -23,6 +23,8 @@ use Illuminate\Support\Collection;
  */
 class StatementService
 {
+    public function __construct(private readonly CustomerCreditService $credits) {}
+
     private const CAUSAL_ORDER = ['opening_debt' => 0, 'sale' => 0, 'payment' => 1, 'return' => 2, 'payment_reversal' => 3];
 
     /**
@@ -68,6 +70,9 @@ class StatementService
         $totalDebt = Money::add($sum('sale', 'debit'), $sum('opening_debt', 'debit'));
         $paid = Money::sub($sum('payment', 'credit'), $sum('payment_reversal', 'debit'));
         $returned = $sum('return', 'credit');
+        // Below zero the customer owes nothing and the shop holds this much for them.
+        $net = Money::sub(Money::sub($totalDebt, $paid), $returned);
+        $credit = $this->credits->balance($customer->store_id, $customer->id);
         $today = BusinessClock::forStore($customer->store)->now()->toDateString();
 
         $open = Debt::query()
@@ -81,11 +86,13 @@ class StatementService
             'total_debt' => $totalDebt,
             'paid' => $paid,
             'returned' => $returned,
-            'remaining' => Money::sub(Money::sub($totalDebt, $paid), $returned),
+            'remaining' => Money::maxZero(Money::add($net, $credit)),
+            'credit' => $credit,
             'overdue' => Money::sum((clone $open)->whereDate('due_date', '<', $today)->pluck('remaining_amount')),
             'open_debts_count' => (clone $open)->count(),
             'credit_limit' => $customer->credit_limit === null ? null : Money::of($customer->credit_limit),
-            'last_activity_at' => $events->last()['at']?->toISOString(),
+            // A customer added from the customers tab has no event yet: no last activity, not an error.
+            'last_activity_at' => ($events->last()['at'] ?? null)?->toISOString(),
         ];
     }
 
@@ -121,9 +128,12 @@ class StatementService
             ));
         }
 
+        // Money the customer paid, the extra kept as credit included. A payment from that credit is
+        // not listed: the money was counted when it came in, so the balance simply goes below zero.
         $payments = Payment::query()
             ->where('store_id', $customer->store_id)
             ->where('customer_id', $customer->id)
+            ->where('method', '<>', Payment::METHOD_CREDIT)
             ->with(['debt', 'creator', 'reverser'])
             ->get()
             ->groupBy(fn(Payment $payment) => $payment->payment_group_id ?? 'single_' . $payment->id);

@@ -13,7 +13,9 @@ use Illuminate\Support\Facades\DB;
 use App\Enums\InvoiceSource;
 use App\Http\Resources\InvoiceResource;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Services\AuditService;
+use App\Services\CustomerCreditService;
 use App\Services\DebtService;
 use App\Support\Money;
 use Illuminate\Validation\Rule;
@@ -23,6 +25,7 @@ class DebtController extends Controller
     public function __construct(
         private readonly AuditService $audit,
         private readonly DebtService $debts,
+        private readonly CustomerCreditService $credits,
     ) {}
 
     /**
@@ -112,6 +115,9 @@ class DebtController extends Controller
                 'amount' => $amount,
             ]);
 
+            // Credit the customer left with the shop pays the old debt first.
+            $this->credits->apply(request()->user(), $storeId, (int) $invoice->customer_id);
+
             return $invoice;
         });
 
@@ -194,7 +200,7 @@ class DebtController extends Controller
                 );
             }
 
-            if ($lockedDebt->payments()->exists()) {
+            if ($lockedDebt->payments()->where('method', '<>', Payment::METHOD_CREDIT)->exists()) {
                 abort(
                     422,
                     'لا يمكن تعديل الدين بعد تسجيل دفعات عليه.'
@@ -202,6 +208,8 @@ class DebtController extends Controller
             }
 
             if (array_key_exists('amount', $validated)) {
+                // What the credit paid goes back first; it pays the new amount again below.
+                $this->credits->release(request()->user(), $lockedDebt, 'تعديل الدين القديم: رجع لرصيد الزبون');
 
                 $newAmount = Money::of($validated['amount']);
 
@@ -231,6 +239,8 @@ class DebtController extends Controller
                     'new_amount' => $newAmount,
                 ]);
             }
+
+            $this->credits->apply(request()->user(), $lockedDebt->store_id, $lockedDebt->customer_id);
 
             return $lockedDebt->fresh()->load([
                 'invoice.customer',
@@ -270,7 +280,7 @@ class DebtController extends Controller
                 );
             }
 
-            if ($lockedDebt->payments()->exists()) {
+            if ($lockedDebt->payments()->where('method', '<>', Payment::METHOD_CREDIT)->exists()) {
                 abort(
                     422,
                     'لا يمكن حذف الدين لأنه يحتوي على دفعات مسجلة.'
@@ -288,6 +298,7 @@ class DebtController extends Controller
                 'amount' => Money::of($lockedDebt->amount),
             ]);
 
+            $this->credits->release(request()->user(), $lockedDebt, 'حذف الدين القديم: رجع لرصيد الزبون');
             $lockedDebt->forceDelete();
 
             /*
@@ -295,6 +306,9 @@ class DebtController extends Controller
          * cascadeOnDelete().
          */
             $invoice->delete();
+
+            // Credit given back pays any other open debt of the customer.
+            $this->credits->apply(request()->user(), $lockedDebt->store_id, $lockedDebt->customer_id);
         });
 
         return response()->json([

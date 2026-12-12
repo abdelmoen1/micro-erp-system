@@ -204,6 +204,8 @@ class _CustomerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final owes = customer.balance.isPositive;
+    // Paid beyond their debts: the row shows the credit the shop holds for them, in green.
+    final holdsCredit = !owes && customer.credit.isPositive;
     return InkWell(
       key: Key('customers.row.${customer.id}'),
       onTap: onTap,
@@ -226,17 +228,23 @@ class _CustomerRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 MoneyText(
-                  customer.balance.toApi(),
+                  (holdsCredit ? customer.credit : customer.balance).toApi(),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: owes ? StatusTone.debt.fg : HisbahColors.inkMuted,
+                    color: owes
+                        ? StatusTone.debt.fg
+                        : holdsCredit
+                        ? StatusTone.success.fg
+                        : HisbahColors.inkMuted,
                   ),
                 ),
                 if (!customer.isActive)
                   _Badge(text: t.custInactive, tone: StatusTone.voided)
                 else if (customer.overdue.isPositive)
-                  _Badge(text: t.custOverdue, tone: StatusTone.error),
+                  _Badge(text: t.custOverdue, tone: StatusTone.error)
+                else if (holdsCredit)
+                  _Badge(text: t.custListCredit, tone: StatusTone.success),
               ],
             ),
           ],

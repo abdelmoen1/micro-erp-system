@@ -26,19 +26,25 @@ String methodLabel(AppLocalizations t, String method) => switch (method) {
   'jawwal_pay' => t.methodJawwalPay,
   'palpay' => t.methodPalPay,
   'bank_of_palestine' => t.methodBankOfPalestine,
+  // Paid from the customer's credit (a later debt), not money taken in.
+  'credit' => t.methodCredit,
   _ => t.methodCash,
 };
 
 final _amountPattern = RegExp(r'^\d{1,8}(\.\d{1,2})?$');
 
 /// SCR-M-09 · record payment: full remaining pre-filled, another amount allowed, a summary before
-/// confirm (US-0705 AC2). One Idempotency-Key per payment, kept until the server answers, so a
+/// confirm (US-0705 AC2). More than is owed is accepted: the extra stays with the shop as the
+/// customer's credit and pays their next debt; a customer who owes nothing may leave money too. One Idempotency-Key per payment, kept until the server answers, so a
 /// retry after a timeout or a restart never records it twice (AC3).
 class RecordPaymentScreen extends ConsumerStatefulWidget {
-  const RecordPaymentScreen({super.key, required this.customer, required this.remaining});
+  const RecordPaymentScreen({super.key, required this.customer, required this.remaining, this.credit = Money.zero});
 
   final Customer customer;
   final Money remaining;
+
+  /// Credit the customer already holds; what they pay beyond [remaining] adds to it.
+  final Money credit;
 
   @override
   ConsumerState<RecordPaymentScreen> createState() => _RecordPaymentScreenState();
@@ -49,7 +55,7 @@ enum _Phase { form, busy, uncertain, done }
 class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
   final _amount = TextEditingController();
   late final _fullAmount = TextEditingController(text: widget.remaining.toApi());
-  bool _full = true;
+  late bool _full = widget.remaining.isPositive;
   String _method = paymentMethods.first;
 
   /// The store's account a transfer arrived on, picked like at checkout. Required for a transfer.
@@ -117,17 +123,19 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
     return money.isPositive ? money : null;
   }
 
+  /// The part of [value] beyond what is owed, meant as the customer's credit; null when none.
+  Money? _creditOf(Money value) => !_full && value > widget.remaining ? value - widget.remaining : null;
+
   String? _fieldError(AppLocalizations t) {
     if (_full || _amount.text.trim().isEmpty) return null;
     final value = _value;
     if (value == null) return t.payInvalid;
-    if (value > widget.remaining) return t.payTooMuch(formatShekel(widget.remaining.toApi()));
     return null;
   }
 
   Future<void> _submit(AppLocalizations t) async {
     final value = _value;
-    if (value == null || value > widget.remaining) return;
+    if (value == null) return;
     // A transfer is never recorded without the account it arrived on: the picker opens first.
     if (_method != 'cash' && _accountId == null && _phase != _Phase.uncertain) {
       setState(() => _accountMissing = true);
@@ -156,6 +164,7 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
             idempotencyKey: key,
             amount: _full ? null : value,
             receivingAccountId: _accountId,
+            credit: _creditOf(value),
           );
       await keys.complete(_operationId);
       if (!mounted) return;
@@ -200,8 +209,10 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
         idempotencyKey: key,
         amount: value,
         remainingBefore: widget.remaining,
+        creditBefore: widget.credit,
         sendAmount: sendAmount,
         receivingAccountId: _accountId,
+        credit: _creditOf(value),
       );
       await ref.read(idempotencyKeyStoreProvider).complete(_operationId);
       await ref.read(syncEngineProvider.notifier).enqueued();
@@ -254,9 +265,17 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
         EntranceFade(
           delay: const Duration(milliseconds: 250),
           child: Text(
-            t.payDoneRemaining(widget.customer.name, formatShekel(receipt.remainingAfter.toApi())),
+            // Paid beyond the debts: what the shop now holds for them, not «owes 0».
+            receipt.creditAfter.isPositive
+                ? t.payDoneCredit(widget.customer.name, formatShekel(receipt.creditAfter.toApi()))
+                : t.payDoneRemaining(widget.customer.name, formatShekel(receipt.remainingAfter.toApi())),
+            key: const Key('payment.doneBalance'),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: HisbahColors.inkMuted, fontSize: 15),
+            style: TextStyle(
+              color: receipt.creditAfter.isPositive ? StatusTone.success.fg : HisbahColors.inkMuted,
+              fontSize: 15,
+              fontWeight: receipt.creditAfter.isPositive ? FontWeight.w700 : FontWeight.w400,
+            ),
           ),
         ),
         if (_accountId != null) ...[
@@ -292,9 +311,13 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
 
   Widget _form(AppLocalizations t) {
     final value = _value;
-    final valid = value != null && value <= widget.remaining;
+    final valid = value != null;
     final busy = _phase == _Phase.busy;
-    final after = valid ? formatShekel((widget.remaining - value).toApi()) : '—';
+    final owes = widget.remaining.isPositive;
+    // Beyond what is owed: kept as the customer's credit.
+    final extra = valid && value > widget.remaining ? value - widget.remaining : Money.zero;
+    final after = valid ? formatShekel((extra.isPositive ? Money.zero : widget.remaining - value).toApi()) : '—';
+    final creditAfter = widget.credit + extra;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -313,21 +336,24 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
               ],
               GroupLabel(t.payAmount),
               const SizedBox(height: 8),
-              OptionRow(
-                children: [
-                  OptionButton(
-                    label: t.payFull,
-                    selected: _full,
-                    onTap: busy ? null : () => setState(() => _full = true),
-                  ),
-                  OptionButton(
-                    label: t.payOther,
-                    selected: !_full,
-                    onTap: busy ? null : () => setState(() => _full = false),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
+              // Owing nothing, there is no «whole balance» to pick: the amount is typed.
+              if (owes) ...[
+                OptionRow(
+                  children: [
+                    OptionButton(
+                      label: t.payFull,
+                      selected: _full,
+                      onTap: busy ? null : () => setState(() => _full = true),
+                    ),
+                    OptionButton(
+                      label: t.payOther,
+                      selected: !_full,
+                      onTap: busy ? null : () => setState(() => _full = false),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
               TextField(
                 key: const Key('payment.amount'),
                 controller: _full ? _fullAmount : _amount,
@@ -349,8 +375,23 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                t.payRemainingNote(formatShekel(widget.remaining.toApi())),
+                owes ? t.payRemainingNote(formatShekel(widget.remaining.toApi())) : t.payNoDebtNote,
                 style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted),
+              ),
+              // Typed more than is owed: say plainly where the extra goes before it is confirmed.
+              FadeSwitcher(
+                size: true,
+                child: owes && extra.isPositive
+                    ? Padding(
+                        key: const ValueKey('payment.creditNote'),
+                        padding: const EdgeInsets.only(top: 10),
+                        child: ToneCard(
+                          tone: StatusTone.success,
+                          icon: Icons.savings_outlined,
+                          title: t.payCreditNote(formatShekel(extra.toApi())),
+                        ),
+                      )
+                    : const SizedBox(width: double.infinity),
               ),
               const SizedBox(height: 16),
               GroupLabel(t.payMethod),
@@ -420,11 +461,19 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
                       _SumRow(label: t.payThis, value: valid ? '−${formatShekel(value.toApi())}' : '—'),
                       const Divider(color: HisbahColors.border),
                       _SumRow(label: t.payAfter, value: after, strong: true),
+                      if (creditAfter.isPositive)
+                        _SumRow(
+                          key: const Key('payment.creditAfter'),
+                          label: t.payCreditAfter,
+                          value: formatShekel(creditAfter.toApi()),
+                          strong: true,
+                          color: StatusTone.success.fg,
+                        ),
                     ],
                   ),
                 ),
               ),
-              if (!_full) ...[
+              if (!_full && owes) ...[
                 const SizedBox(height: 8),
                 Text(t.payOldestFirst, style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted)),
               ],
@@ -523,11 +572,14 @@ class AccountSlot extends StatelessWidget {
 }
 
 class _SumRow extends StatelessWidget {
-  const _SumRow({required this.label, required this.value, this.strong = false});
+  const _SumRow({super.key, required this.label, required this.value, this.strong = false, this.color});
 
   final String label;
   final String value;
   final bool strong;
+
+  /// The figure's colour when strong; the debt colour by default.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -541,7 +593,7 @@ class _SumRow extends StatelessWidget {
           value,
           style: TextStyle(
             fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-            color: strong ? StatusTone.debt.fg : null,
+            color: strong ? (color ?? StatusTone.debt.fg) : null,
           ),
         ),
       ],
