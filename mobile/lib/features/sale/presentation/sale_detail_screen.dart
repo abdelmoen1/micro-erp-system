@@ -50,6 +50,8 @@ class SaleDetailScreen extends ConsumerWidget {
         ],
         owed: sale.openDebt,
         owedLabel: t.docToDebt,
+        credit: sale.creditPaid,
+        creditLabel: t.docToCredit,
         refundLabel: t.docRefunded,
         flagLabel: t.retDamaged,
         submit: (lines, reason) async {

@@ -1941,6 +1941,7 @@
   "docForInvoice": "عن الفاتورة",
   "docReturned": "المرتجعات",
   "docToDebt": "يُخصم من الدين",
+  "docToCredit": "يرجع لرصيد الزبون",
   "docToBalance": "يُخصم من حساب المورد",
   "docRefunded": "يُعاد للزبون نقداً",
   "docRefundFromSupplier": "يردّه المورد نقداً",
@@ -2312,6 +2313,17 @@
   "cancelSaleReturnStock": "تخرج الأصناف المرتجعة من المخزون مرة أخرى.",
   "cancelSaleReturnDebt": "يعود {amount} على دين {name}.",
   "@cancelSaleReturnDebt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelSaleReturnCredit": "يُسحب {amount} من رصيد {name}، وإن لم يكفِ عاد على دينه.",
+  "@cancelSaleReturnCredit": {
     "placeholders": {
       "amount": {
         "type": "String"

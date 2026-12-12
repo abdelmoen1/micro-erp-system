@@ -25,6 +25,7 @@ class SaleReturnRecord {
     required this.reason,
     required this.at,
     required this.lines,
+    this.toCredit = Money.zero,
     this.customerName,
     this.by,
     this.voidedAt,
@@ -36,6 +37,7 @@ class SaleReturnRecord {
     invoiceId: (json['invoice_id'] as num).toInt(),
     total: Money.parse(json['total_amount'] as String? ?? '0'),
     toDebt: Money.parse(json['debt_reduction'] as String? ?? '0'),
+    toCredit: Money.parse(json['credit_restored'] as String? ?? '0'),
     refund: Money.parse(json['refund_amount'] as String? ?? '0'),
     reason: json['reason'] as String? ?? '',
     at: _time(json['created_at']),
@@ -59,6 +61,9 @@ class SaleReturnRecord {
   final int invoiceId;
   final Money total;
   final Money toDebt;
+
+  /// The customer's credit had paid it: this part went back to the credit, not out of the till.
+  final Money toCredit;
   final Money refund;
   final String reason;
   final DateTime at;

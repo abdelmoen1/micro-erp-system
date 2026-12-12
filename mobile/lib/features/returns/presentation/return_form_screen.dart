@@ -33,6 +33,8 @@ class ReturnFormScreen extends StatefulWidget {
     required this.refundLabel,
     required this.flagLabel,
     required this.submit,
+    this.credit = Money.zero,
+    this.creditLabel,
   });
 
   final String title;
@@ -42,6 +44,10 @@ class ReturnFormScreen extends StatefulWidget {
   final Money owed;
   final String owedLabel;
   final String refundLabel;
+
+  /// A sale the customer's credit paid: after the debt, this much goes back to the credit.
+  final Money credit;
+  final String? creditLabel;
   final String flagLabel;
   final Future<PrintDocument> Function(List<ReturnChoice> lines, String reason) submit;
 
@@ -187,6 +193,8 @@ class _ReturnFormScreenState extends State<ReturnFormScreen> {
     final t = AppLocalizations.of(context);
     final value = _value;
     final toOwed = value > widget.owed ? widget.owed : value;
+    final beyond = value - toOwed;
+    final toCredit = beyond > widget.credit ? widget.credit : beyond;
     final reasons = [t.retReasonDamaged, t.retReasonExpired, t.retReasonWrong, t.retReasonDispute];
     final saved = _saved != null;
 
@@ -263,7 +271,9 @@ class _ReturnFormScreenState extends State<ReturnFormScreen> {
                         children: [
                           _sum(t.retValue, value),
                           _sum(widget.owedLabel, toOwed),
-                          _sum(widget.refundLabel, value - toOwed, strong: true),
+                          if (widget.credit.isPositive && widget.creditLabel != null)
+                            _sum(widget.creditLabel!, toCredit),
+                          _sum(widget.refundLabel, beyond - toCredit, strong: true),
                         ],
                       ),
                     ),

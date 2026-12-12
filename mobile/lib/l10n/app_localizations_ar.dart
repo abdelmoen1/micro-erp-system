@@ -3309,6 +3309,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get docToDebt => 'يُخصم من الدين';
 
   @override
+  String get docToCredit => 'يرجع لرصيد الزبون';
+
+  @override
   String get docToBalance => 'يُخصم من حساب المورد';
 
   @override
@@ -3733,6 +3736,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String cancelSaleReturnDebt(String amount, String name) {
     return 'يعود $amount على دين $name.';
+  }
+
+  @override
+  String cancelSaleReturnCredit(String amount, String name) {
+    return 'يُسحب $amount من رصيد $name، وإن لم يكفِ عاد على دينه.';
   }
 
   @override

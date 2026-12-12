@@ -3337,6 +3337,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get docToDebt => 'Off the debt';
 
   @override
+  String get docToCredit => 'Back to the customer\'s credit';
+
+  @override
   String get docToBalance => 'Off the supplier balance';
 
   @override
@@ -3766,6 +3769,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String cancelSaleReturnDebt(String amount, String name) {
     return '$amount goes back on $name\'s debt.';
+  }
+
+  @override
+  String cancelSaleReturnCredit(String amount, String name) {
+    return '$amount comes back out of $name\'s credit, or onto their debt if the credit is short.';
   }
 
   @override

@@ -107,6 +107,7 @@ PrintDocument saleReturnDocument(AppLocalizations t, SaleReturnRecord r, AppUser
   totals: [
     PrintTotal(t.totalWord, shekel(r.total), strong: true),
     if (r.toDebt.isPositive) PrintTotal(t.docToDebt, shekel(r.toDebt)),
+    if (r.toCredit.isPositive) PrintTotal(t.docToCredit, shekel(r.toCredit)),
     if (r.refund.isPositive) PrintTotal(t.docRefunded, shekel(r.refund)),
   ],
   note: t.docReason(r.reason),

@@ -273,6 +273,29 @@ void main() {
       expect(find.text('طباعة'), findsOneWidget);
     });
 
+    testWidgets('a return on a sale the credit paid: the preview sends that part back to the credit', (tester) async {
+      // 30 on credit: the customer's credit paid 20 of it, 10 is still owed.
+      api.on('GET /sales/40', FakeResponse(200, {
+        'data': {
+          ...saleJson(paid: '0.00'),
+          'debt_amount': '30.00',
+          'payment_method': null,
+          'customer': {'id': 4, 'name': 'أبو محمد', 'phone': '0599123456'},
+          'debt': {'id': 2, 'status': 'partially_paid', 'remaining_amount': '10.00', 'credit_paid': '20.00'},
+        },
+      }));
+      await pumpApp(tester);
+      await tap(tester, find.byKey(const Key('home.invoice.40')));
+      await tap(tester, find.byKey(const Key('saleDetail.return')));
+      await tester.enterText(find.byKey(const Key('return.quantity.9')), '2');
+      await tester.pumpAndSettle();
+
+      expect(find.text('يرجع لرصيد الزبون'), findsOneWidget);
+      expect(find.text('₪ 10.00'), findsWidgets, reason: 'off the debt');
+      expect(find.text('₪ 20.00'), findsWidgets, reason: 'back to the credit');
+      expect(find.text('₪ 0.00'), findsWidgets, reason: 'no cash out of the till');
+    });
+
     testWidgets('an employee can print an invoice but not take goods back', (tester) async {
       await pumpApp(tester, role: 'employee');
       await tap(tester, find.byKey(const Key('nav.home')));

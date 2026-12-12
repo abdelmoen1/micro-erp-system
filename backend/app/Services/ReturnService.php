@@ -7,6 +7,7 @@ use App\Exceptions\ApiException;
 use App\Models\Debt;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\SaleReturn;
 use App\Models\StockMovement;
@@ -30,6 +31,7 @@ class ReturnService
         private readonly StockService $stock,
         private readonly DebtLedger $ledger,
         private readonly AuditService $audit,
+        private readonly CustomerCreditService $credits,
     ) {}
 
     /**
@@ -61,9 +63,16 @@ class ReturnService
             $priced = $this->priceLines($items, $lines);
 
             $value = $this->afterDiscount($locked, Money::sum(array_column($priced, 'total')));
-            $debtOpen = $debt && $debt->status !== Debt::STATUS_CANCELLED ? Money::of($debt->remaining_amount) : '0.00';
+            $debtLive = $debt && $debt->status !== Debt::STATUS_CANCELLED;
+            $debtOpen = $debtLive ? Money::of($debt->remaining_amount) : '0.00';
             $toDebt = Money::compare($value, $debtOpen) <= 0 ? $value : $debtOpen;
-            $refund = Money::sub($value, $toDebt);
+            // What the customer's credit paid on this sale goes back to the credit before any cash.
+            $creditPaid = $debtLive
+                ? Money::sum($debt->payments()->where('is_reversed', false)->where('method', Payment::METHOD_CREDIT)->pluck('amount'))
+                : '0.00';
+            $beyond = Money::sub($value, $toDebt);
+            $toCredit = Money::compare($beyond, $creditPaid) <= 0 ? $beyond : $creditPaid;
+            $refund = Money::sub($beyond, $toCredit);
 
             $return = SaleReturn::create([
                 'store_id' => $actor->store_id,
@@ -71,6 +80,7 @@ class ReturnService
                 'customer_id' => $locked->customer_id,
                 'total_amount' => $value,
                 'debt_reduction' => $toDebt,
+                'credit_restored' => $toCredit,
                 'refund_amount' => $refund,
                 'reason' => $reason,
                 'created_by' => $actor->id,
@@ -112,16 +122,28 @@ class ReturnService
                 }
             }
 
-            if ($debt && Money::isPositive($toDebt)) {
-                $debt->return_credit = Money::add($debt->return_credit, $toDebt);
+            if (Money::isPositive($toCredit)) {
+                // The credit's payments on this debt go back to the credit; the goods then lower the
+                // debt by what is owed plus what the credit paid, and the credit pays what is left.
+                $this->credits->release($actor, $debt, 'مرتجع: رجع لرصيد الزبون');
+            }
+
+            $credited = Money::add($toDebt, $toCredit);
+            if ($debt && Money::isPositive($credited)) {
+                $debt->return_credit = Money::add($debt->return_credit, $credited);
                 $debt->save();
                 $this->ledger->recalculate($debt);
+            }
+
+            if (Money::isPositive($toCredit)) {
+                $this->credits->apply($actor, $debt->store_id, $debt->customer_id);
             }
 
             $this->audit->record('sale.returned', $locked, [
                 'sale_return_id' => $return->id,
                 'total_amount' => $value,
                 'debt_reduction' => $toDebt,
+                'credit_restored' => $toCredit,
                 'refund_amount' => $refund,
                 'reason' => $reason,
                 'lines' => array_map(fn($line) => [
@@ -169,7 +191,8 @@ class ReturnService
             }
 
             $debt = Debt::query()->where('invoice_id', $invoice->id)->lockForUpdate()->first();
-            $reduction = Money::of($locked->debt_reduction);
+            // Off the debt plus back to the credit: both were put on the debt's return credit.
+            $reduction = Money::add($locked->debt_reduction, $locked->credit_restored);
 
             if (Money::isPositive($reduction) && (!$debt || $debt->status === Debt::STATUS_CANCELLED)) {
                 throw ApiException::conflict('RETURN_NOT_VOIDABLE', 'دين الفاتورة لم يعد قائمًا، فلا يمكن إعادة المبلغ إليه.');
@@ -193,6 +216,8 @@ class ReturnService
                 $debt->return_credit = Money::maxZero(Money::sub($debt->return_credit, $reduction));
                 $debt->save();
                 $this->ledger->recalculate($debt);
+                // The reopened debt is paid again from whatever credit the customer has.
+                $this->credits->apply($actor, $debt->store_id, $debt->customer_id);
             }
 
             $locked->markVoided($actor, $reason);
@@ -203,6 +228,7 @@ class ReturnService
                 'reason' => $reason,
                 'total_amount' => Money::of($locked->total_amount),
                 'debt_restored' => $reduction,
+                'credit_taken_back' => Money::of($locked->credit_restored),
                 // Cash paid back at the return: the customer owes it back to the till.
                 'refund_to_collect' => Money::of($locked->refund_amount),
                 'stock_taken_back' => $taken,

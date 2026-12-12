@@ -166,11 +166,14 @@ class StatementService
         foreach ($returns as $return) {
             // Like a voided sale: a cancelled return stays in the list with no effect on the balance.
             $voided = $return->isVoided();
-            $events->push($this->event($return->created_at, 'return', '0.00', $voided ? '0.00' : Money::of($return->debt_reduction), [
+            // Off the debt, and back to the credit when the credit had paid it: both lower the balance.
+            $credited = Money::add($return->debt_reduction, $return->credit_restored);
+            $events->push($this->event($return->created_at, 'return', '0.00', $voided ? '0.00' : $credited, [
                 'sale_return_id' => $return->id,
                 'invoice_id' => $return->invoice_id,
                 'total_amount' => Money::of($return->total_amount),
                 'refund_amount' => Money::of($return->refund_amount),
+                'credit_restored' => Money::of($return->credit_restored),
                 'reason' => $return->reason,
                 'voided' => $voided,
                 'void_reason' => $return->void_reason,
