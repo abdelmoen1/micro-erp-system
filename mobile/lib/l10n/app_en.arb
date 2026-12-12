@@ -104,6 +104,7 @@
   "sessionExpired": "Your session has expired. Sign in to continue.",
   "accountInactive": "This account is deactivated. Ask the shop owner to reactivate it.",
   "storeRequired": "This account has no shop. Contact support to link it to a shop.",
+  "platformAdminOnWeb": "This is the platform admin account and has no shop. Open the platform admin dashboard on the Hisbah website from a computer.",
   "forbidden": "You are not allowed to do this.",
   "tabHome": "Home",
   "tabPos": "Sell",

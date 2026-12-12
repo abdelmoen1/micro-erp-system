@@ -100,6 +100,51 @@ void main() {
     expect(api.requests.single.headers.containsKey('Authorization'), isFalse);
   });
 
+  group('the platform owner without a shop', () {
+    Map<String, dynamic> platformOnly() => {
+      ...userJson(),
+      'name': 'إدارة حسبة',
+      'is_platform_admin': true,
+      'store_id': null,
+      'store': null,
+    };
+
+    test('signing in ends the session and points to the website', () async {
+      final c = container();
+      await settled(c);
+      api.on('POST /login', FakeResponse(200, {'message': 'ok', 'user': platformOnly(), 'token': '9|admin'}));
+      api.on('POST /logout', const FakeResponse(200, {'message': 'ok'}));
+
+      await c.read(sessionProvider.notifier).login('0592288354', 'pw');
+
+      final state = c.read(sessionProvider);
+      expect(state, isA<AccountBlocked>());
+      expect((state as AccountBlocked).platformAdmin, isTrue);
+      expect(api.requestsTo('POST /logout'), hasLength(1), reason: 'The token is revoked, not left on the phone.');
+      expect(disk.values.containsKey(AuthRepository.tokenKey), isFalse);
+    });
+
+    test('a phone already signed in to that account is signed out at launch', () async {
+      disk.values[AuthRepository.tokenKey] = 'tok';
+      api.on('GET /me', FakeResponse(200, {'user': platformOnly()}));
+      api.on('POST /logout', const FakeResponse(200, {'message': 'ok'}));
+
+      final state = await settled(container());
+      expect((state as AccountBlocked).platformAdmin, isTrue);
+      expect(disk.values.containsKey(AuthRepository.tokenKey), isFalse);
+    });
+
+    test('a platform admin who still has a shop opens it as before', () async {
+      final c = container();
+      await settled(c);
+      api.on('POST /login', FakeResponse(200, {'message': 'ok', 'user': {...userJson(), 'is_platform_admin': true}, 'token': '9|admin'}));
+
+      await c.read(sessionProvider.notifier).login('0592288354', 'pw');
+
+      expect(c.read(sessionProvider), isA<SignedIn>());
+    });
+  });
+
   test('wrong password is rethrown for the screen and changes nothing', () async {
     final c = container();
     await settled(c);

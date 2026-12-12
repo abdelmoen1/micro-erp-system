@@ -26,6 +26,7 @@ class AppUser {
     this.subscriptionState,
     this.trialEndsAt,
     this.isGuest = false,
+    this.isPlatformAdmin = false,
   });
 
   factory AppUser.fromJson(Map<String, dynamic> json) {
@@ -45,6 +46,7 @@ class AppUser {
       subscriptionState: store['subscription_state'] as String?,
       trialEndsAt: DateTime.tryParse(store['trial_ends_at'] as String? ?? ''),
       isGuest: store['is_demo'] as bool? ?? false,
+      isPlatformAdmin: json['is_platform_admin'] as bool? ?? false,
     );
   }
 
@@ -73,6 +75,12 @@ class AppUser {
   /// when the guest leaves or after three days; staff, sign-in settings and the subscription wait.
   final bool isGuest;
 
+  /// The platform owner (Hisbah's own account). Without a shop of their own they work only in the
+  /// website's /admin pages, so the app does not open for them.
+  final bool isPlatformAdmin;
+
+  bool get isPlatformOnly => isPlatformAdmin && storeId == null;
+
   /// D-26 / D-06: only an owner or manager may override a credit limit or void a sale.
   bool get canOverride => role != UserRole.employee;
 
@@ -82,6 +90,7 @@ class AppUser {
     'phone': phone,
     'role': role.name,
     'store_id': storeId,
+    'is_platform_admin': isPlatformAdmin,
     'store': {
       'name': storeName,
       'timezone': storeTimezone,

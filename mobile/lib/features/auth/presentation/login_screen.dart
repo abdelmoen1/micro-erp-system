@@ -143,7 +143,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       null when blocked != null => MessageBanner(
         icon: Icons.block,
         tone: StatusTone.voided,
-        text: blocked.storeSuspended
+        text: blocked.platformAdmin
+            ? t.platformAdminOnWeb
+            : blocked.storeSuspended
             ? t.storeSuspended
             : blocked.storeMissing
             ? t.storeRequired

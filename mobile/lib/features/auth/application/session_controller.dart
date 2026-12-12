@@ -46,9 +46,12 @@ final class SubscriptionLapsed extends SessionState {
 /// 403 USER_INACTIVE, STORE_REQUIRED or STORE_SUSPENDED: shown on the login screen until another
 /// account signs in.
 final class AccountBlocked extends SessionState {
-  const AccountBlocked({required this.storeMissing, this.storeSuspended = false});
+  const AccountBlocked({required this.storeMissing, this.storeSuspended = false, this.platformAdmin = false});
 
   final bool storeMissing;
+
+  /// The platform owner's account, which has no shop: its place is the website's admin pages.
+  final bool platformAdmin;
 
   /// The platform admin suspended the store (not the user's own account).
   final bool storeSuspended;
@@ -66,6 +69,14 @@ class SessionController extends Notifier<SessionState> {
   /// SignedIn, or the renewal screen when the server says the store has no access.
   SessionState _signedIn(AppUser user) => user.hasAccess ? SignedIn(user) : SubscriptionLapsed(user);
 
+  /// Like [_signedIn], except for the platform owner without a shop: the app has nothing to open
+  /// for them, so the session ends here (token revoked) and the login screen points to the website.
+  Future<SessionState> _open(AppUser user) async {
+    if (!user.isPlatformOnly) return _signedIn(user);
+    await ref.read(authRepositoryProvider).logout();
+    return const AccountBlocked(storeMissing: true, platformAdmin: true);
+  }
+
   Future<void> _restore() async {
     final repo = ref.read(authRepositoryProvider);
     if (await repo.readToken() == null) {
@@ -73,7 +84,7 @@ class SessionController extends Notifier<SessionState> {
       return;
     }
     try {
-      state = _signedIn(await repo.me());
+      state = await _open(await repo.me());
     } on Unauthenticated {
       // A guest's sample store ends after a few days: back to the start, not «session expired».
       final guest = (await repo.cachedUser())?.isGuest ?? false;
@@ -90,7 +101,7 @@ class SessionController extends Notifier<SessionState> {
     } on ApiFailure {
       // Server unreachable: start offline with the cached user if there is one.
       final cached = await repo.cachedUser();
-      state = cached != null ? _signedIn(cached) : const SignedOut();
+      state = cached != null ? await _open(cached) : const SignedOut();
     }
   }
 
@@ -100,7 +111,7 @@ class SessionController extends Notifier<SessionState> {
   Future<void> login(String login, String password) async {
     final repo = ref.read(authRepositoryProvider);
     try {
-      state = _signedIn(await repo.login(login.trim(), password));
+      state = await _open(await repo.login(login.trim(), password));
     } on UserInactive {
       state = const AccountBlocked(storeMissing: false);
       rethrow;
@@ -142,7 +153,7 @@ class SessionController extends Notifier<SessionState> {
 
   /// GET /me again after the store changed (name, phone, address shown on receipts).
   Future<void> reloadUser() async {
-    state = _signedIn(await ref.read(authRepositoryProvider).me());
+    state = await _open(await ref.read(authRepositoryProvider).me());
   }
 
   Future<void> logout() async {

@@ -311,6 +311,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الحساب غير مرتبط بمتجر. تواصل مع الدعم لربط حسابك بمتجر.';
 
   @override
+  String get platformAdminOnWeb =>
+      'هذا حساب إدارة المنصة، وليس له متجر. افتح لوحة إدارة المنصة من موقع حسبة على الحاسوب.';
+
+  @override
   String get forbidden => 'ليس لديك صلاحية لهذا الإجراء.';
 
   @override

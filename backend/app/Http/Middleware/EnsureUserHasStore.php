@@ -15,7 +15,15 @@ class EnsureUserHasStore
         $user = $request->user();
 
         if (!$user || !$user->store_id) {
-            throw new ApiException(403, 'STORE_REQUIRED', 'المستخدم غير مرتبط بمتجر');
+            // The platform owner has no shop: only the session itself (who am I, sign out) is open
+            // here. Everything they manage is under /admin.
+            if ($user?->isPlatformAdmin() && $request->is('api/v1/me', 'api/v1/logout')) {
+                return $next($request);
+            }
+
+            throw $user?->isPlatformAdmin()
+                ? new ApiException(403, 'STORE_REQUIRED', 'حساب إدارة المنصة بلا متجر. افتح لوحة إدارة المنصة من موقع حسبة.')
+                : new ApiException(403, 'STORE_REQUIRED', 'المستخدم غير مرتبط بمتجر');
         }
 
         // A suspended store is closed to every member, platform admins included; tokens are kept

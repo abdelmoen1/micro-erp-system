@@ -662,6 +662,12 @@ abstract class AppLocalizations {
   /// **'الحساب غير مرتبط بمتجر. تواصل مع الدعم لربط حسابك بمتجر.'**
   String get storeRequired;
 
+  /// No description provided for @platformAdminOnWeb.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا حساب إدارة المنصة، وليس له متجر. افتح لوحة إدارة المنصة من موقع حسبة على الحاسوب.'**
+  String get platformAdminOnWeb;
+
   /// No description provided for @forbidden.
   ///
   /// In ar, this message translates to:
