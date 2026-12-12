@@ -174,8 +174,9 @@ class ProductService
             'updated_at' => now(),
         ]);
 
-        // A locking read sees the winner's committed row even under repeatable read.
-        return CatalogProduct::query()->where('barcode', $barcode)->sharedLock()->sole();
+        // A locking read sees the winner's committed row even under repeatable read. FOR UPDATE, not
+        // LOCK IN SHARE MODE: TiDB (MySQL-compatible) rejects the shared form unless noop functions are on.
+        return CatalogProduct::query()->where('barcode', $barcode)->lockForUpdate()->sole();
     }
 
     /**
