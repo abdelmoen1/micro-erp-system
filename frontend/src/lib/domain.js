@@ -2,8 +2,17 @@
 
 export const roleOf = (user) => user?.role ?? "employee";
 
-/** Where a store user lands after signing in: the renewal screen once the trial / subscription has ended. */
-export const landingPath = (user) => (user?.store?.has_access === false ? "/subscription-expired" : "/dashboard");
+/** The platform owner without a shop of their own: only the /admin pages are theirs. */
+export const isPlatformOnly = (user) => Boolean(user?.is_platform_admin && !user?.store);
+
+/**
+ * Where an account lands after signing in: the platform owner in /admin, a store user on the
+ * dashboard, or the renewal screen once the trial / subscription has ended.
+ */
+export const landingPath = (user) => {
+  if (isPlatformOnly(user)) return "/admin";
+  return user?.store?.has_access === false ? "/subscription-expired" : "/dashboard";
+};
 export const canManage = (user) => ["owner", "manager"].includes(roleOf(user));
 
 // PalPay first and selected by default; cash last.

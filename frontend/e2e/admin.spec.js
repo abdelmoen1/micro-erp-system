@@ -63,6 +63,28 @@ test("signed out, /admin goes to the admin sign-in, and the platform admin lands
   expect(await page.evaluate(() => localStorage.getItem("token"))).toBe("9|admin-token");
 });
 
+test("the platform admin without a shop lands on /admin from the store sign-in, and store pages send them back", async ({ page }) => {
+  const platformOnly = { ...admin, store: null, store_id: null };
+  await page.route("**/api/v1/auth/options", (r) => r.fulfill({ json: { data: { otp: false } } }));
+  await page.route("**/api/v1/login", (r) => r.fulfill({ json: { message: "ok", user: platformOnly, token: "9|admin-token" } }));
+  await page.route("**/api/v1/admin/support-tickets**", (r) => r.fulfill({ json: { data: [], meta: { ...meta, total: 0, open_count: 0 } } }));
+  await page.route("**/api/v1/admin/overview", (r) => r.fulfill({ json: { data: overview } }));
+  await page.route(/\/api\/v1\/admin\/stores(\?.*)?$/, (r) => r.fulfill({ json: { data: [store], meta } }));
+
+  await page.goto("/login");
+  await page.getByLabel("رقم الجوال").fill("0592288354");
+  await page.getByLabel("كلمة المرور", { exact: true }).fill("not-a-real-password");
+  await page.getByRole("button", { name: "تسجيل الدخول", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: "المتاجر" })).toBeVisible();
+  // No shop: no way back to one.
+  await expect(page.getByRole("link", { name: "العودة إلى متجري" })).toHaveCount(0);
+
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/admin$/);
+});
+
 test("a store account is refused on the admin sign-in and signed out again", async ({ page }) => {
   let loggedOut = false;
   await page.route("**/api/v1/login", (r) => r.fulfill({ json: { message: "ok", user: owner, token: "3|store-token" } }));

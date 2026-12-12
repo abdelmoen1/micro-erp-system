@@ -315,6 +315,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account has no shop. Contact support to link it to a shop.';
 
   @override
+  String get platformAdminOnWeb =>
+      'This is the platform admin account and has no shop. Open the platform admin dashboard on the Hisbah website from a computer.';
+
+  @override
   String get forbidden => 'You are not allowed to do this.';
 
   @override

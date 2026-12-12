@@ -3,11 +3,14 @@
 # which promotes an existing user: no account or password is ever created.
 #   powershell -ExecutionPolicy Bypass -File backend\tool\deploy\platform_admin_aiven.ps1 -Email you@example.com
 #   powershell -ExecutionPolicy Bypass -File backend\tool\deploy\platform_admin_aiven.ps1 -Email you@example.com -Revoke
+#   ... -Email 0592288354 -LeaveStore   (the admin keeps no shop; needs migration 2026_12_12_000001 first)
+# -Email takes the account's mobile number since sign-in became phone-only.
 # Safety: same checks as migrate_new_aiven_db.ps1 (Aiven host, free plan, the app's own DB user, TLS), and it
 # stops if the platform-admin migration has not run yet. Credentials stay in this process; nothing secret is printed.
 param(
     [Parameter(Mandatory = $true)][string]$Email,
     [switch]$Revoke,
+    [switch]$LeaveStore,
     [string]$ServiceName = 'mysql-1f5745b1',
     [string]$AppUser = 'hisbah_app'
 )
@@ -50,7 +53,12 @@ try {
     if ($pending -match '2026_10_24_000002_add_platform_admin_and_store_access') {
         throw 'The platform-admin migration has not run on this database yet. Run the migration first.'
     }
-    if ($Revoke) {
+    if ($LeaveStore -and $pending -match '2026_12_12_000001_allow_platform_admin_without_store') {
+        throw 'Migration 2026_12_12_000001 (platform admin without a store) has not run on this database yet.'
+    }
+    if ($LeaveStore) {
+        php artisan hisbah:platform-admin $Email --leave-store --no-interaction
+    } elseif ($Revoke) {
         php artisan hisbah:platform-admin $Email --revoke --no-interaction
     } else {
         php artisan hisbah:platform-admin $Email --no-interaction

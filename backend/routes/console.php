@@ -101,7 +101,9 @@ Artisan::command('hisbah:verify-debts', function () {
 
 // Platform owner dashboard: the only way to grant or revoke platform admin. It promotes an existing
 // account (no account or password is ever created here), so run it on the server after signing up.
-Artisan::command('hisbah:platform-admin {phone : Mobile number of an existing account} {--revoke : Remove platform admin instead}', function () {
+// --leave-store: the platform owner keeps only the /admin pages. Their account leaves its shop (the
+// shop itself stays, with its data, until it is deleted from /admin) and signs in again everywhere.
+Artisan::command('hisbah:platform-admin {phone : Mobile number of an existing account} {--revoke : Remove platform admin instead} {--leave-store : The platform admin keeps no shop of their own}', function () {
     $phone = \App\Support\PhoneNumber::normalize($this->argument('phone'));
     $user = $phone ? User::where('phone', $phone)->first() : null;
 
@@ -112,6 +114,19 @@ Artisan::command('hisbah:platform-admin {phone : Mobile number of an existing ac
     }
 
     $grant = !$this->option('revoke');
+    $leaveStore = (bool) $this->option('leave-store');
+
+    if (!$grant && $leaveStore) {
+        $this->error('--leave-store is for a platform admin; it cannot be combined with --revoke.');
+
+        return 1;
+    }
+
+    if (!$grant && $user->store_id === null) {
+        $this->error('This account has no store: revoking platform admin would leave it with nothing to open.');
+
+        return 1;
+    }
 
     if ($grant && !$user->isActive()) {
         $this->error('The account is deactivated; reactivate it before granting platform admin.');
@@ -119,15 +134,33 @@ Artisan::command('hisbah:platform-admin {phone : Mobile number of an existing ac
         return 1;
     }
 
-    $user->forceFill(['is_platform_admin' => $grant])->save();
+    $store = $leaveStore ? $user->store : null;
+    if ($store && $store->users()->whereKeyNot($user->id)->exists()) {
+        $this->error("Store #{$store->id} has other accounts. Remove them (or transfer the store) before the platform admin leaves it.");
 
-    if (!$grant) {
-        // Revocation takes effect at once on every device.
-        $user->tokens()->delete();
+        return 1;
     }
 
-    Log::notice($grant ? 'Platform admin granted.' : 'Platform admin revoked.', ['user_id' => $user->id]);
+    DB::transaction(function () use ($user, $grant, $leaveStore) {
+        $user->forceFill(['is_platform_admin' => $grant]);
+        if ($leaveStore) {
+            $user->store_id = null;
+        }
+        $user->save();
+
+        // Revoking, or leaving the shop, takes effect at once on every device.
+        if (!$grant || $leaveStore) {
+            $user->tokens()->delete();
+        }
+    });
+
+    Log::notice($grant ? 'Platform admin granted.' : 'Platform admin revoked.', ['user_id' => $user->id, 'left_store_id' => $store?->id]);
     $this->info(($grant ? 'Granted' : 'Revoked') . " platform admin for user #{$user->id}.");
+    if ($store) {
+        $this->info("User #{$user->id} left store #{$store->id}; the store has no accounts now. Delete it from /admin if it is no longer needed.");
+    } elseif ($leaveStore) {
+        $this->info("User #{$user->id} already has no store.");
+    }
 
     return 0;
-})->purpose('Grant (or --revoke) platform admin for an existing account');
+})->purpose('Grant (or --revoke) platform admin for an existing account; --leave-store drops their own shop');
