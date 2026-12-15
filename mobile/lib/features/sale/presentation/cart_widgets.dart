@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/images/product_images.dart';
 import '../../../core/money/fixed_point.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/theme/app_theme.dart';
@@ -205,6 +206,11 @@ class CartLineRow extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // The catalog photo, when the platform has one: the item is recognised at a glance.
+                if (product.imageUrl != null) ...[
+                  ProductPhoto(url: product.imageUrl, size: 36),
+                  const SizedBox(width: 8),
+                ],
                 Expanded(
                   child: Wrap(
                     spacing: 6,

@@ -117,3 +117,36 @@ Accept: application/json
 # { data: { id, barcode, name, unit, created_at, stores_count,
 #           comparison: { active_stores_count, price_min, price_max, price_spread } (active rows; null prices when none),
 #           offers: [ row as in 9, one per store, cheapest first ] } }
+# Also image_url (null without a photo) and same_name_count (stores whose product still carries the catalog name).
+
+### 11b. Rename a shared item — 200 { message, data: { id, barcode, name, unit, image_url, store_products_renamed } }
+# apply_to_stores: also rename the stores' products that still carry the old name (a store's own name stays).
+# Linked products are touched, so phones fetch the new name on their next sync.
+PATCH {{base}}/admin/catalog-products/3
+Authorization: Bearer {{token}}
+Accept: application/json
+Content-Type: application/json
+
+{ "name": "Pringles Original 165g", "apply_to_stores": true }
+
+### 11c. Photo of a shared item (multipart `image`: jpg/png/webp, ≤ 400 KB, ≤ 2048 px) — 200 { message, data }
+# The web admin shrinks it to ~512 px JPEG first. Every store's product with this barcode gets image_url.
+POST {{base}}/admin/catalog-products/3/image
+Authorization: Bearer {{token}}
+Accept: application/json
+Content-Type: multipart/form-data; boundary=b
+
+--b
+Content-Disposition: form-data; name="image"; filename="pringles.jpg"
+Content-Type: image/jpeg
+
+< ./pringles.jpg
+--b--
+
+### 11d. Remove the photo — 200
+DELETE {{base}}/admin/catalog-products/3/image
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 11e. The photo itself — public, no sign-in; Cache-Control 1 year (the ?v= changes with the photo); 404 without one
+GET {{base}}/public/catalog-images/3?v=1765843200

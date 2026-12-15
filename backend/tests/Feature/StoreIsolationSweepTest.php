@@ -121,6 +121,8 @@ class StoreIsolationSweepTest extends TestCase
             'paymentGroupId' => $group,
             'user' => $theirStaff->id,
             'product' => $this->makeProduct($theirs)->id,
+            // A catalog photo is public; an id without one is 404.
+            'catalogProduct' => 999999,
             // Another store's flavour barcode (DELETE products/{product}/barcodes/{barcode}).
             'barcode' => $theirProduct->barcodes()->create(['store_id' => $theirs->id, 'barcode' => '5053990101597'])->barcode,
             'supplier' => $theirSupplier->id,
