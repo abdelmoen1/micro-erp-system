@@ -166,7 +166,7 @@ class ProductService
             throw ValidationException::withMessages(['barcode' => [self::DUPLICATE_BARCODE]]);
         }
 
-        return $product->load('barcodes');
+        return $product->load(Product::CARD);
     }
 
     /** Drops one extra barcode; past sales and deliveries keep the product, nothing else changes. */
@@ -178,7 +178,7 @@ class ProductService
             $this->audit->record('product.barcode_removed', $product, ['barcode' => $barcode], $actor);
         });
 
-        return $product->load('barcodes');
+        return $product->load(Product::CARD);
     }
 
     /**

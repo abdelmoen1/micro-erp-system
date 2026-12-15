@@ -52,7 +52,7 @@ class ProductController extends Controller
         $products = Product::query()
             ->forStore($request->user()->store_id)
             ->when($status !== 'all', fn($query) => $query->where('status', $status))
-            ->with('barcodes')
+            ->with(Product::CARD)
             ->when($filters['search'] ?? null, function ($query, string $search) {
                 $query->where(fn($q) => $q->where('name', 'like', '%' . $search . '%')
                     ->orWhereBarcode(Barcode::normalize($search) ?? $search));
@@ -130,7 +130,7 @@ class ProductController extends Controller
 
         return response()->json([
             'message' => 'تم إنشاء المنتج بنجاح',
-            'product' => new ProductResource($product->load('barcodes')),
+            'product' => new ProductResource($product->load(Product::CARD)),
         ], 201);
     }
 
@@ -140,7 +140,7 @@ class ProductController extends Controller
         if ($request->user()->can('delete', $product)) {
             $product->setAttribute('deletable', $this->products->isDeletable($product));
         }
-        $product->load('barcodes');
+        $product->load(Product::CARD);
 
         return new ProductResource($product);
     }
@@ -161,7 +161,7 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, Product $product)
     {
-        return new ProductResource($this->products->update($request->user(), $product, $request->validated())->load('barcodes'));
+        return new ProductResource($this->products->update($request->user(), $product, $request->validated())->load(Product::CARD));
     }
 
     public function deactivate(Product $product)
@@ -207,7 +207,7 @@ class ProductController extends Controller
             ->forStore($request->user()->store_id)
             ->active()
             ->whereColumn('current_stock', '<=', 'minimum_stock')
-            ->with('barcodes')
+            ->with(Product::CARD)
             ->orderBy('current_stock')
             ->orderBy('name')
             ->paginate(20);
@@ -305,7 +305,7 @@ class ProductController extends Controller
             ->forStore($request->user()->store_id)
             ->active()
             ->whereBarcode(Barcode::normalize($data['barcode']))
-            ->with('barcodes')
+            ->with(Product::CARD)
             ->firstOrFail();
 
         return new ProductResource($product);
@@ -321,7 +321,7 @@ class ProductController extends Controller
         $data = $request->validate(['barcode' => ['required', 'string', 'max:64']]);
         $barcode = Barcode::normalize($data['barcode']);
 
-        $product = Product::query()->forStore($request->user()->store_id)->whereBarcode($barcode)->with('barcodes')->first();
+        $product = Product::query()->forStore($request->user()->store_id)->whereBarcode($barcode)->with(Product::CARD)->first();
         $catalog = $product?->catalogProduct ?? CatalogProduct::query()->where('barcode', $barcode)->first();
 
         return response()->json(['data' => [

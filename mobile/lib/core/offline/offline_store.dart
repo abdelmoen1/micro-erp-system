@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:sqflite/sqflite.dart';
 
@@ -149,7 +150,7 @@ class OfflineStore {
       path,
       // A given path (tests: an in-memory database) is never shared between stores.
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onCreate: (db, _) => _create(db),
         onUpgrade: (db, from, _) async {
           // 2: extra barcodes (flavours). The next sync fetches every product again to fill it.
@@ -157,6 +158,8 @@ class OfflineStore {
             await _createProductBarcodes(db);
             await db.delete('meta', where: "key = 'since.products'");
           }
+          // 3: catalog photos kept on the phone (the cached product rows already carry image_url).
+          if (from < 3) await _createImages(db);
         },
         singleInstance: _path == null,
       ),
@@ -200,6 +203,34 @@ class OfflineStore {
       ..execute('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)');
     await batch.commit(noResult: true);
     await _createProductBarcodes(db);
+    await _createImages(db);
+  }
+
+  /// Catalog photos by URL (the URL carries the photo's version), downloaded once.
+  static Future<void> _createImages(Database db) =>
+      db.execute('CREATE TABLE images (url TEXT PRIMARY KEY, bytes BLOB NOT NULL, saved_at INTEGER NOT NULL)');
+
+  /// How many photos the phone keeps; the oldest go first.
+  static const maxImages = 600;
+
+  Future<Uint8List?> image(String url) async {
+    final rows = await (await _database).query('images', columns: ['bytes'], where: 'url = ?', whereArgs: [url]);
+    return rows.isEmpty ? null : rows.first['bytes'] as Uint8List;
+  }
+
+  /// Keeps [bytes] for [url]; an older version of the same photo (same address, other `?v=`) goes.
+  Future<void> putImage(String url, Uint8List bytes) async {
+    final db = await _database;
+    final address = url.split('?').first;
+    await db.transaction((txn) async {
+      await txn.delete('images', where: 'url LIKE ? AND url <> ?', whereArgs: ['$address?%', url]);
+      await txn.insert('images', {'url': url, 'bytes': bytes, 'saved_at': DateTime.now().millisecondsSinceEpoch},
+          conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.rawDelete(
+        'DELETE FROM images WHERE url NOT IN (SELECT url FROM images ORDER BY saved_at DESC LIMIT ?)',
+        [maxImages],
+      );
+    });
   }
 
   /// Extra barcodes of cached products: another flavour or colour sold as the same product.

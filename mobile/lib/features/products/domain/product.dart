@@ -18,6 +18,7 @@ class Product {
     this.packPrice,
     this.caseSize,
     this.barcodes = const [],
+    this.imageUrl,
     this.deletable = false,
   });
 
@@ -36,6 +37,7 @@ class Product {
     packPrice: json['pack_price'] as String?,
     caseSize: (json['case_size'] as num?)?.toInt(),
     barcodes: [for (final code in json['barcodes'] as List<dynamic>? ?? const []) '$code'],
+    imageUrl: json['image_url'] as String?,
     deletable: json['deletable'] == true,
   );
 
@@ -55,11 +57,15 @@ class Product {
     'pack_price': packPrice,
     'case_size': caseSize,
     'barcodes': barcodes,
+    'image_url': imageUrl,
   };
 
   final int id;
   final String name;
   final String? barcode;
+
+  /// The shared catalog item's photo (set by the platform admin), or null.
+  final String? imageUrl;
 
   /// Extra barcodes: other flavours or colours sold as this product (one price, one stock).
   final List<String> barcodes;

@@ -97,3 +97,26 @@ export function useDeleteStore() {
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.admin.all, refetchType: "none" }),
   });
 }
+
+/** Platform owner: a shared item's name ({ id, name, apply_to_stores }); every admin view refreshes. */
+export function useRenameCatalogItem() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }) => apiSend("PATCH", `/admin/catalog-products/${id}`, body).then((r) => r.data),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.admin.all }),
+  });
+}
+
+/** Platform owner: a shared item's photo ({ id, file: Blob }) or, with remove, no photo. */
+export function useCatalogImage() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, file, remove }) => {
+      if (remove) return apiSend("DELETE", `/admin/catalog-products/${id}/image`).then((r) => r.data);
+      const form = new FormData();
+      form.append("image", file, "product.jpg");
+      return apiSend("POST", `/admin/catalog-products/${id}/image`, form).then((r) => r.data);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.admin.all }),
+  });
+}

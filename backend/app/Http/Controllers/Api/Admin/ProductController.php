@@ -104,6 +104,8 @@ class ProductController extends Controller
             'data' => (new CatalogProductResource($catalogProduct))->resolve() + [
                 'created_at' => $catalogProduct->created_at,
                 'stores_count' => $offers->pluck('store_id')->unique()->count(),
+                // Stores whose own product still carries the catalog name: a rename can follow there.
+                'same_name_count' => $offers->where('name', $catalogProduct->name)->count(),
                 'comparison' => [
                     'active_stores_count' => $prices->count(),
                     'price_min' => $prices->isEmpty() ? null : Money::of($prices->first()),

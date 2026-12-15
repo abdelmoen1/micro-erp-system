@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/images/product_images.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/money/fixed_point.dart';
@@ -268,7 +269,16 @@ class _ProductRow extends StatelessWidget {
           children: [
             Expanded(
               flex: _columns[0],
-              child: Text(product.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (product.imageUrl != null) ...[
+                    ProductPhoto(url: product.imageUrl, size: 32),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(child: Text(product.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+                ],
+              ),
             ),
             Expanded(
               flex: _columns[1],

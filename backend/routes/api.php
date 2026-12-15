@@ -34,6 +34,8 @@ use App\Http\Controllers\Api\Admin\SubscriptionPlanController as AdminSubscripti
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\Admin\CatalogEditController;
+use App\Http\Controllers\Api\CatalogImageController;
 use App\Http\Controllers\Api\Admin\StoreController as AdminStoreController;
 use App\Http\Controllers\Api\Admin\SupplierController as AdminSupplierController;
 use App\Http\Controllers\Api\Admin\SupportTicketController as AdminSupportTicketController;
@@ -63,6 +65,9 @@ Route::get('/account-deletion/{reference}', [AccountDeletionController::class, '
 Route::get('/public/statements/{token}', PublicStatementController::class)->where('token', '[A-Za-z0-9]{1,64}')->middleware('throttle:30,1');
 // The landing page's price list: the plans the platform admin has priced and turned on.
 Route::get('/public/plans', PublicPlanController::class)->middleware('throttle:60,1');
+// A shared catalog item's photo (set by the platform admin), shown in every store's app. Cached a year: the
+// URL carries the photo's version.
+Route::get('/public/catalog-images/{catalogProduct}', CatalogImageController::class)->whereNumber('catalogProduct')->middleware('throttle:600,1')->name('catalog-images.show');
 
 // Online payment notifications. Unauthenticated: the provider adapter verifies the signature.
 // No provider is enabled yet, so this answers 404 (config/payments.php).
@@ -82,6 +87,9 @@ Route::middleware(['auth:sanctum', 'active', 'platform.admin', 'throttle:api'])-
     Route::get('products', [AdminProductController::class, 'index']);
     Route::get('catalog-products', [AdminProductController::class, 'catalogIndex']);
     Route::get('catalog-products/{catalogProduct}', [AdminProductController::class, 'catalog']);
+    Route::patch('catalog-products/{catalogProduct}', [CatalogEditController::class, 'update']);
+    Route::post('catalog-products/{catalogProduct}/image', [CatalogEditController::class, 'storeImage']);
+    Route::delete('catalog-products/{catalogProduct}/image', [CatalogEditController::class, 'destroyImage']);
     Route::get('suppliers', [AdminSupplierController::class, 'index']);
     Route::get('suppliers/{supplier}', [AdminSupplierController::class, 'show'])->whereNumber('supplier');
     Route::get('support-tickets', [AdminSupportTicketController::class, 'index']);

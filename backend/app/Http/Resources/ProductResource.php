@@ -20,6 +20,8 @@ class ProductResource extends JsonResource
             'barcode' => $this->barcode,
             // Extra barcodes (other flavours sold as this product); only where the list was loaded.
             'barcodes' => $this->whenLoaded('barcodes', fn() => $this->barcodes->pluck('barcode')->values()),
+            // The shared catalog item's photo (set by the platform admin), or null.
+            'image_url' => $this->whenLoaded('catalogProduct', fn() => $this->catalogProduct?->imageUrl()),
             'unit' => $this->unit,
             'selling_price' => Money::of($this->selling_price),
             'cost_price' => $this->cost_price === null ? null : Money::of($this->cost_price),

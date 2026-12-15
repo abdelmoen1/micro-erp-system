@@ -15,6 +15,7 @@ class CatalogProductResource extends JsonResource
             'barcode' => $this->barcode,
             'name' => $this->name,
             'unit' => $this->unit,
+            'image_url' => $this->imageUrl(),
         ];
     }
 }

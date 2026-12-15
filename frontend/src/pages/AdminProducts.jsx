@@ -1,11 +1,12 @@
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Icon from "../components/Icon";
 import { AccessBadge } from "../components/platform";
-import { Crumbs, DataTable, EmptyState, ErrorState, MoneyText, PageHeader, Pager, QtyText, StatusBadge } from "../components/ui";
+import { Crumbs, DataTable, Dialog, EmptyState, ErrorBanner, ErrorState, Field, MoneyText, PageHeader, Pager, QtyText, StatusBadge } from "../components/ui";
 import { dateOnly } from "../lib/format";
 import { stockState } from "../lib/domain";
-import { useAdminCatalog, useAdminProducts, useCatalogItem } from "../services/admin";
+import { useAdminCatalog, useAdminProducts, useCatalogImage, useCatalogItem, useRenameCatalogItem } from "../services/admin";
+import { shrinkImage } from "../lib/image";
 
 // Each row is one store's own product: its name, price, cost and stock. Rows are never added
 // together across stores; a shared barcode only links them (the catalog page lists them side by side).
@@ -167,12 +168,15 @@ export function AdminCatalog() {
             key: "name",
             label: "المنتج",
             render: (c) => (
-              <>
-                <Link className="row-link" to={`/admin/catalog/${c.id}`}>
-                  {c.name}
-                </Link>
-                <span className="cell-sub m">{c.barcode}</span>
-              </>
+              <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <ProductPhoto url={c.image_url} size={40} />
+                <span>
+                  <Link className="row-link" to={`/admin/catalog/${c.id}`}>
+                    {c.name}
+                  </Link>
+                  <span className="cell-sub m">{c.barcode}</span>
+                </span>
+              </span>
             ),
           },
           {
@@ -194,6 +198,126 @@ export function AdminCatalog() {
       <Pager meta={list.data?.meta} onPage={setPageNo} />
       <p className="data-note">نطاق السعر من المتاجر التي تبيع المنتج الآن فقط. لكل متجر سعره ومخزونه؛ افتح المنتج لترى المتاجر جنباً إلى جنب.</p>
     </>
+  );
+}
+
+/** A shared item's photo, or a quiet barcode mark where it has none. */
+function ProductPhoto({ url, size }) {
+  const box = { width: size, height: size, borderRadius: 10, flex: "none", border: "1px solid var(--border)", background: "var(--raised)" };
+  return url ? (
+    <img src={url} alt="" width={size} height={size} loading="lazy" style={{ ...box, objectFit: "contain" }} />
+  ) : (
+    <span aria-hidden="true" style={{ ...box, display: "grid", placeItems: "center", color: "var(--ink-muted)" }}>
+      <Icon name="barcode" size={Math.round(size * 0.45)} />
+    </span>
+  );
+}
+
+/**
+ * The name and photo every store's app shows for this barcode. The photo is shrunk here before it
+ * is sent (about 512 px, a few tens of KB). A rename can also follow in the stores that still use
+ * the old name; a store that named the product itself keeps its name.
+ */
+function CatalogIdentity({ item }) {
+  const [renaming, setRenaming] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [prepError, setPrepError] = useState(null);
+  const image = useCatalogImage();
+  const picker = useRef(null);
+
+  const pick = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setPrepError(null);
+    setPreparing(true);
+    try {
+      image.mutate({ id: item.id, file: await shrinkImage(file) });
+    } catch {
+      setPrepError("هذا الملف ليس صورة نقدر نفتحها. جرّب JPG أو PNG.");
+    } finally {
+      setPreparing(false);
+    }
+  };
+
+  const busy = preparing || image.isPending;
+  return (
+    <section className="card panel" style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }} aria-label="الاسم والصورة في التطبيق">
+      <ProductPhoto url={item.image_url} size={96} />
+      <div style={{ flex: "1 1 240px", display: "grid", gap: 6 }}>
+        <b style={{ fontSize: 16 }}>{item.name}</b>
+        <span className="field-hint">هذا الاسم والصورة بيظهروا بالتطبيق عند كل متجر عنده هذا الباركود.</span>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-s btn-sm" onClick={() => setRenaming(true)}>
+            <Icon name="edit" size={16} /> تعديل الاسم
+          </button>
+          <button type="button" className="btn btn-s btn-sm" disabled={busy} onClick={() => picker.current?.click()}>
+            {busy ? "جارٍ رفع الصورة…" : item.image_url ? "تغيير الصورة" : "إضافة صورة"}
+          </button>
+          {item.image_url ? (
+            <button type="button" className="btn btn-t danger btn-sm" disabled={busy} onClick={() => image.mutate({ id: item.id, remove: true })}>
+              حذف الصورة
+            </button>
+          ) : null}
+          <input ref={picker} type="file" accept="image/*" hidden onChange={pick} />
+        </div>
+        {prepError ? (
+          <p role="alert" className="field-error" style={{ margin: 0 }}>
+            {prepError}
+          </p>
+        ) : null}
+        <ErrorBanner error={image.error} />
+      </div>
+      {renaming ? <RenameDialog item={item} onClose={() => setRenaming(false)} /> : null}
+    </section>
+  );
+}
+
+function RenameDialog({ item, onClose }) {
+  const [name, setName] = useState(item.name);
+  const [apply, setApply] = useState(true);
+  const rename = useRenameCatalogItem();
+  const same = item.same_name_count ?? 0;
+  const trimmed = name.trim();
+
+  const save = (event) => {
+    event.preventDefault();
+    if (!trimmed) return;
+    rename.mutate({ id: item.id, name: trimmed, apply_to_stores: same > 0 && apply }, { onSuccess: onClose });
+  };
+
+  return (
+    <Dialog title="تعديل اسم المنتج" onClose={onClose}>
+      <form onSubmit={save} style={{ display: "grid", gap: 12 }}>
+        <Field id="catalog-name" label="الاسم الموحّد" error={rename.error?.fieldError?.("name")}>
+          <input id="catalog-name" className="fld" value={name} maxLength={255} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        {same > 0 ? (
+          <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+            <input type="checkbox" checked={apply} onChange={(e) => setApply(e.target.checked)} />
+            <span>
+              غيّر الاسم كمان عند {storesLabel(same)} لسا مستعمل الاسم القديم
+              <span className="field-hint" style={{ display: "block" }}>
+                المتجر اللي سمّى الصنف بنفسه بيضل اسمه زي ما هو.
+              </span>
+            </span>
+          </label>
+        ) : (
+          <p className="field-hint" style={{ margin: 0 }}>
+            كل المتاجر سمّت الصنف بأسمائها؛ الاسم الجديد بيظهر للمتاجر اللي بتضيف الباركود بعد اليوم.
+          </p>
+        )}
+        {rename.error && !rename.error.fieldError?.("name") ? <ErrorBanner error={rename.error} /> : null}
+        <div className="dlg-actions">
+          <button type="submit" className="btn btn-p" disabled={rename.isPending || !trimmed}>
+            {rename.isPending ? "جارٍ الحفظ…" : "حفظ الاسم"}
+          </button>
+          <button type="button" className="btn btn-g" onClick={onClose}>
+            رجوع
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
@@ -223,6 +347,7 @@ export function AdminCatalogItem() {
         title={c?.name ?? " "}
         sub={c ? `الباركود ${c.barcode}، في ${storesLabel(c.stores_count)}، أول تسجيل ${dateOnly(c.created_at)}` : " "}
       />
+      {c ? <CatalogIdentity item={c} /> : null}
       {cmp && cmp.active_stores_count > 1 ? (
         <p className="price-compare" role="note">
           {spread ? (

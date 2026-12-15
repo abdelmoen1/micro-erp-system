@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
+import '../../../core/images/product_images.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/money/fixed_point.dart';
@@ -244,6 +245,10 @@ class _Summary extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (p.imageUrl != null) ...[
+                  ProductPhoto(url: p.imageUrl, size: 64),
+                  const SizedBox(width: 12),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
