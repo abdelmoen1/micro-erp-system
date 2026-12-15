@@ -38,7 +38,8 @@ active ─(≤ HISBAH_EXPIRING_DAYS left)──▶ expiring ──▶ expired
 any ──(platform admin suspends the store)──▶ suspended   (separate `stores.status`)
 ```
 
-- **Trial:** 7 days (`HISBAH_TRIAL_DAYS`; owner decision 2026-11-30, was 14; `render.yaml` too). Once per owner
+- **Trial:** 30 days (`HISBAH_TRIAL_DAYS`; owner decision 2026-12-14, was 7, before that 14; `render.yaml` too).
+- **Free debt notebook:** after the trial, `HISBAH_FREE_NOTEBOOK=true` keeps customers, debts, repayments and the statement link open (routes under `subscribed:notebook`); the till, stock, suppliers, staff and reports lock. Once per owner
   number: deleting the store and registering again with the same number gives `has_access=false`
   immediately. Existing stores keep their current trial dates (nothing reset).
 - **After expiry:** business routes return `403 SUBSCRIPTION_EXPIRED`; still open: `/me`, `/logout`,

@@ -23,6 +23,7 @@ class AppUser {
     this.storePhone,
     this.storeAddress,
     this.hasAccess = true,
+    this.freeNotebook = false,
     this.subscriptionState,
     this.trialEndsAt,
     this.isGuest = false,
@@ -43,6 +44,8 @@ class AppUser {
       storeAddress: store['address'] as String?,
       // Older servers and cached sessions do not send it; the server enforces access anyway.
       hasAccess: store['has_access'] as bool? ?? true,
+      // Older servers do not send it: there an ended trial still means the renewal screen only.
+      freeNotebook: store['free_notebook'] as bool? ?? false,
       subscriptionState: store['subscription_state'] as String?,
       trialEndsAt: DateTime.tryParse(store['trial_ends_at'] as String? ?? ''),
       isGuest: store['is_demo'] as bool? ?? false,
@@ -64,8 +67,42 @@ class AppUser {
   final String? storePhone;
   final String? storeAddress;
 
-  /// False once the store's trial or paid subscription has ended (renewal screen only).
+  /// False once the store's trial or paid subscription has ended.
   final bool hasAccess;
+
+  /// The server keeps the debt notebook free after the trial (customers, debts, repayments and the
+  /// statement link); the till, stock, suppliers and reports wait for a subscription.
+  final bool freeNotebook;
+
+  /// No subscription, but the free debt notebook is open: the app shows the customers tab and
+  /// locks the rest (owner's decision, 2026-12-14).
+  bool get notebookOnly => !hasAccess && freeNotebook;
+
+  /// Whole days left in a running trial (rounded up), or null outside a trial.
+  int? trialDaysLeft(DateTime now) {
+    final ends = trialEndsAt;
+    if (subscriptionState != 'trial' || ends == null || !ends.isAfter(now)) return null;
+    return (ends.difference(now).inSeconds / 86400).ceil();
+  }
+
+  /// The same user after the server said the store lost (or regained) access.
+  AppUser withAccess({required bool hasAccess, bool? freeNotebook}) => AppUser(
+    id: id,
+    name: name,
+    role: role,
+    storeId: storeId,
+    storeName: storeName,
+    storeTimezone: storeTimezone,
+    phone: phone,
+    storePhone: storePhone,
+    storeAddress: storeAddress,
+    hasAccess: hasAccess,
+    freeNotebook: freeNotebook ?? this.freeNotebook,
+    subscriptionState: hasAccess ? subscriptionState : (subscriptionState == 'trial' ? 'inactive' : subscriptionState),
+    trialEndsAt: trialEndsAt,
+    isGuest: isGuest,
+    isPlatformAdmin: isPlatformAdmin,
+  );
 
   /// active | trial | expired | inactive, as the server computed it at sign-in.
   final String? subscriptionState;
@@ -97,6 +134,7 @@ class AppUser {
       'phone': storePhone,
       'address': storeAddress,
       'has_access': hasAccess,
+      'free_notebook': freeNotebook,
       'subscription_state': subscriptionState,
       'trial_ends_at': trialEndsAt?.toIso8601String(),
       'is_demo': isGuest,

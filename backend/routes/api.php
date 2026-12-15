@@ -201,29 +201,6 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     Route::post('suppliers/{supplier}/payments', [SupplierController::class, 'pay'])->middleware(['idempotent', 'entitled:suppliers']);
     Route::post('suppliers/{supplier}/payments/{payment}/void', [SupplierController::class, 'voidPayment'])->middleware('idempotent');
 
-    // Customers
-    Route::apiResource('customers', CustomerController::class);
-    Route::get('customers/{customer}/summary', [CustomerController::class, 'summary']);
-    Route::get('customers/{customer}/statement', [CustomerController::class, 'statement']);
-    Route::post('customers/{customer}/deactivate', [CustomerController::class, 'deactivate']);
-    Route::post('customers/{customer}/reactivate', [CustomerController::class, 'reactivate']);
-    // The public statement link the shop sends on WhatsApp (the owner presses Send in WhatsApp).
-    Route::get('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'show']);
-    Route::post('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'store'])->middleware(['real.store', 'throttle:30,1']);
-    Route::delete('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'destroy'])->middleware('real.store');
-
-    Route::get(
-        '/customers/{customer}/debts',
-        [CustomerDebtController::class, 'index']
-    );
-
-    // Financial writes require an Idempotency-Key (US-0101).
-    Route::post(
-        '/customers/{customer}/debts/pay-all',
-        [CustomerDebtController::class, 'payAll']
-    )->middleware('idempotent');
-
-
     // Sales (US-0501 – US-0503, 05 §3). Final at creation (D-06): no DELETE and no financial edit;
     // PATCH changes notes only, and a mistake is corrected by a void. `/invoices` is an alias.
     foreach (['sales', 'invoices'] as $sales) {
@@ -236,8 +213,8 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     }
     Route::post('sales', [InvoiceController::class, 'store'])->middleware('idempotent');
 
-    // Transfer receiving accounts and server-persisted suspended sales.
-    Route::get('receiving-accounts', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'index']);
+    // Transfer receiving accounts and server-persisted suspended sales. (The account list itself is
+    // in the notebook below: a repayment names the account the money went to.)
     // Account balances: in from sales and repayments, out to suppliers (owner / manager).
     Route::get('receiving-accounts/summary', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'summary']);
     Route::get('receiving-accounts/{account}/movements', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'movements'])->whereNumber('account');
@@ -256,6 +233,35 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     Route::post('suspended-invoices/{invoice}/confirm', [\App\Http\Controllers\Api\SuspendedInvoiceController::class, 'confirm'])->middleware('idempotent');
     Route::post('suspended-invoices/{invoice}/close', [\App\Http\Controllers\Api\SuspendedInvoiceController::class, 'close'])->middleware('idempotent');
     Route::delete('suspended-invoices/{invoice}/items/{item}', [\App\Http\Controllers\Api\SuspendedInvoiceController::class, 'removeItem'])->whereNumber('item');
+
+    Route::get('sync/conflicts', [SyncController::class, 'conflicts']);
+    Route::post('sync/conflicts/{conflict}/resolve', [SyncController::class, 'resolve'])->middleware('idempotent');
+    }); // subscribed
+
+    // The debt notebook: free after the trial while config hisbah.free_notebook is on (owner's
+    // decision, 2026-12-14), otherwise the same as the business routes above.
+    Route::middleware('subscribed:notebook')->group(function () {
+    // Customers
+    Route::apiResource('customers', CustomerController::class);
+    Route::get('customers/{customer}/summary', [CustomerController::class, 'summary']);
+    Route::get('customers/{customer}/statement', [CustomerController::class, 'statement']);
+    Route::post('customers/{customer}/deactivate', [CustomerController::class, 'deactivate']);
+    Route::post('customers/{customer}/reactivate', [CustomerController::class, 'reactivate']);
+    // The customer's permanent statement link (the owner sends it by SMS or WhatsApp from the phone).
+    Route::get('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'show']);
+    Route::post('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'store'])->middleware(['real.store', 'throttle:30,1']);
+    Route::delete('customers/{customer}/statement-link', [CustomerStatementLinkController::class, 'destroy'])->middleware('real.store');
+
+    Route::get(
+        '/customers/{customer}/debts',
+        [CustomerDebtController::class, 'index']
+    );
+
+    // Financial writes require an Idempotency-Key (US-0101).
+    Route::post(
+        '/customers/{customer}/debts/pay-all',
+        [CustomerDebtController::class, 'payAll']
+    )->middleware('idempotent');
 
     // Debts
     Route::get('debts', [DebtController::class, 'index']);
@@ -281,11 +287,13 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
         [PaymentController::class, 'reverseGroup']
     )->middleware('idempotent');
 
+    // Where a repayment's money went (cash, a wallet, a bank app).
+    Route::get('receiving-accounts', [\App\Http\Controllers\Api\ReceivingAccountController::class, 'index']);
+
     // R2 offline sync (doc 16). The batch carries one Idempotency-Key per item, each run through
-    // the same idempotency layer as POST /sales and pay-all, so the route itself has none.
+    // the same idempotency layer as POST /sales and pay-all, so the route itself has none. Without
+    // access only repayments are taken (SyncController::batch); sales wait for the subscription.
     Route::get('sync/bootstrap', [SyncController::class, 'bootstrap']);
     Route::post('sync/batch', [SyncController::class, 'batch'])->middleware('throttle:60,1');
-    Route::get('sync/conflicts', [SyncController::class, 'conflicts']);
-    Route::post('sync/conflicts/{conflict}/resolve', [SyncController::class, 'resolve'])->middleware('idempotent');
-    }); // subscribed
+    }); // notebook
 });

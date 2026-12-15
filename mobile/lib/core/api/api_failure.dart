@@ -46,10 +46,13 @@ final class StoreSuspended extends ApiFailure {
 /// 403 SUBSCRIPTION_EXPIRED: the trial or paid subscription has ended. The session stays valid;
 /// only business calls are refused until the platform admin activates the subscription.
 final class SubscriptionExpired extends ApiFailure {
-  const SubscriptionExpired({this.supportWhatsapp, super.message, super.correlationId});
+  const SubscriptionExpired({this.supportWhatsapp, this.freeNotebook = false, super.message, super.correlationId});
 
   /// Digits of the support WhatsApp number from the server (null when not configured).
   final String? supportWhatsapp;
+
+  /// The debt notebook stays open without a subscription (`details.free_notebook`).
+  final bool freeNotebook;
 }
 
 /// 403 FORBIDDEN: the role may not perform this action.

@@ -24,8 +24,13 @@ abstract final class Routes {
   static const more = '/more';
 }
 
-/// Role landing (US-1505): employee → POS, owner / manager → Home.
-String landingFor(AppUser user) => user.role.landsOnPos ? Routes.pos : Routes.home;
+/// Role landing (US-1505): employee → POS, owner / manager → Home. After the trial, with only the
+/// free debt notebook open, everyone lands on the customers tab.
+String landingFor(AppUser user) => user.notebookOnly
+    ? Routes.customers
+    : user.role.landsOnPos
+    ? Routes.pos
+    : Routes.home;
 
 /// Pure redirect rule, unit-testable without widgets.
 String? sessionRedirect(SessionState session, Uri uri) {

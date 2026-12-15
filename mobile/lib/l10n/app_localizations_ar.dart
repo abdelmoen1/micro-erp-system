@@ -1415,6 +1415,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get custStatementStopped => 'أُوقف رابط الكشف.';
 
   @override
+  String get custStatementSendSms => 'إرسال الكشف برسالة SMS';
+
+  @override
+  String get custStatementSendWhatsapp => 'أو أرسله على واتساب';
+
+  @override
+  String custStatementSmsText(
+    String customer,
+    String store,
+    String total,
+    String link,
+  ) {
+    return 'مرحباً $customer، كشف حسابك من $store: المستحق $total شيكل. التفاصيل: $link';
+  }
+
+  @override
+  String get custStatementSmsHint =>
+      'يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.';
+
+  @override
+  String get custStatementSmsNoPhone =>
+      'رقم الزبون لا يصلح للرسائل، فاكتب الرقم في تطبيق الرسائل.';
+
+  @override
+  String get custStatementSmsFailed =>
+      'تعذّر فتح تطبيق الرسائل على هذا الجوال.';
+
+  @override
+  String get notebookTitle => 'دفتر الديون مفتوح مجاناً';
+
+  @override
+  String get notebookBody =>
+      'تستطيع إضافة الزبائن وتسجيل ديونهم وتسديدها وإرسال كشف الحساب لهم. البيع والمخزن والموردون والتقارير غير مفعّلة لمتجرك الآن.';
+
+  @override
+  String get notebookOpen => 'افتح دفتر الديون';
+
+  @override
+  String get notebookBanner =>
+      'انتهت الفترة التجريبية، ودفتر الديون ما زال مفتوحاً لك مجاناً.';
+
+  @override
+  String trialDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'باقي $days يوماً من الفترة التجريبية',
+      few: 'باقي $days أيام من الفترة التجريبية',
+      two: 'باقي يومان من الفترة التجريبية',
+      one: 'باقي يوم واحد من الفترة التجريبية',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trialEndsOn(String date) {
+    return 'تنتهي في $date، وبعدها يبقى دفتر الديون مجانياً.';
+  }
+
+  @override
   String payTitle(String name) {
     return 'دفعة من $name';
   }

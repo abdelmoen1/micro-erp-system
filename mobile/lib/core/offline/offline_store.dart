@@ -390,12 +390,15 @@ class OfflineStore {
     });
   }
 
-  /// The oldest pending items of [userId], in FIFO order.
-  Future<List<OutboxItem>> pending({int? userId, int limit = 50}) async {
+  /// The oldest pending items of [userId], in FIFO order; only of [types] when given (the free debt
+  /// notebook sends repayments and keeps queued sales until the store has a subscription again).
+  Future<List<OutboxItem>> pending({int? userId, int limit = 50, Set<String>? types}) async {
     final rows = await (await _database).query(
       'outbox',
-      where: "state = 'pending'${userId == null ? '' : ' AND user_id = ?'}",
-      whereArgs: [?userId],
+      where:
+          "state = 'pending'${userId == null ? '' : ' AND user_id = ?'}"
+          "${types == null ? '' : ' AND type IN (${List.filled(types.length, '?').join(', ')})'}",
+      whereArgs: [?userId, ...?types],
       orderBy: 'seq',
       limit: limit,
     );

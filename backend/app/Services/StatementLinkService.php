@@ -16,12 +16,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * A customer's public debt statement: a link the shop sends on WhatsApp (the owner presses Send
- * inside WhatsApp; nothing is sent from here) that opens /s/{token} on the website without signing in.
+ * A customer's public debt statement: a link the shop sends by SMS or WhatsApp from its own phone
+ * (the owner presses Send; nothing is sent from here) that opens /s/{token} on the website without
+ * signing in.
  *
- * The token is 43 random letters and digits (≈256 bits) and says nothing about the customer. The
- * database finds it by its SHA-256 only; the token itself is stored encrypted so the same link can
- * be sent again. Renewing replaces it (the old link stops at once); stopping removes it.
+ * The link is permanent: one per customer, and the page is built when it is opened, so every sale on
+ * credit, old debt and repayment shows on it at once. Sending again sends the same link (a customer
+ * who lost it gets it back). The token is 43 random letters and digits (≈256 bits) and says nothing
+ * about the customer. The database finds it by its SHA-256 only; the token itself is stored
+ * encrypted so the same link can be sent again. Renewing replaces it (the old link stops at once);
+ * stopping removes it.
  *
  * The page shows only what the customer already knows from the counter: the shop's name, their
  * name, what they owe in total, and each open invoice with its lines. No phone numbers, notes,
@@ -46,6 +50,8 @@ class StatementLinkService
             'total_due' => Money::sum($this->openDebts($customer)->pluck('remaining_amount')),
             // International digits for wa.me (059… → 97059…), or null when the saved number is not a mobile.
             'whatsapp_phone' => $local === null ? null : ltrim(PhoneNumber::international($local), '+'),
+            // The local mobile number (059…) for an SMS from the shop's phone, or null.
+            'sms_phone' => $local,
         ];
     }
 

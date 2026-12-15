@@ -39,6 +39,7 @@ ApiFailure mapDioException(DioException e) {
       final number = details is Map ? details['support_whatsapp'] : null;
       return SubscriptionExpired(
         supportWhatsapp: number is String && number.isNotEmpty ? number : null,
+        freeNotebook: details is Map && details['free_notebook'] == true,
         message: message,
         correlationId: correlationId,
       );

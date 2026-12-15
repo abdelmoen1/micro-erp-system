@@ -37,7 +37,8 @@ class SubscriptionTrialTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['hisbah.support_whatsapp' => '970599000000', 'hisbah.trial_days' => 7]);
+        // The strict mode (no free notebook); FreeNotebookTest covers the notebook staying open.
+        config(['hisbah.support_whatsapp' => '970599000000', 'hisbah.trial_days' => 7, 'hisbah.free_notebook' => false]);
     }
 
     private function expiredStore(string $name = 'Shop'): Store
@@ -149,7 +150,8 @@ class SubscriptionTrialTest extends TestCase
 
         $storeRoutes = collect(Route::getRoutes()->getRoutes())
             ->filter(fn(RouteDefinition $r) => in_array('store', $r->gatherMiddleware(), true));
-        $open = $storeRoutes->reject(fn(RouteDefinition $r) => in_array('subscribed', $r->gatherMiddleware(), true))
+        $open = $storeRoutes->reject(fn(RouteDefinition $r) => collect($r->gatherMiddleware())
+                ->contains(fn($m) => is_string($m) && ($m === 'subscribed' || str_starts_with($m, 'subscribed:'))))
             ->map(fn(RouteDefinition $r) => implode('|', array_diff($r->methods(), ['HEAD'])) . ' ' . $r->uri())
             ->sort()->values()->all();
 
