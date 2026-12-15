@@ -4,6 +4,8 @@ import { AppDownloadButton, AppDownloadSection, AppVersion } from "../components
 import HisbahLogo from "../components/HisbahLogo";
 import Icon from "../components/Icon";
 import { session } from "../services/apiClient";
+import { monthsLabel, usePublicPlans } from "../services/subscriptions";
+import { arCount, centsOf } from "../lib/format";
 import "../styles/landing.css";
 
 // The screens on this page are the app's own screens (public/screens), rendered from the real
@@ -13,6 +15,7 @@ import "../styles/landing.css";
 const NAV = [
   ["#tour", "جولة في التطبيق"],
   ["#offline", "بدون إنترنت"],
+  ["#pricing", "الأسعار"],
   ["#app", "التنزيل"],
   ["#faq", "الأسئلة"],
 ];
@@ -226,6 +229,141 @@ function Tour({ onOpen }) {
   );
 }
 
+// ---------- prices: whatever the platform admin has priced and turned on (/public/plans) ----------
+
+/** "50.00" → "50", "41.67" → "41.67", 1250 → "1,250": agorot only when there are some. */
+const priceText = (cents) => {
+  const whole = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return cents % 100 ? `${whole}.${String(cents % 100).padStart(2, "0")}` : whole;
+};
+const currencySign = (code) => (code === "ILS" ? "₪" : code);
+
+const staffText = (n) =>
+  n === 0 ? "المالك وحده، بلا موظفين" : `المالك ومعه حتى ${arCount(n, { one: "موظف واحد", two: "موظفَين", few: "موظفين", many: "موظفاً" })}`;
+const productsText = (n) => `حتى ${arCount(n, { one: "صنف واحد", two: "صنفين", few: "أصناف", many: "صنفاً" })}`;
+
+function PlanRow({ plan, monthly, features }) {
+  const cents = centsOf(plan.price);
+  const sign = currencySign(plan.currency);
+  const months = plan.duration_months;
+  // Against paying the monthly plan for as long: only when there is a monthly plan in the same currency.
+  const saving = monthly && monthly.currency === plan.currency && months > 1 ? centsOf(monthly.price) * months - cents : 0;
+  const missing = Object.keys(features).filter((code) => !plan.features.includes(code));
+  const limits = [
+    plan.limits.max_employees != null ? staffText(plan.limits.max_employees) : null,
+    plan.limits.max_products != null ? productsText(plan.limits.max_products) : null,
+    missing.length ? `بدون: ${missing.map((code) => features[code]).join("، ")}` : null,
+  ].filter(Boolean);
+
+  return (
+    <li className="l-plan">
+      <div className="l-plan-name">
+        <h3>{plan.name}</h3>
+        <span>{monthsLabel(months)}</span>
+      </div>
+      <p className="l-plan-price">
+        <span className="m">{priceText(cents)}</span> <span className="l-cur">{sign}</span>
+      </p>
+      <p className="l-plan-math">
+        {months > 1 ? (
+          <>
+            يعني <span className="m">{priceText(Math.round(cents / months))}</span> {sign} بالشهر
+            {saving > 0 ? (
+              <>
+                <br />
+                <b>
+                  توفّر <span className="m">{priceText(saving)}</span> {sign}
+                </b>{" "}
+                عن الدفع شهراً بشهر
+              </>
+            ) : null}
+          </>
+        ) : (
+          "تدفع شهراً بشهر"
+        )}
+      </p>
+      <div className="l-plan-limits">
+        {limits.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        {plan.description ? <p className="l-plan-desc">{plan.description}</p> : null}
+      </div>
+    </li>
+  );
+}
+
+function Pricing({ plans, signedIn }) {
+  const list = plans.data?.data ?? [];
+  const features = plans.data?.meta?.features ?? {};
+  const trialDays = plans.data?.meta?.trial_days ?? 0;
+  const monthly = list.find((p) => p.duration_months === 1);
+  const allFeatures = list.every((p) => Object.keys(features).every((code) => p.features.includes(code)));
+  const noProductLimit = list.every((p) => p.limits.max_products == null);
+
+  const shared = [
+    "البيع والديون والمخزن، ويكمل البيع بدون إنترنت",
+    "لوحة إدارة من الحاسوب بنفس الحساب",
+    ...(noProductLimit ? ["أصناف بلا حد"] : []),
+    ...(allFeatures ? Object.values(features) : []),
+  ];
+
+  return (
+    <section id="pricing" className="l-pricing" aria-labelledby="pricing-t">
+      <div className="l-wrap">
+        <h2 id="pricing-t">كم الاشتراك؟</h2>
+        {plans.isPending ? (
+          <ul className="l-prices" aria-busy="true" aria-label="الأسعار قيد التحميل">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="l-plan l-plan-sk" />
+            ))}
+          </ul>
+        ) : plans.isError ? (
+          <div className="l-prices-error" role="alert">
+            <p>تعذّر تحميل الأسعار. تأكّد من الاتصال ثم أعد المحاولة.</p>
+            <button type="button" className="l-btn l-outline" onClick={() => plans.refetch()}>
+              أعد المحاولة
+            </button>
+          </div>
+        ) : (
+          <>
+            {trialDays > 0 ? (
+              <p className="l-lead">
+                أول {arCount(trialDays, { one: "يوم", two: "يومين", few: "أيام", many: "يوماً" })} مجاناً من يوم إنشاء متجرك، بلا دفع. بعدها تختار المدة التي تناسبك:
+              </p>
+            ) : null}
+            <ul className="l-prices">
+              {list.map((plan) => (
+                <PlanRow key={plan.id} plan={plan} monthly={monthly} features={features} />
+              ))}
+            </ul>
+            <div className="l-prices-foot">
+              <div>
+                <h3>في كل باقة</h3>
+                <ul className="l-ticks">
+                  {shared.map((line) => (
+                    <li key={line}>
+                      {TICK}
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3>كيف تشترك</h3>
+                <p>
+                  بعد إنشاء متجرك، اطلب الباقة من{" "}
+                  <Link to={signedIn ? "/settings" : "/login"}>لوحة الإدارة</Link> على الحاسوب: الإعدادات، ثم الاشتراك. يبدأ اشتراكك بعد تأكيد الدفع، ولو طلبته قبل نهاية التجربة أو
+                  الاشتراك تُضاف المدة بعدها.
+                </p>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Lightbox({ image, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -262,6 +400,10 @@ export default function Landing() {
   // caught by the dashboard's first call (401 → /login?expired=1), so it is not checked here.
   const [signedIn] = useState(() => Boolean(session.token()));
   const storeName = signedIn ? session.user()?.store?.name : null;
+  const plans = usePublicPlans();
+  // No priced plan yet (or an API older than /public/plans): no price section and no link to it.
+  const hasPrices = plans.isError ? plans.error?.status !== 404 : plans.isPending || (plans.data?.data?.length ?? 0) > 0;
+  const nav = hasPrices ? NAV : NAV.filter(([href]) => href !== "#pricing");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -281,7 +423,7 @@ export default function Landing() {
             <HisbahLogo size={30} />
           </Link>
           <nav className="l-nav" aria-label="أقسام الصفحة">
-            {NAV.map(([href, label]) => (
+            {nav.map(([href, label]) => (
               <a key={href} href={href}>
                 {label}
               </a>
@@ -360,6 +502,8 @@ export default function Landing() {
           </div>
         </section>
 
+        {hasPrices ? <Pricing plans={plans} signedIn={signedIn} /> : null}
+
         <AppDownloadSection />
         <div className="l-wrap l-after-app">
           <p>
@@ -394,6 +538,7 @@ export default function Landing() {
           </div>
           <nav aria-label="حسبة">
             <a href="#tour">جولة في التطبيق</a>
+            {hasPrices ? <a href="#pricing">الأسعار</a> : null}
             <a href="#app">التنزيل</a>
             <a href="#faq">الأسئلة</a>
           </nav>

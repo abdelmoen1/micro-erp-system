@@ -29,12 +29,8 @@ class SubscriptionController extends Controller
     /** Plans that can be ordered now (active and priced), plus how they can be paid. */
     public function plans(PaymentProviderRegistry $providers)
     {
-        $plans = SubscriptionPlan::query()->ordered()->where('is_active', true)->get()
-            ->filter(fn(SubscriptionPlan $plan) => $plan->isOrderable())
-            ->map(fn(SubscriptionPlan $plan) => self::plan($plan))->values();
-
         return response()->json([
-            'data' => $plans,
+            'data' => self::orderablePlans(),
             'meta' => [
                 'online_providers' => (object) $providers->available(),
                 'whatsapp_available' => config('hisbah.whatsapp_business_number') !== null,
@@ -111,6 +107,14 @@ class SubscriptionController extends Controller
         ]);
 
         return 'https://wa.me/' . $number . '?text=' . rawurlencode($text);
+    }
+
+    /** Active and priced plans in the admin's order: what a store can order, and what the website lists. */
+    public static function orderablePlans(): \Illuminate\Support\Collection
+    {
+        return SubscriptionPlan::query()->ordered()->where('is_active', true)->get()
+            ->filter(fn(SubscriptionPlan $plan) => $plan->isOrderable())
+            ->map(fn(SubscriptionPlan $plan) => self::plan($plan))->values();
     }
 
     public static function plan(SubscriptionPlan $plan): array

@@ -121,6 +121,35 @@
 .l-status img { display: block; width: 100%; height: auto; border-radius: 16px; background: var(--ground); box-shadow: 0 0 0 1px var(--line); }
 .l-status figcaption { font-size: 14px; color: var(--muted); }
 
+/* ---------- prices: a shop's price list, one row a plan, the prices in one aligned column ---------- */
+.l-pricing { padding: 80px 0; background: var(--surface); border-top: 1px solid var(--line); }
+.l-prices { margin: 32px 0 0; padding: 0; list-style: none; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.l-plan {
+  display: grid; grid-template-columns: minmax(9em, 1fr) 8.5em minmax(0, 1.5fr) minmax(0, 1.4fr); gap: 4px 32px; align-items: center;
+  padding: 22px 28px;
+}
+.l-plan + .l-plan { border-top: 1px solid var(--line); }
+.l-plan-name h3 { font-size: 22px; line-height: 1.3; }
+.l-plan-name span { font-size: 14px; color: var(--muted); }
+/* The price list's one loud thing: big numbers, lined up at the end so the shekel signs stack. */
+.l-plan-price { font-size: 40px; font-weight: 700; line-height: 1.1; color: var(--teal); text-align: end; white-space: nowrap; }
+.l-plan-price .l-cur { font-size: 0.55em; font-weight: 600; }
+.l-plan-math { font-size: 15px; color: var(--muted); }
+.l-plan-math b { color: var(--ok); }
+.l-plan-limits { font-size: 15px; }
+.l-plan-desc { margin-top: 4px !important; color: var(--muted); }
+.l-plan-sk { height: 92px; background: linear-gradient(100deg, #fff 35%, var(--ground) 50%, #fff 65%) 0 0 / 300% 100%; }
+.l-plan-sk:first-child { border-radius: 18px 18px 0 0; }
+.l-plan-sk:last-child { border-radius: 0 0 18px 18px; }
+@media (prefers-reduced-motion: no-preference) {
+  .l-plan-sk { animation: l-sheen 1.6s linear infinite; }
+}
+.l-prices-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; color: var(--muted); }
+.l-prices-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; margin-top: 40px; }
+.l-prices-foot h3 { font-size: 18px; margin-bottom: 12px; }
+.l-prices-foot p { max-width: 32em; color: var(--muted); }
+.l-prices-foot a { color: var(--teal); font-weight: 700; }
+
 /* ---------- download (AppDownloadSection) ---------- */
 .lp-app { padding: 72px 0 24px; background: var(--surface); border-top: 1px solid var(--line); }
 .lp-app .lp-wrap { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -171,6 +200,8 @@ details[open] .l-faq-ic { transform: rotate(45deg); }
   .l-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 32px; }
   .l-panel-copy { grid-column: 1 / -1; }
   .l-offline-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .l-plan { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 20px; }
+  .l-plan-math, .l-plan-limits { grid-column: 1 / -1; }
   .l-foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .l-foot-brand { grid-column: 1 / -1; }
 }
@@ -185,7 +216,11 @@ details[open] .l-faq-ic { transform: rotate(45deg); }
   .l-hero-lede, .l-lead { font-size: 17px; }
   .l-actions .l-btn { flex: 1 1 100%; }
   .l-hero .l-phone { width: min(78vw, 300px); }
-  .l-tour, .l-offline, .l-faq { padding: 56px 0; }
+  .l-tour, .l-offline, .l-pricing, .l-faq { padding: 56px 0; }
+  .l-prices { margin-top: 24px; }
+  .l-plan { padding: 18px; }
+  .l-plan-price { font-size: 34px; }
+  .l-prices-foot { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 32px; }
   /* The bar stays under the header while the visitor reads a section. */
   .l-bar { position: sticky; top: 60px; z-index: 5; margin-top: 24px; border-radius: 16px; }
   .l-bar-tab { font-size: 13px; min-height: 58px; }

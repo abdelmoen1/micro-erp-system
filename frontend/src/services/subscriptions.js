@@ -16,6 +16,10 @@ const keys = {
   adminDeletions: (f) => ["admin", "deletion-requests", f],
 };
 
+/** The landing page's price list (no sign-in): the plans the platform admin has priced, and the trial. */
+export const usePublicPlans = () =>
+  useQuery({ queryKey: ["public", "plans"], queryFn: ({ signal }) => apiGet("/public/plans", { signal }), staleTime: 5 * 60_000, retry: 1 });
+
 export const usePlans = () => useQuery({ queryKey: keys.plans, queryFn: ({ signal }) => apiGet("/subscription/plans", { signal }) });
 
 export const useMyOrders = () =>
