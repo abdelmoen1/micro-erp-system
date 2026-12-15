@@ -15,9 +15,12 @@ class PurchaseItem extends Model
         'quantity',
         'returned_quantity',
         'cartons',
+        'cases',
+        'case_size',
         'pack_size',
         'loose_pieces',
         'buy_price',
+        'case_price',
         'line_total',
     ];
 
@@ -27,6 +30,9 @@ class PurchaseItem extends Model
             'quantity' => 'decimal:3',
             'returned_quantity' => 'decimal:3',
             'cartons' => 'integer',
+            'cases' => 'integer',
+            'case_size' => 'integer',
+            'case_price' => 'decimal:2',
             'pack_size' => 'integer',
             'loose_pieces' => 'integer',
             'buy_price' => 'decimal:2',

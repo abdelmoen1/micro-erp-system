@@ -163,8 +163,13 @@ class SyncEngine extends Notifier<SyncStatus> {
     var sent = false;
 
     while (true) {
-      final items = await _store.pending(userId: userId, limit: batchSize, types: types);
+      await _store.rewritePendingIds();
+      var items = await _store.pending(userId: userId, limit: batchSize, types: types);
       if (items.isEmpty) return sent;
+      // A delivery that brings new products closes its batch: what comes after it may sell them, and
+      // goes in the next batch with the real ids from the server's answer.
+      final opens = items.indexWhere((item) => item.bringsNewProducts);
+      if (opens >= 0) items = items.sublist(0, opens + 1);
 
       final List<SyncResult> results;
       try {
@@ -187,6 +192,7 @@ class SyncEngine extends Notifier<SyncStatus> {
           flags: result.flags,
           error: result.held ? _describe(result.errorCode, result.errorMessage) : null,
         );
+        if (item.bringsNewProducts) await _settleProducts(item, result);
         sent = true;
       }
 
@@ -198,6 +204,18 @@ class SyncEngine extends Notifier<SyncStatus> {
       }
       await reloadCounts();
     }
+  }
+
+  Future<void> _settleProducts(OutboxItem item, SyncResult result) async {
+    final local = item.localProductIds;
+    if (result.held || result.productIds.length != local.length) {
+      await _store.dropLocalProducts([for (final id in local) ?id]);
+      return;
+    }
+    await _store.mapProducts({
+      for (var i = 0; i < local.length; i++)
+        if (local[i] != null && result.productIds[i] != null) local[i]!: result.productIds[i]!,
+    });
   }
 
   /// Delta of products and customers since the last refresh (US-1102), then the local effects of

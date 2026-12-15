@@ -38,9 +38,14 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
   late final _cartons = TextEditingController(text: _lineCartons);
   late final _packSize = TextEditingController(text: _startingPackSize);
   late final _loose = TextEditingController(text: (widget.line?.loosePieces ?? 0) > 0 ? '${widget.line!.loosePieces}' : '');
+  late final _cases = TextEditingController(text: (widget.line?.cases ?? 0) > 0 ? '${widget.line!.cases}' : '');
+  late final _caseSize = TextEditingController(text: _startingCaseSize);
   late final _kilos = TextEditingController(text: _lineKilos);
   late final _sell = TextEditingController(text: widget.line?.sellingPrice ?? widget.seed.product?.sellingPrice);
   late GoodsKind _kind = widget.line?.kind ?? _productKind;
+
+  /// Open when the line came by the case, or the product did last time.
+  late bool _byCase = widget.line != null ? widget.line!.byCase : (widget.seed.product?.caseSize ?? 0) > 1;
   Map<String, String> _errors = const {};
 
   String get _lineCartons => widget.line != null && !widget.line!.isWeighed ? '${widget.line!.cartons}' : '';
@@ -51,6 +56,12 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
     final line = widget.line;
     if (line != null && !line.isWeighed) return '${line.packSize}';
     final size = widget.seed.product?.packSize;
+    return size == null ? '' : '$size';
+  }
+
+  String get _startingCaseSize {
+    final line = widget.line;
+    final size = line != null && line.caseSize > 1 ? line.caseSize : widget.seed.product?.caseSize;
     return size == null ? '' : '$size';
   }
 
@@ -66,7 +77,7 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _barcode, _cartons, _packSize, _loose, _kilos, _sell]) {
+    for (final c in [_name, _barcode, _cartons, _packSize, _loose, _cases, _caseSize, _kilos, _sell]) {
       c.dispose();
     }
     super.dispose();
@@ -114,10 +125,15 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
     final cartons = _count(_cartons);
     final loose = _count(_loose);
     final size = _whole(_packSize);
+    final cases = _byCase ? _count(_cases) : 0;
+    final caseSize = _whole(_caseSize);
+    final hasCases = (cases ?? 0) > 0;
     final errors = <String, String>{
       if (_name.text.trim().isEmpty) 'name': t.formNameRequired,
       if (!weighed && barcode.isEmpty) 'barcode': t.goodsBarcodeRequired,
-      if (!weighed && (cartons == null || (cartons == 0 && (loose ?? 0) == 0))) 'cartons': t.goodsNumberRequired,
+      if (!weighed && (cartons == null || (cartons == 0 && (loose ?? 0) == 0 && !hasCases))) 'cartons': t.goodsNumberRequired,
+      if (!weighed && cases == null) 'cases': t.goodsNumberRequired,
+      if (!weighed && hasCases && (caseSize == null || caseSize < 2)) 'caseSize': t.goodsCaseSizeRequired,
       if (!weighed && size == null) 'pack': t.goodsNumberRequired,
       if (!weighed && loose == null) 'loose': t.goodsNumberRequired,
       if (!weighed && loose != null && size != null && size > 1 && loose >= size) 'loose': t.goodsLooseTooMany,
@@ -135,9 +151,11 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
         cartons: weighed ? 0 : cartons!,
         packSize: weighed ? 1 : size!,
         loosePieces: weighed ? 0 : loose!,
+        cases: weighed || !hasCases ? 0 : cases!,
+        caseSize: weighed || !hasCases ? 0 : caseSize!,
         kilos: weighed ? _kg()! : Quantity.zero,
         sellingPrice: _price()!.toApi(),
-        buyPrice: widget.line?.buyPrice,
+        buyPrice: widget.line?.byCase == (hasCases && !weighed) ? widget.line?.buyPrice : null,
         cartonPrice: widget.line?.cartonPrice,
       ),
     );
@@ -168,7 +186,8 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
     final cartons = _count(_cartons);
     final size = _whole(_packSize);
     final loose = _count(_loose) ?? 0;
-    final pieces = cartons == null || size == null ? 0 : cartons * size + loose;
+    final caseCartons = _byCase ? (_count(_cases) ?? 0) * (_whole(_caseSize) ?? 0) : 0;
+    final pieces = cartons == null || size == null ? 0 : (cartons + caseCartons) * size + loose;
     final scanned = _scanned;
 
     return Scaffold(
@@ -224,10 +243,32 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
                       _field('barcode', t.goodsBarcode, _barcode, number: true),
                       const SizedBox(height: 14),
                     ],
+                    SwitchListTile.adaptive(
+                      key: const Key('goodsItem.byCase'),
+                      contentPadding: EdgeInsets.zero,
+                      value: _byCase,
+                      onChanged: (open) => setState(() {
+                        _byCase = open;
+                        _errors = const {};
+                      }),
+                      title: Text(t.goodsByCase, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      subtitle: Text(t.goodsByCaseSub, style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted)),
+                    ),
+                    if (_byCase) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _field('cases', t.goodsCases, _cases, number: true)),
+                          const SizedBox(width: 12),
+                          Expanded(child: _field('caseSize', t.goodsCaseSize, _caseSize, number: true)),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: _field('cartons', t.goodsCartons, _cartons, number: true)),
+                        Expanded(child: _field('cartons', _byCase ? t.goodsCartonsOutside : t.goodsCartons, _cartons, number: true)),
                         const SizedBox(width: 12),
                         Expanded(child: _field('pack', t.goodsPackSize, _packSize, number: true)),
                       ],

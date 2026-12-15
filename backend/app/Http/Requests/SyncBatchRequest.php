@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * POST /sync/batch (US-1101, 05 §4.2). Only the envelope is checked here; each item's payload is
- * checked by its own online request (StoreSaleRequest / PayAllDebtsRequest) so a bad item is held
+ * checked by its own online request (StoreSaleRequest / PayAllDebtsRequest / StorePurchaseRequest) so a bad item is held
  * for review instead of blocking the whole queue.
  */
 class SyncBatchRequest extends FormRequest
@@ -26,7 +26,7 @@ class SyncBatchRequest extends FormRequest
             'items' => ['required', 'array', 'min:1', 'max:' . SyncService::MAX_BATCH],
             'items.*.client_transaction_id' => ['required', 'uuid', 'distinct:ignore_case'],
             'items.*.seq' => ['required', 'integer', 'min:1'],
-            'items.*.type' => ['required', Rule::in(['sale', 'payment'])],
+            'items.*.type' => ['required', Rule::in(['sale', 'payment', 'purchase'])],
             'items.*.occurred_at' => ['required', 'date'],
             'items.*.payload' => ['required', 'array'],
             'items.*.charged' => ['nullable', 'array', 'max:200'],

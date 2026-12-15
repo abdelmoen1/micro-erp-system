@@ -4,6 +4,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/idempotency_key_store.dart';
 import '../../../core/money/fixed_point.dart';
+import '../../../core/offline/offline_store.dart';
 import '../../returns/domain/returns.dart';
 import '../../sale/data/sale_repository.dart';
 import '../domain/goods.dart';
@@ -109,6 +110,48 @@ class GoodsRepository {
       if (SaleRepository.isFinalAnswer(failure)) await _keys.complete(operationId);
       rethrow;
     }
+  }
+
+  /// A delivery without internet: committed on the phone with this delivery's Idempotency-Key, the
+  /// body exactly as [record] sends it. New products join the phone's catalog at once (with a
+  /// negative id until the server answers), so they can be sold before the sync.
+  /// Throws [QueueFull] at the queue limit; the key is then kept for the retry.
+  Future<GoodsReceipt> queue({
+    required String supplierName,
+    required List<GoodsLine> lines,
+    required String operationId,
+    required OfflineStore local,
+    required int? userId,
+  }) async {
+    final key = await _keys.keyFor(operationId);
+    final localIds = <int?>[];
+    final products = <Map<String, dynamic>>[];
+    final effects = <OutboxEffect>[];
+    for (final line in lines) {
+      var id = line.productId;
+      final barcode = line.barcode;
+      if (id == null && barcode != null) id = (await local.productByBarcode(barcode))?.id;
+      final fresh = id == null ? await local.newLocalProductId() : null;
+      localIds.add(fresh);
+      final ref = id ?? fresh!;
+      products.add(line.toLocalProduct(ref));
+      effects.add(OutboxEffect.stock(ref, line.received));
+    }
+    final total = lines.fold(Money.zero, (sum, line) => sum + line.total);
+    final item = await local.enqueue(
+      clientTransactionId: key,
+      userId: userId,
+      type: 'purchase',
+      payload: {
+        'supplier_name': supplierName.trim(),
+        'lines': [for (final line in lines) line.toApi()],
+      },
+      summary: {'total': total.toApi(), 'supplier_name': supplierName.trim(), 'lines': lines.length, 'local_ids': localIds},
+      effects: effects,
+      products: products,
+    );
+    await _keys.complete(operationId);
+    return GoodsReceipt(supplierName: supplierName.trim(), total: total, at: item.occurredAt, queued: true);
   }
 
   Future<void> pay({

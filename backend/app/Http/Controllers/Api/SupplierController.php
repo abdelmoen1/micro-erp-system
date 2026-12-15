@@ -11,6 +11,7 @@ use App\Services\AuditService;
 use Illuminate\Support\Facades\DB;
 use App\Http\Resources\PurchaseReturnResource;
 use App\Models\Product;
+use App\Models\PurchaseInvoice;
 use App\Models\PurchaseItem;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
@@ -234,7 +235,15 @@ class SupplierController extends Controller
     /** POST /purchases: «تسجيل بضاعة» in one transaction. */
     public function purchase(StorePurchaseRequest $request)
     {
-        $invoice = $this->purchases->record($request->user(), $request->validated());
+        return self::purchasedResponse($this->purchases->record($request->user(), $request->validated()));
+    }
+
+    /**
+     * Also the answer to a delivery queued offline (sync). `product_ids` follows the order of the
+     * lines sent, so a phone can swap the ids it gave new products for the real ones.
+     */
+    public static function purchasedResponse(PurchaseInvoice $invoice)
+    {
         $paid = Money::sum($invoice->payments->pluck('amount'));
 
         return response()->json(['data' => [
@@ -244,6 +253,7 @@ class SupplierController extends Controller
             'paid' => $paid,
             'remaining' => Money::sub($invoice->total, $paid),
             'lines' => $invoice->items->count(),
+            'product_ids' => $invoice->items->sortBy('id')->pluck('product_id')->values()->all(),
             'at' => $invoice->created_at,
         ]], 201);
     }

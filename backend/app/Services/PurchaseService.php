@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\CarbonInterface;
 use App\Exceptions\ApiException;
 use App\Models\Product;
 use App\Models\PurchaseInvoice;
@@ -29,9 +30,10 @@ class PurchaseService
         private readonly AuditService $audit,
     ) {}
 
-    public function record(User $user, array $data): PurchaseInvoice
+    /** [$occurredAt]: a delivery recorded on a phone without internet keeps the time it came in. */
+    public function record(User $user, array $data, ?CarbonInterface $occurredAt = null): PurchaseInvoice
     {
-        return DB::transaction(function () use ($user, $data) {
+        return DB::transaction(function () use ($user, $data, $occurredAt) {
             $supplier = $this->supplierFor($user, $data);
             $lines = array_map(fn(array $line) => $this->priced($line, $user), $data['lines']);
             $total = Money::sum(array_column($lines, 'line_total'));
@@ -48,6 +50,10 @@ class PurchaseService
                 'created_by' => $user->id,
             ]);
 
+            if ($occurredAt !== null) {
+                $invoice->forceFill(['created_at' => $occurredAt])->save();
+            }
+
             foreach ($lines as $line) {
                 $product = $this->productFor($user, $line);
                 $this->stock->move(
@@ -63,9 +69,12 @@ class PurchaseService
                     'product_id' => $product->id,
                     'quantity' => $line['quantity'],
                     'cartons' => $line['cartons'],
+                    'cases' => $line['cases'],
+                    'case_size' => $line['case_size'],
                     'pack_size' => $line['pack_size'],
                     'loose_pieces' => $line['loose_pieces'],
                     'buy_price' => $line['buy_price'],
+                    'case_price' => $line['case_price'],
                     'line_total' => $line['line_total'],
                 ]);
             }
@@ -276,9 +285,8 @@ class PurchaseService
     {
         $existing = $this->existingProduct($user, $line);
         $unit = $existing?->unit ?? $line['unit'] ?? Quantity::UNIT_PIECE;
-        $buyPrice = Money::of($line['buy_price']);
-
         if ($unit === Quantity::UNIT_KG) {
+            $buyPrice = Money::of($line['buy_price']);
             $quantity = Quantity::of((string) $line['quantity']);
 
             return array_merge($line, [
@@ -286,6 +294,10 @@ class PurchaseService
                 'unit' => $unit,
                 'quantity' => $quantity,
                 'cartons' => null,
+                'cases' => null,
+                'case_size' => null,
+                'case_price' => null,
+                'buy_price' => $buyPrice,
                 'pack_size' => null,
                 'loose_pieces' => 0,
                 'line_total' => Money::times($buyPrice, $quantity),
@@ -294,20 +306,33 @@ class PurchaseService
         }
 
         $packSize = (int) ($line['pack_size'] ?? $existing?->pack_size ?? 1);
-        $cartons = (int) $line['cartons'];
+        // Whole cases (طرد) of case_size cartons each, then cartons outside a case.
+        $caseSize = (int) ($line['case_size'] ?? 0) >= Pack::MIN_SIZE ? (int) $line['case_size'] : null;
+        $cases = $caseSize ? (int) ($line['cases'] ?? 0) : 0;
+        $cartons = (int) $line['cartons'] + $cases * $caseSize;
         // Pieces of an opened carton cost their share of the carton price.
         $loose = (int) ($line['loose_pieces'] ?? 0);
         $pieces = $cartons * $packSize + $loose;
+
+        // A line priced by the case: the total is exact from the case price; the carton price kept
+        // for the carton-based reads is its rounded share.
+        $casePrice = $caseSize && !blank($line['case_price'] ?? null) ? Money::of($line['case_price']) : null;
+        $perPiece = $casePrice ? (string) ($packSize * $caseSize) : (string) $packSize;
+        $price = $casePrice ?? Money::of($line['buy_price']);
 
         return array_merge($line, [
             'existing' => $existing,
             'unit' => $unit,
             'quantity' => Quantity::of((string) $pieces),
             'cartons' => $cartons,
+            'cases' => $cases > 0 ? $cases : null,
+            'case_size' => $caseSize,
+            'case_price' => $casePrice,
+            'buy_price' => $casePrice ? Money::of(bcdiv($casePrice, (string) $caseSize, 6)) : $price,
             'pack_size' => $packSize,
             'loose_pieces' => $loose,
-            'line_total' => Money::of(bcdiv(bcmul($buyPrice, (string) $pieces, 2), (string) $packSize, 6)),
-            'unit_cost' => Money::of(bcdiv($buyPrice, (string) $packSize, 4)),
+            'line_total' => Money::of(bcdiv(bcmul($price, (string) $pieces, 2), $perPiece, 6)),
+            'unit_cost' => Money::of(bcdiv($price, $perPiece, 4)),
         ]);
     }
 
@@ -327,6 +352,10 @@ class PurchaseService
     {
         $selling = $line['selling_price'] ?? $line['existing']?->selling_price;
         $carton = $this->carton($line, $selling);
+        // The product remembers its case, so the next delivery and the stock count show it.
+        if ($line['case_size'] !== null) {
+            $carton['case_size'] = $line['case_size'];
+        }
 
         if ($line['existing'] === null) {
             return $this->products->create($user, [

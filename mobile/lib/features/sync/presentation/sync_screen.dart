@@ -111,10 +111,14 @@ class _ItemRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final customer = item.summary['customer_name'] as String?;
+    final customer = (item.summary['customer_name'] ?? item.summary['supplier_name']) as String?;
     final method = item.summary['method'] as String?;
     final debt = Money.parse('${item.summary['debt'] ?? '0.00'}');
-    final kind = item.type == 'sale' ? (debt.isPositive ? t.syncItemCreditSale : t.syncItemSale) : t.syncItemPayment;
+    final kind = switch (item.type) {
+      'sale' => debt.isPositive ? t.syncItemCreditSale : t.syncItemSale,
+      'purchase' => t.syncItemPurchase,
+      _ => t.syncItemPayment,
+    };
     final time = item.occurredAt.toLocal();
     final hh = time.hour.toString().padLeft(2, '0');
     final mm = time.minute.toString().padLeft(2, '0');

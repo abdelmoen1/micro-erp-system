@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
@@ -185,7 +186,7 @@ class _ReceivingAccountSheetState extends ConsumerState<_ReceivingAccountSheet> 
                   label: Text(t.rxAdd),
                   style: TextButton.styleFrom(
                     minimumSize: const Size(0, 44),
-                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 15, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),

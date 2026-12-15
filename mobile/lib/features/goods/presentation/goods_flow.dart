@@ -3,16 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/money/fixed_point.dart';
+import '../../../core/offline/offline_store.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/message_banner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/application/session_controller.dart';
 import '../../more/presentation/more_widgets.dart' show pushScreen;
 import '../../products/domain/product.dart';
 import '../../products/domain/product_code_payload.dart';
 import '../../products/presentation/add_product_flow.dart' show confirmDiscard;
 import '../../sale/presentation/sale_widgets.dart';
 import '../../scanner/presentation/scanner_screen.dart';
+import '../../sync/application/sync_engine.dart';
 import '../domain/goods.dart';
 import 'goods_item_screen.dart';
 import 'supplier_screens.dart' show fullTime;
@@ -117,6 +120,13 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
         final match = await ref.read(productRepositoryProvider).catalogLookup(barcode);
         product = match.product;
         catalogName = match.catalogName;
+      } on NetworkFailure {
+        // No internet: what the phone's catalog knows (the server matches the barcode on sync).
+        try {
+          product = await ref.read(productRepositoryProvider).lookupByBarcode(barcode);
+        } on ApiFailure {
+          product = null;
+        }
       } on ApiFailure {
         // The server finds the product by its barcode when the delivery is saved.
       }
@@ -140,7 +150,8 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
     final cost = product?.costPrice;
     if (cost == null) return null;
     final unit = Money.parse(cost);
-    return line.isWeighed ? unit : Money.cents(unit.cents * line.packSize);
+    if (line.isWeighed) return unit;
+    return Money.cents(unit.cents * line.packSize * (line.byCase ? line.caseSize : 1));
   }
 
   Money? _lastCarton(GoodsLine line, Product? product) {
@@ -157,7 +168,12 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
     final line = await Navigator.of(context).push<GoodsLine>(
       MaterialPageRoute(builder: (_) => GoodsItemScreen(line: _lines[index])),
     );
-    if (line != null && mounted) setState(() => _lines[index] = line);
+    if (line == null || !mounted) return;
+    setState(() {
+      // A carton price is not a case price: switching how the line came asks for its price again.
+      if (line.byCase != _lines[index].byCase) _buy[index].clear();
+      _lines[index] = line;
+    });
   }
 
   void _remove(int index) => setState(() {
@@ -197,6 +213,9 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
       _busy = true;
       _banner = null;
     });
+    // Like a sale: without internet, or behind items still waiting, it joins the queue (FIFO).
+    final sync = ref.read(syncEngineProvider.notifier);
+    if (await sync.shouldQueue()) return _queue(t, lines);
     try {
       final receipt = await ref
           .read(goodsRepositoryProvider)
@@ -206,6 +225,14 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
         _receipt = receipt;
         _step = _Step.invoice;
         _busy = false;
+      });
+    } on NetworkFailure catch (failure) {
+      // Sent or not, the same key and body are queued: the server records the delivery once.
+      if (await sync.canQueue) return _queue(t, lines);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _banner = failure.message ?? t.formNetwork;
       });
     } on ValidationFailed catch (failure) {
       if (!mounted) return;
@@ -222,6 +249,32 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
           NetworkFailure() => t.formNetwork,
           _ => failure.message ?? t.formFailed,
         };
+      });
+    }
+  }
+
+  Future<void> _queue(AppLocalizations t, List<GoodsLine> lines) async {
+    final session = ref.read(sessionProvider);
+    try {
+      final receipt = await ref.read(goodsRepositoryProvider).queue(
+        supplierName: _supplier.text,
+        lines: lines,
+        operationId: _operationId,
+        local: ref.read(offlineStoreProvider),
+        userId: session is SignedIn ? session.user.id : null,
+      );
+      await ref.read(syncEngineProvider.notifier).enqueued();
+      if (!mounted) return;
+      setState(() {
+        _receipt = receipt;
+        _step = _Step.invoice;
+        _busy = false;
+      });
+    } on QueueFull {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _banner = t.queueFullTitle;
       });
     }
   }
@@ -418,6 +471,15 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
                   ],
                 ),
               ),
+              if (receipt.queued) ...[
+                const SizedBox(height: 12),
+                MessageBanner(
+                  key: const Key('goods.queued'),
+                  icon: Icons.cloud_upload_outlined,
+                  text: t.goodsQueued,
+                  tone: StatusTone.offline,
+                ),
+              ],
               const SizedBox(height: 12),
               LineCard(
                 child: Column(
@@ -516,6 +578,8 @@ class _StepDot extends StatelessWidget {
 
 String _amount(AppLocalizations t, GoodsLine line) => line.isWeighed
     ? t.goodsKilosValue(line.kilos.format(ProductUnit.kg))
+    : line.byCase
+    ? t.goodsCasesValue('${line.cases}', '${line.allCartons}', '${line.pieces}')
     : line.loosePieces > 0
     ? t.goodsCartonsLooseValue('${line.cartons}', '${line.loosePieces}', '${line.pieces}')
     : t.goodsCartonsValue('${line.cartons}', '${line.pieces}');
@@ -597,7 +661,11 @@ class _PriceTile extends StatelessWidget {
                 Expanded(
                   child: GoodsField(
                     fieldKey: Key('goods.buyPrice.$index'),
-                    label: line.isWeighed ? t.goodsBuyKilo : t.goodsBuyCarton,
+                    label: line.isWeighed
+                        ? t.goodsBuyKilo
+                        : line.byCase
+                        ? t.goodsBuyCase
+                        : t.goodsBuyCarton,
                     controller: buy,
                     number: true,
                     decimal: true,

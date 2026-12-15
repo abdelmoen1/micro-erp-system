@@ -32,6 +32,7 @@ class Product extends Model
         'cost_price',
         'pack_size',
         'pack_price',
+        'case_size',
         'current_stock',
         'minimum_stock',
         'status',
@@ -44,6 +45,7 @@ class Product extends Model
             'cost_price' => 'decimal:2',
             'pack_size' => 'integer',
             'pack_price' => 'decimal:2',
+            'case_size' => 'integer',
             // CR-13: DECIMAL(12,3); whole numbers for pieces (doc 15 §4).
             'current_stock' => 'decimal:3',
             'minimum_stock' => 'decimal:3',

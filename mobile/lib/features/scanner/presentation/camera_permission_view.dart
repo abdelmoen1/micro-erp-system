@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -116,7 +117,7 @@ class CameraPermissionView extends StatelessWidget {
                       style: TextButton.styleFrom(
                         foregroundColor: HisbahColors.ink,
                         minimumSize: const Size.fromHeight(HisbahSize.touchMin),
-                        textStyle: const TextStyle(
+                        textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, 
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           decoration: TextDecoration.underline,

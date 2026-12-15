@@ -55,7 +55,11 @@ class StorePurchaseRequest extends FormRequest
             'lines.*.pack_size' => ['nullable', 'integer', 'min:1', 'max:' . Pack::MAX_SIZE],
             'lines.*.loose_pieces' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'lines.*.quantity' => ['nullable', 'numeric', 'decimal:0,3', 'gt:0', 'max:999999'],
-            'lines.*.buy_price' => ['required', ...Money::inputRules()],
+            // By the case (طرد): cases of case_size cartons, priced per case.
+            'lines.*.cases' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'lines.*.case_size' => ['nullable', 'integer', 'min:' . Pack::MIN_SIZE, 'max:1000'],
+            'lines.*.case_price' => ['nullable', ...Money::inputRules()],
+            'lines.*.buy_price' => ['required_without:lines.*.case_price', 'nullable', ...Money::inputRules()],
             'lines.*.selling_price' => ['nullable', ...Money::inputRules()],
             'lines.*.carton_price' => ['nullable', ...Money::inputRules()],
         ];
@@ -101,10 +105,17 @@ class StorePurchaseRequest extends FormRequest
             }
             return;
         }
+        $cases = blank($line['case_size'] ?? null) ? 0 : (int) ($line['cases'] ?? 0);
         if (blank($line['cartons'] ?? null)) {
             $validator->errors()->add("lines.$index.cartons", 'اكتب عدد الكراتين.');
-        } elseif ((int) $line['cartons'] === 0 && (int) ($line['loose_pieces'] ?? 0) === 0) {
+        } elseif ((int) $line['cartons'] === 0 && $cases === 0 && (int) ($line['loose_pieces'] ?? 0) === 0) {
             $validator->errors()->add("lines.$index.cartons", 'اكتب عدد الكراتين أو القطع الزيادة.');
+        }
+        if (!blank($line['cases'] ?? null) && blank($line['case_size'] ?? null)) {
+            $validator->errors()->add("lines.$index.case_size", 'اكتب كم كرتونة في الطرد.');
+        }
+        if (!blank($line['case_price'] ?? null) && $cases === 0) {
+            $validator->errors()->add("lines.$index.case_price", 'سعر الطرد لبضاعة جاية بالطرد فقط.');
         }
         if (blank($line['pack_size'] ?? null) && blank($product?->pack_size)) {
             $validator->errors()->add("lines.$index.pack_size", 'اكتب عدد القطع بالكرتونة.');
@@ -135,6 +146,9 @@ class StorePurchaseRequest extends FormRequest
             'lines.required' => 'أضف صنفاً واحداً على الأقل.',
             'lines.min' => 'أضف صنفاً واحداً على الأقل.',
             'lines.*.buy_price.required' => 'اكتب سعر الشراء.',
+            'lines.*.buy_price.required_without' => 'اكتب سعر الشراء.',
+            'lines.*.case_size.min' => 'الطرد فيه كرتونتين على الأقل.',
+            'lines.*.case_size.max' => 'عدد الكراتين في الطرد أكبر من المسموح.',
             'lines.*.buy_price.gt' => 'اكتب سعر الشراء.',
             'paid_amount.min' => 'المدفوع لا يكون بالسالب.',
             'method.in' => 'طريقة الدفع غير صحيحة.',
