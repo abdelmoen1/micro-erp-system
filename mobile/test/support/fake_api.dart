@@ -34,7 +34,16 @@ FakeResponse envelope(
 
 /// [hasAccess] false: the store's trial or subscription has ended (`store.has_access`).
 /// [guest]: a guest's sample shop (`store.is_demo`, POST /guest): no phone.
-Map<String, dynamic> userJson({int id = 1, String role = 'owner', bool hasAccess = true, bool guest = false}) => {
+/// [freeNotebook]: the server keeps the debt notebook free after the trial (`store.free_notebook`).
+/// [trialEndsAt]: ISO time the trial ends (a past date by default).
+Map<String, dynamic> userJson({
+  int id = 1,
+  String role = 'owner',
+  bool hasAccess = true,
+  bool guest = false,
+  bool freeNotebook = false,
+  String trialEndsAt = '2026-10-20T08:00:00.000000Z',
+}) => {
   'id': id,
   'name': guest ? 'ضيف' : 'Demo $role',
   'phone': guest ? null : '0599000001',
@@ -47,8 +56,9 @@ Map<String, dynamic> userJson({int id = 1, String role = 'owner', bool hasAccess
     'name': 'Demo Shop',
     'timezone': 'Asia/Gaza',
     'has_access': hasAccess,
+    'free_notebook': freeNotebook,
     'subscription_state': hasAccess ? 'trial' : 'inactive',
-    'trial_ends_at': '2026-10-20T08:00:00.000000Z',
+    'trial_ends_at': trialEndsAt,
     'is_demo': guest,
   },
 };
@@ -60,8 +70,17 @@ FakeResponse loginOk({int id = 1, String role = 'owner', bool hasAccess = true})
   'meta': {'currency': 'ILS'},
 });
 
-FakeResponse meOk({int id = 1, String role = 'owner', bool hasAccess = true, bool guest = false}) => FakeResponse(200, {
-  'user': userJson(id: id, role: role, hasAccess: hasAccess, guest: guest),
+FakeResponse meOk({
+  int id = 1,
+  String role = 'owner',
+  bool hasAccess = true,
+  bool guest = false,
+  bool freeNotebook = false,
+  String? trialEndsAt,
+}) => FakeResponse(200, {
+  'user': trialEndsAt == null
+      ? userJson(id: id, role: role, hasAccess: hasAccess, guest: guest, freeNotebook: freeNotebook)
+      : userJson(id: id, role: role, hasAccess: hasAccess, guest: guest, freeNotebook: freeNotebook, trialEndsAt: trialEndsAt),
   'meta': {'currency': 'ILS'},
 });
 

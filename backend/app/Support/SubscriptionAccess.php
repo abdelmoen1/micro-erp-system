@@ -29,6 +29,8 @@ final class SubscriptionAccess
             'trial_days_left' => $trialEnds && $trialEnds->isFuture() ? (int) ceil(now()->diffInSeconds($trialEnds) / 86400) : 0,
             'days_left' => $ends && $ends->isFuture() ? (int) ceil(now()->diffInSeconds($ends) / 86400) : 0,
             'entitlements' => $store->entitlements(),
+            // The debt notebook keeps working after the trial (customers, debts, repayments, statement link).
+            'free_notebook' => Store::freeNotebook(),
             // Website: renewal contact. Android app: a neutral «تواصل مع الدعم» button only.
             'support_whatsapp' => config('hisbah.support_whatsapp'),
         ];
@@ -39,6 +41,9 @@ final class SubscriptionAccess
         $message = $store->subscriptionState() === Store::SUBSCRIPTION_EXPIRED
             ? 'انتهى اشتراك متجرك. بياناتك محفوظة كما هي.'
             : 'انتهت الفترة التجريبية لمتجرك. بياناتك محفوظة كما هي.';
+        if (Store::freeNotebook()) {
+            $message .= ' دفتر الديون ما زال مفتوحاً مجاناً.';
+        }
 
         return new ApiException(403, 'SUBSCRIPTION_EXPIRED', $message, details: self::summary($store));
     }

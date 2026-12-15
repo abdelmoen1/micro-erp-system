@@ -52,16 +52,16 @@ class SubscriptionPlansAndOrdersTest extends TestCase
         return $store;
     }
 
-    public function test_a_new_store_gets_one_seven_day_trial_with_every_feature(): void
+    public function test_a_new_store_gets_one_thirty_day_trial_with_every_feature(): void
     {
         $token = $this->register('0599100100')->assertCreated()->json('token');
         $store = Store::latest('id')->first();
 
-        $this->assertSame(7, (int) round($store->trial_started_at->diffInDays($store->trial_ends_at)));
+        $this->assertSame(30, (int) round($store->trial_started_at->diffInDays($store->trial_ends_at)));
         $this->withToken($token)->getJson('/api/v1/subscription')->assertOk()
             ->assertJsonPath('data.lifecycle', 'trial')
             ->assertJsonPath('data.has_access', true)
-            ->assertJsonPath('data.days_left', 7)
+            ->assertJsonPath('data.days_left', 30)
             ->assertJsonPath('data.entitlements.features', array_keys(config('hisbah.features')));
     }
 
@@ -109,7 +109,7 @@ class SubscriptionPlansAndOrdersTest extends TestCase
     public function test_the_website_lists_only_priced_active_plans_without_signing_in(): void
     {
         $this->getJson('/api/v1/public/plans')->assertOk()->assertJsonCount(0, 'data')
-            ->assertJsonPath('meta.trial_days', 7);
+            ->assertJsonPath('meta.trial_days', 30);
 
         $this->pricedPlan('annual', '450.00', ['limits' => ['max_employees' => 5]]);
         $this->pricedPlan('monthly', '50.00', ['limits' => ['max_employees' => 2]]);

@@ -13,8 +13,15 @@ import '../support/fake_api.dart';
 
 const _link = 'https://hisbah-web.vercel.app/s/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdefg';
 
-FakeResponse _linkOk({String? phone = '970599123456', String total = '1245.50'}) => FakeResponse(200, {
-  'data': {'active': true, 'url': _link, 'issued_at': '2026-11-30T08:00:00.000000Z', 'total_due': total, 'whatsapp_phone': phone},
+FakeResponse _linkOk({String? phone = '970599123456', String total = '1245.50', String? smsPhone = '0599123456'}) => FakeResponse(200, {
+  'data': {
+    'active': true,
+    'url': _link,
+    'issued_at': '2026-11-30T08:00:00.000000Z',
+    'total_due': total,
+    'whatsapp_phone': phone,
+    'sms_phone': smsPhone,
+  },
 });
 
 /// «إرسال الكشف على واتساب»: the customer's statement link in a WhatsApp chat with the customer,
@@ -32,6 +39,16 @@ void main() {
     test('without a usable number WhatsApp asks which chat', () {
       final uri = whatsappUri(phone: null, text: 'x');
       expect(uri.toString(), 'https://wa.me/?text=x');
+    });
+
+    test('the sms: link types the text in for the customer\'s number', () {
+      final uri = smsUri(phone: '0599123456', text: 'مرحباً، المستحق 12.00 شيكل: $_link');
+      expect(uri.scheme, 'sms');
+      expect(uri.path, '0599123456');
+      expect(Uri.decodeComponent(uri.query.substring('body='.length)), 'مرحباً، المستحق 12.00 شيكل: $_link');
+      // Spaces stay spaces (%20, not +), so the messages app shows the text as written.
+      expect(uri.toString(), isNot(contains('+')));
+      expect(smsUri(phone: null, text: 'x').toString(), 'sms:?body=x');
     });
 
     test('amounts read the same in right-to-left text', () {
@@ -120,7 +137,45 @@ void main() {
       );
       // Nothing else was sent: no message API, no payment.
       expect(api.requests.where((r) => r.method != 'GET' && r.path != '/customers/4/statement-link'), isEmpty);
-      expect(find.text('يفتح واتساب على محادثة الزبون والرسالة جاهزة، وأنت من يضغط «إرسال».'), findsOneWidget);
+      expect(find.byKey(const Key('customer.whatsappNote')), findsOneWidget);
+    });
+
+    testWidgets('SMS is the main button: the messages app opens for the customer with the short text', (tester) async {
+      api.on('POST /customers/4/statement-link', _linkOk(smsPhone: '0599123456'));
+      await pumpApp(tester);
+      await openCustomer(tester);
+
+      await tap(tester, find.byKey(const Key('customer.sms')));
+
+      // The same permanent link (no renew), typed in for the customer's number; nothing is sent.
+      expect(api.requestsTo('POST /customers/4/statement-link').single.data, isEmpty);
+      final uri = opened.single;
+      expect(uri.scheme, 'sms');
+      expect(uri.path, '0599123456');
+      expect(
+        Uri.decodeComponent(uri.query.substring('body='.length)),
+        'مرحباً أبو محمد، كشف حسابك من Demo Shop: المستحق 1,245.50 شيكل. التفاصيل: $_link',
+      );
+      expect(find.text('يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.'), findsOneWidget);
+
+      // Lost it? The same button sends the same link again.
+      opened.clear();
+      await tap(tester, find.byKey(const Key('customer.sms')));
+      expect(opened.single.toString(), uri.toString());
+    });
+
+    testWidgets('no messages app, or a number SMS cannot use, says what to do', (tester) async {
+      api.on('POST /customers/4/statement-link', _linkOk(smsPhone: null));
+      await pumpApp(tester);
+      await openCustomer(tester);
+
+      await tap(tester, find.byKey(const Key('customer.sms')));
+      expect(opened.single.toString(), startsWith('sms:?body='));
+      expect(find.text('رقم الزبون لا يصلح للرسائل، فاكتب الرقم في تطبيق الرسائل.'), findsOneWidget);
+
+      launches = false;
+      await tap(tester, find.byKey(const Key('customer.sms')));
+      expect(find.text('تعذّر فتح تطبيق الرسائل على هذا الجوال.'), findsOneWidget);
     });
 
     testWidgets('a number WhatsApp cannot use, or no WhatsApp, says what to do', (tester) async {

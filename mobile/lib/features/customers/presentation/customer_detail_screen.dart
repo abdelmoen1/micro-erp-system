@@ -96,7 +96,11 @@ class CustomerDetailScreen extends ConsumerWidget {
                     children: [
                       for (var i = 0; i < data.debts.length; i++) ...[
                         if (i > 0) const Divider(height: 1, color: HisbahColors.border),
-                        _DebtRow(debt: data.debts[i]),
+                        // After the trial the sale screens are locked: the row shows, it does not open.
+                        _DebtRow(
+                          debt: data.debts[i],
+                          canOpenSale: !(session is SignedIn && session.user.notebookOnly),
+                        ),
                       ],
                     ],
                   ),
@@ -166,8 +170,12 @@ String _statementError(AppLocalizations t, ApiFailure failure) => switch (failur
   _ => failure.message ?? t.custStatementError,
 };
 
-/// «إرسال الكشف على واتساب»: opens WhatsApp on the customer's chat with a short message, the total
-/// and the statement link typed in. Nothing is sent from the app: the owner presses Send in WhatsApp.
+enum _Channel { sms, whatsapp }
+
+/// «إرسال الكشف برسالة SMS» (owner's choice, 2026-12-14), with WhatsApp kept as a second way: opens
+/// the phone's messages app (or WhatsApp) with a short message, the total and the statement link
+/// typed in for the customer's number. Nothing is sent from the app: the owner presses Send. The
+/// link is the customer's permanent one, so sending again sends the same link.
 class _StatementWhatsappButton extends ConsumerStatefulWidget {
   const _StatementWhatsappButton({required this.customer});
 
@@ -178,15 +186,15 @@ class _StatementWhatsappButton extends ConsumerStatefulWidget {
 }
 
 class _StatementWhatsappButtonState extends ConsumerState<_StatementWhatsappButton> {
-  bool _busy = false;
+  _Channel? _busy;
   String? _problem;
 
-  Future<void> _send() async {
+  Future<void> _send(_Channel channel) async {
     final t = AppLocalizations.of(context);
     final session = ref.read(sessionProvider);
     final store = session is SignedIn ? session.user.storeName : '';
     setState(() {
-      _busy = true;
+      _busy = channel;
       _problem = null;
     });
     String? problem;
@@ -196,21 +204,30 @@ class _StatementWhatsappButtonState extends ConsumerState<_StatementWhatsappButt
       if (url == null) {
         problem = t.custStatementError;
       } else {
-        final text = t.custStatementWhatsappText(widget.customer.name, store, plainAmount(link.totalDue), url);
+        final total = plainAmount(link.totalDue);
+        final sms = channel == _Channel.sms;
+        final uri = sms
+            ? smsUri(phone: link.smsPhone, text: t.custStatementSmsText(widget.customer.name, store, total, url))
+            : whatsappUri(phone: link.whatsappPhone, text: t.custStatementWhatsappText(widget.customer.name, store, total, url));
         var opened = false;
         try {
-          opened = await ref.read(externalLinkLauncherProvider)(whatsappUri(phone: link.whatsappPhone, text: text));
+          opened = await ref.read(externalLinkLauncherProvider)(uri);
         } on Object {
           opened = false;
         }
-        problem = !opened ? t.custStatementOpenFailed : (link.whatsappPhone == null ? t.custStatementNoPhone : null);
+        final phone = sms ? link.smsPhone : link.whatsappPhone;
+        problem = !opened
+            ? (sms ? t.custStatementSmsFailed : t.custStatementOpenFailed)
+            : phone == null
+            ? (sms ? t.custStatementSmsNoPhone : t.custStatementNoPhone)
+            : null;
       }
     } on ApiFailure catch (failure) {
       problem = _statementError(t, failure);
     }
     if (mounted) {
       setState(() {
-        _busy = false;
+        _busy = null;
         _problem = problem;
       });
     }
@@ -219,20 +236,24 @@ class _StatementWhatsappButtonState extends ConsumerState<_StatementWhatsappButt
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    const spinner = SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OutlinedButton.icon(
-          key: const Key('customer.whatsapp'),
-          onPressed: _busy ? null : _send,
-          icon: _busy
-              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.chat_outlined),
-          label: Text(_busy ? t.custStatementPreparing : t.custStatementSend),
+          key: const Key('customer.sms'),
+          onPressed: _busy != null ? null : () => _send(_Channel.sms),
+          icon: _busy == _Channel.sms ? spinner : const Icon(Icons.sms_outlined),
+          label: Text(_busy == _Channel.sms ? t.custStatementPreparing : t.custStatementSendSms),
         ),
-        const SizedBox(height: 4),
+        TextButton.icon(
+          key: const Key('customer.whatsapp'),
+          onPressed: _busy != null ? null : () => _send(_Channel.whatsapp),
+          icon: _busy == _Channel.whatsapp ? spinner : const Icon(Icons.chat_outlined, size: 18),
+          label: Text(_busy == _Channel.whatsapp ? t.custStatementPreparing : t.custStatementSendWhatsapp),
+        ),
         Text(
-          _problem ?? t.custStatementHint,
+          _problem ?? t.custStatementSmsHint,
           key: const Key('customer.whatsappNote'),
           style: TextStyle(fontSize: 12, color: _problem == null ? HisbahColors.inkMuted : StatusTone.error.fg),
         ),
@@ -354,9 +375,10 @@ final _date = DateFormat('dd/MM/yyyy', 'en');
 final _dateTime = DateFormat('dd/MM · HH:mm', 'en');
 
 class _DebtRow extends StatelessWidget {
-  const _DebtRow({required this.debt});
+  const _DebtRow({required this.debt, this.canOpenSale = true});
 
   final OpenDebt debt;
+  final bool canOpenSale;
 
   @override
   Widget build(BuildContext context) {
@@ -364,7 +386,7 @@ class _DebtRow extends StatelessWidget {
     final overdue = debt.isOverdue(DateTime.now());
     final due = debt.dueDate;
     // A sale's debt opens that invoice in full; an opening debt has no lines to show.
-    final invoiceId = debt.isOpening ? null : debt.invoiceId;
+    final invoiceId = debt.isOpening || !canOpenSale ? null : debt.invoiceId;
     return InkWell(
       key: Key('customer.debt.${debt.id}'),
       onTap: invoiceId == null

@@ -423,6 +423,36 @@
   "custStatementStopBody": "The customer can no longer open the statement from the sent link. You can send a new link any time.",
   "custStatementRenewed": "Link renewed. Send it to the customer again.",
   "custStatementStopped": "Statement link stopped.",
+  "custStatementSendSms": "Send the statement by SMS",
+  "custStatementSendWhatsapp": "or send it on WhatsApp",
+  "custStatementSmsText": "Hello {customer}, your statement from {store}: {total} shekels due. Details: {link}",
+  "@custStatementSmsText": {
+    "placeholders": {
+      "customer": {"type": "String"},
+      "store": {"type": "String"},
+      "total": {"type": "String"},
+      "link": {"type": "String"}
+    }
+  },
+  "custStatementSmsHint": "Opens your messages app with the text ready; you press Send. The link stays the same: every new debt or payment shows on it, and you can send it again if it gets lost.",
+  "custStatementSmsNoPhone": "The customer's number cannot get SMS; type the number in the messages app.",
+  "custStatementSmsFailed": "Could not open the messages app on this phone.",
+  "notebookTitle": "The debt notebook stays free",
+  "notebookBody": "You can add customers, record their debts and payments, and send them their statement. Selling, stock, suppliers and reports are not active for your store now.",
+  "notebookOpen": "Open the debt notebook",
+  "notebookBanner": "The free trial has ended; the debt notebook is still free for you.",
+  "trialDaysLeft": "{days, plural, =1{1 day left in the free trial} other{{days} days left in the free trial}}",
+  "@trialDaysLeft": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "trialEndsOn": "Ends on {date}; after that the debt notebook stays free.",
+  "@trialEndsOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "payTitle": "Payment from {name}",
   "payAmount": "Amount",
   "payFull": "Full balance",

@@ -743,6 +743,36 @@
   "custStatementStopBody": "لن يفتح الزبون كشفه من الرابط المرسل. يمكنك إرسال رابط جديد في أي وقت.",
   "custStatementRenewed": "جُدّد الرابط. أرسله للزبون من جديد.",
   "custStatementStopped": "أُوقف رابط الكشف.",
+  "custStatementSendSms": "إرسال الكشف برسالة SMS",
+  "custStatementSendWhatsapp": "أو أرسله على واتساب",
+  "custStatementSmsText": "مرحباً {customer}، كشف حسابك من {store}: المستحق {total} شيكل. التفاصيل: {link}",
+  "@custStatementSmsText": {
+    "placeholders": {
+      "customer": {"type": "String"},
+      "store": {"type": "String"},
+      "total": {"type": "String"},
+      "link": {"type": "String"}
+    }
+  },
+  "custStatementSmsHint": "يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.",
+  "custStatementSmsNoPhone": "رقم الزبون لا يصلح للرسائل، فاكتب الرقم في تطبيق الرسائل.",
+  "custStatementSmsFailed": "تعذّر فتح تطبيق الرسائل على هذا الجوال.",
+  "notebookTitle": "دفتر الديون مفتوح مجاناً",
+  "notebookBody": "تستطيع إضافة الزبائن وتسجيل ديونهم وتسديدها وإرسال كشف الحساب لهم. البيع والمخزن والموردون والتقارير غير مفعّلة لمتجرك الآن.",
+  "notebookOpen": "افتح دفتر الديون",
+  "notebookBanner": "انتهت الفترة التجريبية، ودفتر الديون ما زال مفتوحاً لك مجاناً.",
+  "trialDaysLeft": "{days, plural, =1{باقي يوم واحد من الفترة التجريبية} =2{باقي يومان من الفترة التجريبية} few{باقي {days} أيام من الفترة التجريبية} other{باقي {days} يوماً من الفترة التجريبية}}",
+  "@trialDaysLeft": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "trialEndsOn": "تنتهي في {date}، وبعدها يبقى دفتر الديون مجانياً.",
+  "@trialEndsOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "payTitle": "دفعة من {name}",
   "@payTitle": {
     "placeholders": {

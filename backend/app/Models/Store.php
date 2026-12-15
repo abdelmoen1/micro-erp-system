@@ -45,6 +45,7 @@ class Store extends Model
     protected $appends = [
         'subscription_state',
         'has_access',
+        'free_notebook',
     ];
 
     /** D-23 / CR-14: Gaza pilot default; each store may use its own zone. */
@@ -112,7 +113,7 @@ class Store extends Model
 
     public static function trialDays(): int
     {
-        return max(0, (int) config('hisbah.trial_days', 7));
+        return max(0, (int) config('hisbah.trial_days', 30));
     }
 
     /** The owner asked to close the store; its data is deleted on deletion_scheduled_for. */
@@ -239,6 +240,17 @@ class Store extends Model
     public function getHasAccessAttribute(): bool
     {
         return $this->hasAccess();
+    }
+
+    /** Whether the debt notebook stays open without access (config hisbah.free_notebook). */
+    public static function freeNotebook(): bool
+    {
+        return (bool) config('hisbah.free_notebook', true);
+    }
+
+    public function getFreeNotebookAttribute(): bool
+    {
+        return self::freeNotebook();
     }
 
     /** The same four states as subscriptionState(), as a query filter. */

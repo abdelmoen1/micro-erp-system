@@ -61,9 +61,12 @@ services:
       # renewal contact on the website, a neutral «تواصل مع الدعم» button in the app (never "pay").
       - key: SUPPORT_WHATSAPP
         value: "970592288354"
-      # One 7-day trial per owner number (owner decision 2026-11-30). Existing stores keep their dates.
+      # One 30-day trial per owner number (owner decision 2026-12-14, was 7). Existing stores keep their dates.
       - key: HISBAH_TRIAL_DAYS
-        value: "7"
+        value: "30"
+      # The debt notebook stays free after the trial (owner decision 2026-12-14).
+      - key: HISBAH_FREE_NOTEBOOK
+        value: "true"
       # WhatsApp Business number for manual subscription requests on the website.
       - key: WHATSAPP_BUSINESS_NUMBER
         value: "970592288354"

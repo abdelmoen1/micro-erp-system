@@ -134,7 +134,8 @@ class SyncEngine extends Notifier<SyncStatus> {
     state = state.copyWith(syncing: true);
     try {
       if (user.storeId != null) await _store.useStore(user.storeId!);
-      final sent = await _drain(user.id);
+      // The free debt notebook (no subscription): repayments go now, queued sales wait for it.
+      final sent = await _drain(user.id, types: user.notebookOnly ? const {'payment'} : null);
       final stale = _refreshedAt == null || DateTime.now().difference(_refreshedAt!) >= refreshEvery;
       if (refresh || sent || stale) await _refresh();
       _failures = 0;
@@ -156,13 +157,13 @@ class SyncEngine extends Notifier<SyncStatus> {
 
   /// Sends the oldest pending items, 50 at a time, until none are left. True when the server
   /// answered for at least one item.
-  Future<bool> _drain(int userId) async {
+  Future<bool> _drain(int userId, {Set<String>? types}) async {
     final repository = ref.read(syncRepositoryProvider);
     final deviceId = await _store.deviceId();
     var sent = false;
 
     while (true) {
-      final items = await _store.pending(userId: userId, limit: batchSize);
+      final items = await _store.pending(userId: userId, limit: batchSize, types: types);
       if (items.isEmpty) return sent;
 
       final List<SyncResult> results;

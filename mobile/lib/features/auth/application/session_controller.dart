@@ -66,8 +66,10 @@ class SessionController extends Notifier<SessionState> {
     return const SessionRestoring();
   }
 
-  /// SignedIn, or the renewal screen when the server says the store has no access.
-  SessionState _signedIn(AppUser user) => user.hasAccess ? SignedIn(user) : SubscriptionLapsed(user);
+  /// SignedIn (the whole app, or only the free debt notebook after the trial), or the renewal screen
+  /// when the store has no access and the server keeps no free notebook.
+  SessionState _signedIn(AppUser user) =>
+      user.hasAccess || user.freeNotebook ? SignedIn(user) : SubscriptionLapsed(user);
 
   /// Like [_signedIn], except for the platform owner without a shop: the app has nothing to open
   /// for them, so the session ends here (token revoked) and the login screen points to the website.
@@ -166,13 +168,21 @@ class SessionController extends Notifier<SessionState> {
   Future<void> onSessionFailure(ApiFailure failure) async {
     final current = state;
     if (failure is SubscriptionExpired) {
-      // The session stays: only the renewal screen until the subscription is activated.
+      // The session stays. With the free notebook the app keeps the customers tab and locks the
+      // rest; without it, only the renewal screen until the subscription is activated.
       final user = switch (current) {
         SignedIn(:final user) => user,
         SubscriptionLapsed(:final user) => user,
         _ => null,
       };
-      if (user != null) state = SubscriptionLapsed(user, supportWhatsapp: failure.supportWhatsapp);
+      if (user == null) return;
+      if (failure.freeNotebook) {
+        // Already in the notebook: a locked call changes nothing (no rebuild of every screen).
+        if (current is SignedIn && current.user.notebookOnly) return;
+        state = SignedIn(user.withAccess(hasAccess: false, freeNotebook: true));
+      } else {
+        state = SubscriptionLapsed(user.withAccess(hasAccess: false, freeNotebook: false), supportWhatsapp: failure.supportWhatsapp);
+      }
       return;
     }
     await ref.read(authRepositoryProvider).clearLocalSession();

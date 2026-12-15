@@ -13,6 +13,7 @@ import '../auth/domain/app_user.dart';
 import '../customers/presentation/customers_screen.dart';
 import '../home/dashboard.dart';
 import '../home/home_dashboard.dart';
+import '../auth/presentation/notebook_locked_view.dart';
 import '../auth/presentation/subscription_expired_screen.dart' show externalLinkLauncherProvider;
 import '../more/presentation/change_password_screen.dart';
 import '../more/presentation/delete_account_screen.dart';
@@ -49,15 +50,35 @@ class TabRootScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    final user = session is SignedIn ? session.user : null;
+    // After the trial only the free debt notebook (customers) and «More» stay open.
+    final locked = user != null && user.notebookOnly && tab != AppTab.customers && tab != AppTab.more;
+
     // بيع is the M-02 cart: its own layout (fixed actions and total bar around the line list).
-    if (tab == AppTab.pos) return const CartScreen();
+    if (tab == AppTab.pos && !locked) return const CartScreen();
     // S3: M-07 customers and M-11 products have their own search headers and lists.
     if (tab == AppTab.customers) return const CustomersScreen();
-    if (tab == AppTab.products) return const ProductsScreen();
+    if (tab == AppTab.products && !locked) return const ProductsScreen();
 
     final t = AppLocalizations.of(context);
-    final session = ref.watch(sessionProvider);
-    final storeName = session is SignedIn ? session.user.storeName : '';
+    final storeName = user?.storeName ?? '';
+
+    if (locked) {
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(20, 10, 20, 20 + MediaQuery.paddingOf(context).bottom),
+            children: [
+              TabHeader(title: tab.label(t), storeName: storeName),
+              const SizedBox(height: 18),
+              NotebookLockedView(user: user),
+            ],
+          ),
+        ),
+      );
+    }
 
     final list = ListView(
       // Always scrollable so pull-to-refresh works on a short Home.
@@ -66,7 +87,7 @@ class TabRootScreen extends ConsumerWidget {
       children: [
         TabHeader(title: tab.label(t), storeName: storeName),
         const SizedBox(height: 14),
-        if (tab == AppTab.home) const GuideCard(),
+        if (tab == AppTab.home) ...[const TrialCountdownCard(), const GuideCard()],
         switch (tab) {
           AppTab.home => const HomeDashboard(),
           AppTab.more => const _MoreTab(),
@@ -312,7 +333,8 @@ class _MoreTab extends ConsumerWidget {
         ),
         // What the web back office offers, by role: the owner runs the store and its staff,
         // owners and managers watch the stock, everyone sees the sales and their own account.
-        if (user.role == UserRole.owner)
+        // After the trial only the free debt notebook is open: the shop's other sections wait.
+        if (user.role == UserRole.owner && !user.notebookOnly)
           _MoreSection(
             title: t.moreSectionStore,
             tiles: [
@@ -334,6 +356,7 @@ class _MoreTab extends ConsumerWidget {
               ),
             ],
           ),
+        if (!user.notebookOnly)
         _MoreSection(
           title: t.moreSectionStock,
           tiles: [
@@ -362,6 +385,7 @@ class _MoreTab extends ConsumerWidget {
               ),
           ],
         ),
+        if (!user.notebookOnly)
         _MoreSection(
           title: t.moreSectionSales,
           tiles: [
@@ -381,7 +405,7 @@ class _MoreTab extends ConsumerWidget {
             ),
           ],
         ),
-        if (user.canOverride)
+        if (user.canOverride && !user.notebookOnly)
           _MoreSection(
             title: t.moreSectionPurchases,
             tiles: [
@@ -647,6 +671,8 @@ class _SubscriptionTile extends ConsumerWidget {
     final summary = ref.watch(_subscriptionProvider).value;
     final status = switch (summary) {
       null => null,
+      // After the trial, with only the free debt notebook open.
+      SubscriptionSummary(hasAccess: false) => t.notebookBanner,
       SubscriptionSummary(state: 'trial', :final trialEndsAt?) => t.moreSubTrialUntil(
         _day.format(trialEndsAt.toLocal()),
       ),
@@ -660,6 +686,77 @@ class _SubscriptionTile extends ConsumerWidget {
       icon: Icons.workspace_premium_outlined,
       title: t.moreSubscription,
       subtitle: status ?? '',
+    );
+  }
+}
+
+/// Home, during the free trial: how many days are left, as a bar that empties, and the day it ends
+/// (the debt notebook stays free afterwards). Hidden in a guest's sample shop and once the store
+/// has a paid subscription. Status only: no price, plan or payment wording (Google Play).
+class TrialCountdownCard extends ConsumerWidget {
+  const TrialCountdownCard({super.key, this.now});
+
+  /// Fixed in tests; the clock otherwise.
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    final user = session is SignedIn ? session.user : null;
+    final today = now ?? DateTime.now();
+    final days = user == null || user.isGuest ? null : user.trialDaysLeft(today);
+    final ends = user?.trialEndsAt;
+    if (days == null || ends == null) return const SizedBox.shrink();
+
+    final t = AppLocalizations.of(context);
+    // The bar shows the share of the trial still ahead; the whole trial is today + days left at most 30.
+    final total = days > 30 ? days : 30;
+    final tone = days <= 3 ? StatusTone.warning : null;
+    final fg = tone?.fg ?? HisbahColors.primary;
+
+    return Container(
+      key: const Key('home.trial'),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: tone?.bg ?? HisbahColors.primaryTint,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: tone?.line ?? HisbahColors.primaryOutline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.hourglass_bottom_rounded, color: fg, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  t.trialDaysLeft(days),
+                  key: const Key('home.trial.days'),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: fg),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: days / total,
+              minHeight: 6,
+              color: fg,
+              backgroundColor: HisbahColors.surface,
+              semanticsLabel: t.trialDaysLeft(days),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            t.trialEndsOn(_day.format(ends.toLocal())),
+            style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted),
+          ),
+        ],
+      ),
     );
   }
 }

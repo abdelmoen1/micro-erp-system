@@ -8,6 +8,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/ltr_value.dart';
+import '../../../core/widgets/message_banner.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
@@ -108,6 +109,16 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
             children: [
               TabHeader(title: t.tabCustomers, storeName: storeName),
               const SizedBox(height: 12),
+              // After the trial: the notebook is the part of the shop that stays free.
+              if (session is SignedIn && session.user.notebookOnly) ...[
+                MessageBanner(
+                  key: const Key('customers.notebookBanner'),
+                  icon: Icons.menu_book_rounded,
+                  tone: StatusTone.paid,
+                  text: t.notebookBanner,
+                ),
+                const SizedBox(height: 12),
+              ],
               Row(
                 children: [
                   Expanded(

@@ -20,7 +20,12 @@ return [
     'web_url' => rtrim((string) env('HISBAH_WEB_URL', 'https://hisbah-web.vercel.app'), '/'),
 
     // Free trial a new store gets from its registration time, in days (once per owner number).
-    'trial_days' => (int) env('HISBAH_TRIAL_DAYS', 7),
+    'trial_days' => (int) env('HISBAH_TRIAL_DAYS', 30),
+
+    // The debt notebook stays free after the trial (owner's decision, 2026-12-14): customers, their
+    // debts and repayments, and the statement link keep working without a subscription; the till,
+    // stock, suppliers, staff and reports still need one (routes under `subscribed:notebook`).
+    'free_notebook' => filter_var(env('HISBAH_FREE_NOTEBOOK', true), FILTER_VALIDATE_BOOL),
 
     // A trial or paid period with this many days or fewer left is reported as `expiring`.
     'expiring_days' => (int) env('HISBAH_EXPIRING_DAYS', 3),

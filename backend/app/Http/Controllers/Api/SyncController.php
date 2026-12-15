@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\SyncConflict;
 use App\Services\SyncService;
 use App\Support\BusinessClock;
+use App\Support\SubscriptionAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -92,6 +93,14 @@ class SyncController extends Controller
     /** POST /sync/batch: up to 50 queued items, in `seq` order, one result each (05 §4.2). */
     public function batch(SyncBatchRequest $request)
     {
+        // The free debt notebook takes repayments without a subscription; a queued sale waits on the
+        // phone (403, the whole batch untouched) until the store has access again.
+        $store = $request->user()->store;
+        if ($store && !$store->hasAccess()
+            && collect($request->orderedItems())->contains(fn(array $item) => $item['type'] !== 'payment')) {
+            throw SubscriptionAccess::expired($store);
+        }
+
         $outcome = $this->sync->batch($request->user(), $request->validated('device_id'), $request->orderedItems());
 
         return response()->json($outcome);

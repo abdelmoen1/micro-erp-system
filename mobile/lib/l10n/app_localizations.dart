@@ -2581,6 +2581,83 @@ abstract class AppLocalizations {
   /// **'أُوقف رابط الكشف.'**
   String get custStatementStopped;
 
+  /// No description provided for @custStatementSendSms.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الكشف برسالة SMS'**
+  String get custStatementSendSms;
+
+  /// No description provided for @custStatementSendWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو أرسله على واتساب'**
+  String get custStatementSendWhatsapp;
+
+  /// No description provided for @custStatementSmsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً {customer}، كشف حسابك من {store}: المستحق {total} شيكل. التفاصيل: {link}'**
+  String custStatementSmsText(
+    String customer,
+    String store,
+    String total,
+    String link,
+  );
+
+  /// No description provided for @custStatementSmsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.'**
+  String get custStatementSmsHint;
+
+  /// No description provided for @custStatementSmsNoPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الزبون لا يصلح للرسائل، فاكتب الرقم في تطبيق الرسائل.'**
+  String get custStatementSmsNoPhone;
+
+  /// No description provided for @custStatementSmsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح تطبيق الرسائل على هذا الجوال.'**
+  String get custStatementSmsFailed;
+
+  /// No description provided for @notebookTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر الديون مفتوح مجاناً'**
+  String get notebookTitle;
+
+  /// No description provided for @notebookBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستطيع إضافة الزبائن وتسجيل ديونهم وتسديدها وإرسال كشف الحساب لهم. البيع والمخزن والموردون والتقارير غير مفعّلة لمتجرك الآن.'**
+  String get notebookBody;
+
+  /// No description provided for @notebookOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح دفتر الديون'**
+  String get notebookOpen;
+
+  /// No description provided for @notebookBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الفترة التجريبية، ودفتر الديون ما زال مفتوحاً لك مجاناً.'**
+  String get notebookBanner;
+
+  /// No description provided for @trialDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{باقي يوم واحد من الفترة التجريبية} =2{باقي يومان من الفترة التجريبية} few{باقي {days} أيام من الفترة التجريبية} other{باقي {days} يوماً من الفترة التجريبية}}'**
+  String trialDaysLeft(int days);
+
+  /// No description provided for @trialEndsOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي في {date}، وبعدها يبقى دفتر الديون مجانياً.'**
+  String trialEndsOn(String date);
+
   /// No description provided for @payTitle.
   ///
   /// In ar, this message translates to:

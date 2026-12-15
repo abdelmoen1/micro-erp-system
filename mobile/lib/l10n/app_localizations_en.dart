@@ -1426,6 +1426,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get custStatementStopped => 'Statement link stopped.';
 
   @override
+  String get custStatementSendSms => 'Send the statement by SMS';
+
+  @override
+  String get custStatementSendWhatsapp => 'or send it on WhatsApp';
+
+  @override
+  String custStatementSmsText(
+    String customer,
+    String store,
+    String total,
+    String link,
+  ) {
+    return 'Hello $customer, your statement from $store: $total shekels due. Details: $link';
+  }
+
+  @override
+  String get custStatementSmsHint =>
+      'Opens your messages app with the text ready; you press Send. The link stays the same: every new debt or payment shows on it, and you can send it again if it gets lost.';
+
+  @override
+  String get custStatementSmsNoPhone =>
+      'The customer\'s number cannot get SMS; type the number in the messages app.';
+
+  @override
+  String get custStatementSmsFailed =>
+      'Could not open the messages app on this phone.';
+
+  @override
+  String get notebookTitle => 'The debt notebook stays free';
+
+  @override
+  String get notebookBody =>
+      'You can add customers, record their debts and payments, and send them their statement. Selling, stock, suppliers and reports are not active for your store now.';
+
+  @override
+  String get notebookOpen => 'Open the debt notebook';
+
+  @override
+  String get notebookBanner =>
+      'The free trial has ended; the debt notebook is still free for you.';
+
+  @override
+  String trialDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left in the free trial',
+      one: '1 day left in the free trial',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trialEndsOn(String date) {
+    return 'Ends on $date; after that the debt notebook stays free.';
+  }
+
+  @override
   String payTitle(String name) {
     return 'Payment from $name';
   }
