@@ -68,9 +68,31 @@ class Product extends Model
         return $this->hasMany(StockMovement::class);
     }
 
+    /** Extra barcodes: other flavours or colours sold as this same product. */
+    public function barcodes(): HasMany
+    {
+        return $this->hasMany(ProductBarcode::class)->orderBy('id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
+    }
+
+    /**
+     * The product whose own barcode or one of whose extra barcodes is [code] (already normalized).
+     * Callers narrow to a store; extra barcodes only ever point at their own store's products.
+     */
+    public function scopeWhereBarcode(Builder $query, ?string $code): Builder
+    {
+        return $query->where(fn(Builder $q) => $q->where('products.barcode', $code)
+            ->orWhereIn('products.id', ProductBarcode::query()->select('product_id')->where('barcode', $code)));
+    }
+
+    /** [scopeWhereBarcode] joined with OR, for "name like … or barcode …" searches. */
+    public function scopeOrWhereBarcode(Builder $query, ?string $code): Builder
+    {
+        return $query->orWhere(fn(Builder $q) => $q->whereBarcode($code));
     }
 
     public function isActive(): bool

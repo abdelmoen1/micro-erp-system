@@ -1741,5 +1741,21 @@
   "payFromAccountMissing": "Pick the account the payment left.",
   "payAccountAfter": "Account balance after",
   "payAccountShort": "The payment is more than the account balance in the app. Check the account.",
-  "supplierAccount": "Account"
+  "supplierAccount": "Account",
+  "flavourChoiceTitle": "New barcode",
+  "flavourChoiceNew": "A new product",
+  "flavourChoiceNewBody": "Receive goods: name, price and quantity",
+  "flavourChoiceAttach": "Another flavour of a product you have",
+  "flavourChoiceAttachBody": "Rings up with the same name, price and stock",
+  "flavourPickTitle": "Which product is this barcode a flavour of?",
+  "flavourAttached": "This barcode now rings up «{name}»",
+  "flavourNeedsInternet": "Linking a barcode needs the internet. Try again when you are back online.",
+  "flavourFailed": "The barcode was not linked. Please try again.",
+  "barcodesTitle": "Flavours sold as this product",
+  "barcodesEmpty": "If this product comes in flavours with their own barcodes, add them here: they all ring up as this product.",
+  "barcodesAdd": "Add a flavour by camera",
+  "barcodesRemove": "Remove barcode",
+  "barcodesRemoveTitle": "Remove barcode {code}?",
+  "barcodesRemoveBody": "This barcode will no longer ring up this product. Past sales and invoices stay as they are.",
+  "goodsAttachFlavour": "Another flavour of a product you have?"
 }

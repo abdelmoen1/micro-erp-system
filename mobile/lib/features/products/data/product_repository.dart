@@ -103,6 +103,28 @@ class ProductRepository {
     return Product.fromJson(body['data'] as Map<String, dynamic>);
   }
 
+  /// Another flavour or colour of the product: [barcode] finds it from now on (Owner / Manager,
+  /// online only). A barcode another product has comes back as `ValidationFailed` naming it.
+  Future<Product> addBarcode(int id, String barcode) async {
+    final body = await _api.post('/products/$id/barcodes', body: {'barcode': barcode.trim()});
+    final product = Product.fromJson(body['product'] as Map<String, dynamic>);
+    await _cache(product);
+    return product;
+  }
+
+  Future<Product> removeBarcode(int id, String barcode) async {
+    final body = await _api.delete('/products/$id/barcodes/${Uri.encodeComponent(barcode)}');
+    final product = Product.fromJson(body['product'] as Map<String, dynamic>);
+    await _cache(product);
+    return product;
+  }
+
+  /// The phone's catalog learns the change at once, so the till finds the barcode offline too.
+  Future<void> _cache(Product product) async {
+    final local = _offline.local;
+    if (local != null && await local.available) await local.upsertProducts([product.toJson()]);
+  }
+
   /// Stops selling the product; its history stays.
   Future<void> deactivate(int id) => _api.post('/products/$id/deactivate');
 

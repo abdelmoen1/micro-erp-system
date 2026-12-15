@@ -17,6 +17,7 @@ class Product {
     this.packSize,
     this.packPrice,
     this.caseSize,
+    this.barcodes = const [],
     this.deletable = false,
   });
 
@@ -34,6 +35,7 @@ class Product {
     packSize: (json['pack_size'] as num?)?.toInt(),
     packPrice: json['pack_price'] as String?,
     caseSize: (json['case_size'] as num?)?.toInt(),
+    barcodes: [for (final code in json['barcodes'] as List<dynamic>? ?? const []) '$code'],
     deletable: json['deletable'] == true,
   );
 
@@ -52,11 +54,15 @@ class Product {
     'pack_size': packSize,
     'pack_price': packPrice,
     'case_size': caseSize,
+    'barcodes': barcodes,
   };
 
   final int id;
   final String name;
   final String? barcode;
+
+  /// Extra barcodes: other flavours or colours sold as this product (one price, one stock).
+  final List<String> barcodes;
 
   /// `piece` or `kg` (CR-13 modified). Prices and quantities are in this unit.
   final ProductUnit unit;

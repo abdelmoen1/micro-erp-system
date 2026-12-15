@@ -490,6 +490,8 @@ void main() {
       await pumpApp(tester, role: 'owner');
 
       await scan(tester, '6290000000017');
+      expect(find.byKey(const Key('unknownCode.flavour')), findsOneWidget, reason: 'a new product or a flavour of one');
+      await tap(tester, 'unknownCode.new');
       expect(find.byType(GoodsItemScreen), findsOneWidget, reason: 'cartons, pieces and price, then the supplier');
       expect(
         find.descendant(of: find.byKey(const Key('goodsItem.scanned')), matching: find.text('6 290000 000017')),
@@ -504,6 +506,43 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(scannerOpen(), isTrue);
+      expect(find.byKey(const Key('cart.feedback.unknown')), findsOneWidget);
+    });
+
+    testWidgets('an owner links an unknown flavour to a product, and it goes into the cart as that product', (tester) async {
+      final pringles = productJson(id: 9, name: 'برنجلز 165غ', barcode: '5053990101573', price: '9.00', stock: '30');
+      api.on('GET /products/lookup', envelope(404, 'NOT_FOUND'));
+      api.on('GET /products', FakeResponse(200, {'data': [pringles]}));
+      api.on('POST /products/9/barcodes', FakeResponse(201, {
+        'message': 'ok',
+        'product': {...pringles, 'barcodes': ['5053990101597']},
+      }));
+      await pumpApp(tester, role: 'owner');
+
+      await scan(tester, '5053990101597');
+      await tap(tester, 'unknownCode.flavour');
+      expect(find.text('هذا الباركود طعم من أي صنف؟'), findsOneWidget);
+      await tap(tester, 'productSearch.row.9');
+
+      expect(api.requestsTo('POST /products/9/barcodes').single.data, {'barcode': '5053990101597'});
+      expect(find.byKey(const Key('cart.line.9')), findsOneWidget, reason: 'sold as the product, at its price');
+      expect(textOf(tester, 'cart.total'), '₪ 9.00');
+      expect(api.requestsTo('POST /purchases'), isEmpty, reason: 'no goods receiving for a flavour');
+    });
+
+    testWidgets('a code another product has is refused with that product named; nothing is added', (tester) async {
+      final pringles = productJson(id: 9, name: 'برنجلز 165غ', barcode: '5053990101573');
+      api.on('GET /products/lookup', envelope(404, 'NOT_FOUND'));
+      api.on('GET /products', FakeResponse(200, {'data': [pringles]}));
+      api.on('POST /products/9/barcodes', envelope(422, 'VALIDATION_FAILED', errors: {'barcode': ['الباركود مستخدم للصنف «كولا» في متجرك.']}));
+      await pumpApp(tester, role: 'owner');
+
+      await scan(tester, '6251234567890');
+      await tap(tester, 'unknownCode.flavour');
+      await tap(tester, 'productSearch.row.9');
+
+      expect(find.text('الباركود مستخدم للصنف «كولا» في متجرك.'), findsOneWidget);
+      expect(find.byKey(const Key('cart.line.9')), findsNothing);
       expect(find.byKey(const Key('cart.feedback.unknown')), findsOneWidget);
     });
 

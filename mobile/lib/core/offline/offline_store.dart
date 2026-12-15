@@ -148,7 +148,18 @@ class OfflineStore {
     return factory.openDatabase(
       path,
       // A given path (tests: an in-memory database) is never shared between stores.
-      options: OpenDatabaseOptions(version: 1, onCreate: (db, _) => _create(db), singleInstance: _path == null),
+      options: OpenDatabaseOptions(
+        version: 2,
+        onCreate: (db, _) => _create(db),
+        onUpgrade: (db, from, _) async {
+          // 2: extra barcodes (flavours). The next sync fetches every product again to fill it.
+          if (from < 2) {
+            await _createProductBarcodes(db);
+            await db.delete('meta', where: "key = 'since.products'");
+          }
+        },
+        singleInstance: _path == null,
+      ),
     );
   }
 
@@ -188,7 +199,17 @@ class OfflineStore {
       ..execute('CREATE INDEX effects_ref ON effects (kind, ref_id)')
       ..execute('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)');
     await batch.commit(noResult: true);
+    await _createProductBarcodes(db);
   }
+
+  /// Extra barcodes of cached products: another flavour or colour sold as the same product.
+  static Future<void> _createProductBarcodes(Database db) async {
+    await db.execute('CREATE TABLE product_barcodes (barcode TEXT PRIMARY KEY, product_id INTEGER NOT NULL)');
+    await db.execute('CREATE INDEX product_barcodes_product ON product_barcodes (product_id)');
+  }
+
+  /// A product whose own barcode or one of whose extra barcodes is the bound code.
+  static const _barcodeMatch = '(p.barcode = ? OR p.id IN (SELECT product_id FROM product_barcodes WHERE barcode = ?))';
 
   // ---- meta ----
 
@@ -227,6 +248,7 @@ class OfflineStore {
     final db = await _database;
     await db.transaction((txn) async {
       await txn.delete('products');
+      await txn.delete('product_barcodes');
       await txn.delete('customers');
       await txn.delete('meta', where: "key LIKE 'since.%' OR key = 'store_id'");
     });
@@ -256,6 +278,14 @@ class OfflineStore {
         'stock_milli': Quantity.parse(row['current_stock'] ?? 0).milli,
         'json': jsonEncode(row),
       }, conflictAlgorithm: ConflictAlgorithm.replace);
+      // Only a row that carries the list replaces it (every product feed the phone caches does).
+      final extra = row['barcodes'];
+      if (extra is List) {
+        batch.delete('product_barcodes', where: 'product_id = ?', whereArgs: [row['id']]);
+        for (final code in extra) {
+          batch.insert('product_barcodes', {'barcode': '$code', 'product_id': row['id']}, conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+      }
     }
     await batch.commit(noResult: true);
   }
@@ -294,17 +324,17 @@ class OfflineStore {
     final q = query.trim();
     final rows = await (await _database).rawQuery(
       'SELECT p.json, $_stockOverlay AS stock FROM products p '
-      "WHERE p.status = 'active' ${q.isEmpty ? '' : 'AND (p.search_key LIKE ? OR p.barcode = ?)'} "
+      "WHERE p.status = 'active' ${q.isEmpty ? '' : 'AND (p.search_key LIKE ? OR $_barcodeMatch)'} "
       'ORDER BY p.search_key LIMIT ?',
-      [if (q.isNotEmpty) ...['%${searchKey(q)}%', q], limit],
+      [if (q.isNotEmpty) ...['%${searchKey(q)}%', q, q], limit],
     );
     return [for (final row in rows) _product(row)];
   }
 
   Future<Product?> productByBarcode(String barcode) async {
     final rows = await (await _database).rawQuery(
-      "SELECT p.json, $_stockOverlay AS stock FROM products p WHERE p.barcode = ? AND p.status = 'active' LIMIT 1",
-      [barcode.trim()],
+      "SELECT p.json, $_stockOverlay AS stock FROM products p WHERE $_barcodeMatch AND p.status = 'active' LIMIT 1",
+      [barcode.trim(), barcode.trim()],
     );
     return rows.isEmpty ? null : _product(rows.first);
   }

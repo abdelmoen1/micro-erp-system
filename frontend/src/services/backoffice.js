@@ -104,6 +104,19 @@ export function useSaveProduct() {
   });
 }
 
+/** Extra barcodes: other flavours or colours sold as the same product. Both answer { product }. */
+export function useProductBarcode() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, barcode, remove }) =>
+      (remove
+        ? apiSend("DELETE", `/products/${id}/barcodes/${encodeURIComponent(barcode)}`)
+        : apiSend("POST", `/products/${id}/barcodes`, { barcode })
+      ).then((r) => r.product),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.products.all }),
+  });
+}
+
 /** Stop a product (hidden from sale and the list) or bring it back as it was (FR-16). */
 export function useProductStatus() {
   const client = useQueryClient();

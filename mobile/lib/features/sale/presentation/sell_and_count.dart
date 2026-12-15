@@ -12,6 +12,7 @@ import '../../auth/application/session_controller.dart';
 import '../../goods/presentation/goods_flow.dart' show openGoodsFlow;
 import '../../more/presentation/more_widgets.dart';
 import '../../products/domain/product.dart';
+import '../../products/presentation/extra_barcodes.dart';
 import '../../products/presentation/product_detail_screen.dart' show AdjustStockSheet, unitWord;
 import '../application/cart_controller.dart';
 import '../domain/cart.dart';
@@ -133,15 +134,28 @@ mixin TillActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     await addToTill(fresh, pack: pack && fresh.hasPack);
   }
 
-  /// A code the store does not know: owners and managers record it as goods received here (cartons,
-  /// pieces, selling price, then the supplier's invoice), and it then goes into the cart. An
-  /// employee (or a delivery left unsaved) gets the «unknown code» message with search.
+  /// A code the store does not know: owners and managers choose a new product, recorded as goods
+  /// received here (cartons, pieces, selling price, then the supplier's invoice), or another flavour
+  /// of a product they have (the code is linked to it). Either way it then goes into the cart. An
+  /// employee (or a choice left open) gets the «unknown code» message with search.
   Future<void> addUnknown(String code) async {
     if (!canStockAtTill(ref)) {
       showFeedback(ScanFeedback(ScanFeedbackKind.unknown, code: code));
       return;
     }
     showFeedback(null);
+    final choice = await covered('choice', () => askUnknownCode(context, code));
+    if (!mounted) return;
+    if (choice == UnknownCodeChoice.flavour) {
+      final product = await covered('flavour', () => attachAsFlavour(context, ref, code));
+      if (!mounted) return;
+      if (product == null) return showFeedback(ScanFeedback(ScanFeedbackKind.unknown, code: code));
+      return addToTill(product);
+    }
+    if (choice != UnknownCodeChoice.newProduct) {
+      showFeedback(ScanFeedback(ScanFeedbackKind.unknown, code: code));
+      return;
+    }
     final saved = await covered('goods', () => openGoodsFlow(context, barcode: code));
     if (!mounted) return;
     Product? product;

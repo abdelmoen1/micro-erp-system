@@ -342,7 +342,7 @@ class PurchaseService
 
         return match (true) {
             !empty($line['product_id']) => $query->findOrFail($line['product_id']),
-            !empty($line['barcode']) => $query->where('barcode', $line['barcode'])->first(),
+            !empty($line['barcode']) => $query->whereBarcode($line['barcode'])->first(),
             default => null,
         };
     }

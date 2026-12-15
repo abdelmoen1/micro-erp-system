@@ -5301,4 +5301,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supplierAccount => 'Account';
+
+  @override
+  String get flavourChoiceTitle => 'New barcode';
+
+  @override
+  String get flavourChoiceNew => 'A new product';
+
+  @override
+  String get flavourChoiceNewBody => 'Receive goods: name, price and quantity';
+
+  @override
+  String get flavourChoiceAttach => 'Another flavour of a product you have';
+
+  @override
+  String get flavourChoiceAttachBody =>
+      'Rings up with the same name, price and stock';
+
+  @override
+  String get flavourPickTitle => 'Which product is this barcode a flavour of?';
+
+  @override
+  String flavourAttached(String name) {
+    return 'This barcode now rings up «$name»';
+  }
+
+  @override
+  String get flavourNeedsInternet =>
+      'Linking a barcode needs the internet. Try again when you are back online.';
+
+  @override
+  String get flavourFailed => 'The barcode was not linked. Please try again.';
+
+  @override
+  String get barcodesTitle => 'Flavours sold as this product';
+
+  @override
+  String get barcodesEmpty =>
+      'If this product comes in flavours with their own barcodes, add them here: they all ring up as this product.';
+
+  @override
+  String get barcodesAdd => 'Add a flavour by camera';
+
+  @override
+  String get barcodesRemove => 'Remove barcode';
+
+  @override
+  String barcodesRemoveTitle(String code) {
+    return 'Remove barcode $code?';
+  }
+
+  @override
+  String get barcodesRemoveBody =>
+      'This barcode will no longer ring up this product. Past sales and invoices stay as they are.';
+
+  @override
+  String get goodsAttachFlavour => 'Another flavour of a product you have?';
 }

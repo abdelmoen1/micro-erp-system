@@ -14,13 +14,15 @@ import 'sale_widgets.dart';
 
 /// M-02 «بحث بالاسم»: find a product without its barcode (also offered after an unknown barcode).
 /// Same pattern as the customer picker (M-05): search field, rows, skeleton, empty and error states.
-Future<Product?> showProductSearch(BuildContext context, {String initialQuery = ''}) =>
-    showSaleSheet<Product>(context, builder: (_) => ProductSearchSheet(initialQuery: initialQuery));
+/// [title] replaces «بحث بالاسم» when the pick has another purpose (a flavour's product).
+Future<Product?> showProductSearch(BuildContext context, {String initialQuery = '', String? title}) =>
+    showSaleSheet<Product>(context, builder: (_) => ProductSearchSheet(initialQuery: initialQuery, title: title));
 
 class ProductSearchSheet extends ConsumerStatefulWidget {
-  const ProductSearchSheet({super.key, this.initialQuery = ''});
+  const ProductSearchSheet({super.key, this.initialQuery = '', this.title});
 
   final String initialQuery;
+  final String? title;
 
   @override
   ConsumerState<ProductSearchSheet> createState() => _ProductSearchSheetState();
@@ -87,7 +89,7 @@ class _ProductSearchSheetState extends ConsumerState<ProductSearchSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SheetHeader(title: t.productSearchTitle, closeLabel: t.cancel),
+                SheetHeader(title: widget.title ?? t.productSearchTitle, closeLabel: t.cancel),
                 const SizedBox(height: 10),
                 TextField(
                   key: const Key('productSearch.query'),
@@ -158,6 +160,7 @@ class _ProductRow extends StatelessWidget {
     final t = AppLocalizations.of(context);
     final kg = product.isWeighed;
     return InkWell(
+      key: Key('productSearch.row.${product.id}'),
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: 64),

@@ -9198,6 +9198,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحساب'**
   String get supplierAccount;
+
+  /// No description provided for @flavourChoiceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'باركود جديد'**
+  String get flavourChoiceTitle;
+
+  /// No description provided for @flavourChoiceNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنف جديد'**
+  String get flavourChoiceNew;
+
+  /// No description provided for @flavourChoiceNewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام بضاعة: الاسم والسعر والكمية'**
+  String get flavourChoiceNewBody;
+
+  /// No description provided for @flavourChoiceAttach.
+  ///
+  /// In ar, this message translates to:
+  /// **'طعم أو شكل تاني لصنف موجود'**
+  String get flavourChoiceAttach;
+
+  /// No description provided for @flavourChoiceAttachBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بينطق بنفس الاسم والسعر ومن نفس المخزون'**
+  String get flavourChoiceAttachBody;
+
+  /// No description provided for @flavourPickTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الباركود طعم من أي صنف؟'**
+  String get flavourPickTitle;
+
+  /// No description provided for @flavourAttached.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار هذا الباركود يُسجَّل «{name}»'**
+  String flavourAttached(String name);
+
+  /// No description provided for @flavourNeedsInternet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط الباركود بصنف بيحتاج إنترنت. جرّب لما يرجع النت.'**
+  String get flavourNeedsInternet;
+
+  /// No description provided for @flavourFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نربط الباركود. حاول مرة تانية.'**
+  String get flavourFailed;
+
+  /// No description provided for @barcodesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطعم وأشكال بنفس الصنف'**
+  String get barcodesTitle;
+
+  /// No description provided for @barcodesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا للصنف أكتر من طعم وكل طعم إله باركود، أضف باركوداتها هون: بتنطق كلها كهذا الصنف.'**
+  String get barcodesEmpty;
+
+  /// No description provided for @barcodesAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طعم بالكاميرا'**
+  String get barcodesAdd;
+
+  /// No description provided for @barcodesRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الباركود'**
+  String get barcodesRemove;
+
+  /// No description provided for @barcodesRemoveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الباركود {code}؟'**
+  String barcodesRemoveTitle(String code);
+
+  /// No description provided for @barcodesRemoveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدها ما رح ينطق هذا الباركود على الصنف. المبيعات والفواتير القديمة ما بتتغير.'**
+  String get barcodesRemoveBody;
+
+  /// No description provided for @goodsAttachFlavour.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا طعم تاني لصنف موجود؟'**
+  String get goodsAttachFlavour;
 }
 
 class _AppLocalizationsDelegate

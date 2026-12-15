@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import Icon from "../components/Icon";
 import { ConfirmSummary, Crumbs, DataTable, Dialog, EmptyState, ErrorBanner, ErrorState, Field, Segments, StatusBadge } from "../components/ui";
 import { newIdempotencyKey, session } from "../services/apiClient";
-import { lookupCatalog, useAdjustStock, useDeleteProduct, useMovements, useProduct, useProductStatus, useReverseMovement, useSaveProduct } from "../services/backoffice";
+import { lookupCatalog, useAdjustStock, useDeleteProduct, useMovements, useProduct, useProductBarcode, useProductStatus, useReverseMovement, useSaveProduct } from "../services/backoffice";
 import { VoidRecordDialog } from "../components/dialogs";
 import { canManage, stockState, cartonPieces, cartonsLabel } from "../lib/domain";
 import { dateTime, latinDigits } from "../lib/format";
@@ -94,6 +94,7 @@ export default function ProductDetail() {
               </div>
             ) : null}
             <ErrorBanner error={status.error} />
+            {p.unit !== "kg" ? <ExtraBarcodes product={p} canEdit={manager && p.status === "active"} /> : null}
             <DataTable
               query={movements}
               rows={movements.data ?? []}
@@ -220,6 +221,77 @@ export default function ProductDetail() {
         </Dialog>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Flavours sold as this product (Pringles, Number One dark and plain…): each flavour's barcode
+ * rings up this product, at its price and from its stock. Owners and managers add or remove them.
+ */
+function ExtraBarcodes({ product, canEdit }) {
+  const [code, setCode] = useState("");
+  const change = useProductBarcode();
+  const codes = product.barcodes ?? [];
+  if (!canEdit && codes.length === 0) return null;
+
+  const add = (event) => {
+    event.preventDefault();
+    const barcode = latinDigits(code).trim();
+    if (!barcode) return;
+    change.mutate({ id: product.id, barcode }, { onSuccess: () => setCode("") });
+  };
+
+  return (
+    <div style={{ display: "grid", gap: 10, paddingBlock: 4 }}>
+      <h3 style={{ fontSize: 15, margin: 0 }}>أطعم وأشكال بنفس الصنف</h3>
+      {codes.length === 0 ? (
+        <p className="field-hint" style={{ margin: 0 }}>
+          إذا للصنف أكتر من طعم وكل طعم إله باركود، أضف باركوداتها هون: بتنطق كلها كهذا الصنف، بنفس السعر ومن نفس المخزون.
+        </p>
+      ) : (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {codes.map((barcode) => (
+            <li key={barcode} className="chip" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span className="m ltr">{barcode}</span>
+              {canEdit ? (
+                <button
+                  type="button"
+                  className="text-btn"
+                  disabled={change.isPending}
+                  onClick={() => change.mutate({ id: product.id, barcode, remove: true })}
+                  aria-label={`حذف الباركود ${barcode}`}
+                >
+                  <Icon name="close" size={16} />
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canEdit ? (
+        <form onSubmit={add} style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-start" }}>
+          <label htmlFor="pf-extra-barcode" className="sr-only">
+            باركود طعم آخر
+          </label>
+          <input
+            id="pf-extra-barcode"
+            className="fld ltr m"
+            style={{ flex: "1 1 180px" }}
+            placeholder="امسح أو اكتب باركود الطعم"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <button type="submit" className="btn btn-s btn-sm" disabled={change.isPending || !code.trim()}>
+            {change.isPending ? "جارٍ الحفظ…" : "إضافة"}
+          </button>
+        </form>
+      ) : null}
+      {change.error ? (
+        <p role="alert" className="field-error" style={{ margin: 0 }}>
+          {change.error.fieldError?.("barcode") ?? change.error.message}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
