@@ -2882,6 +2882,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get syncItemPayment => 'Payment';
 
   @override
+  String get syncItemPurchase => 'Goods from a supplier';
+
+  @override
   String syncItemStuck(int count) {
     return 'Failed $count times';
   }
@@ -3105,6 +3108,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goodsName => 'Name';
 
   @override
+  String get goodsByCase => 'Comes in cases';
+
+  @override
+  String get goodsByCaseSub => 'A case holds cartons, each carton holds pieces';
+
+  @override
+  String get goodsCases => 'Cases';
+
+  @override
+  String get goodsCaseSize => 'Cartons per case';
+
+  @override
+  String get goodsCartonsOutside => 'Cartons outside a case';
+
+  @override
+  String get goodsCaseSizeRequired => 'Enter how many cartons are in a case';
+
+  @override
+  String get goodsBuyCase => 'Price per case';
+
+  @override
+  String goodsCasesValue(String cases, String cartons, String pieces) {
+    return '$cases cases, $cartons cartons, $pieces pieces';
+  }
+
+  @override
+  String purchaseCases(String count) {
+    return '$count cases';
+  }
+
+  @override
   String get goodsCartons => 'Cartons';
 
   @override
@@ -3160,6 +3194,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodsFinish => 'Done';
+
+  @override
+  String get goodsQueued =>
+      'Saved on the phone without internet. New items can be sold now; the invoice is sent by itself when the internet is back.';
 
   @override
   String get suppliersTitle => 'Suppliers';

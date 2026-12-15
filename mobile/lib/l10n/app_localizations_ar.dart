@@ -2857,6 +2857,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncItemPayment => 'دفعة';
 
   @override
+  String get syncItemPurchase => 'بضاعة من مورد';
+
+  @override
   String syncItemStuck(int count) {
     return 'تعذّر الإرسال $count مرة';
   }
@@ -3079,6 +3082,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goodsName => 'الاسم';
 
   @override
+  String get goodsByCase => 'بتيجي بالطرد';
+
+  @override
+  String get goodsByCaseSub => 'طرد فيه كراتين، وكل كرتونة فيها قطع';
+
+  @override
+  String get goodsCases => 'الطرود';
+
+  @override
+  String get goodsCaseSize => 'كراتين بالطرد';
+
+  @override
+  String get goodsCartonsOutside => 'كراتين برا الطرد';
+
+  @override
+  String get goodsCaseSizeRequired => 'اكتب كم كرتونة في الطرد';
+
+  @override
+  String get goodsBuyCase => 'سعر الطرد';
+
+  @override
+  String goodsCasesValue(String cases, String cartons, String pieces) {
+    return '$cases طرد، $cartons كرتونة، $pieces قطعة';
+  }
+
+  @override
+  String purchaseCases(String count) {
+    return '$count طرد';
+  }
+
+  @override
   String get goodsCartons => 'الكراتين';
 
   @override
@@ -3134,6 +3168,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goodsFinish => 'تم';
+
+  @override
+  String get goodsQueued =>
+      'محفوظة على الجوال بدون إنترنت. الأصناف الجديدة جاهزة للبيع الآن، والفاتورة بتنبعت لحالها لما يرجع النت.';
 
   @override
   String get suppliersTitle => 'الموردين';

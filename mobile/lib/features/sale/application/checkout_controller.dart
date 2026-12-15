@@ -402,7 +402,10 @@ class CheckoutController extends Notifier<CheckoutState> {
 
     // R2 (doc 16 §5): offline, or with items still waiting, the sale joins the queue (FIFO).
     final sync = ref.read(syncEngineProvider.notifier);
-    if (await sync.shouldQueue()) return _queue(draft, operationId, override: override);
+    // A product received without internet has a phone id until its delivery syncs: the queue
+    // sends the sale after the delivery, with the real id.
+    final receivedOffline = cart.lines.any((line) => line.product.id < 0);
+    if (receivedOffline || await sync.shouldQueue()) return _queue(draft, operationId, override: override);
 
     try {
       final receipt = await ref.read(saleRepositoryProvider).submit(draft, operationId: operationId);

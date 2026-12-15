@@ -87,6 +87,89 @@ void main() {
     expect(whole.toApi().containsKey('loose_pieces'), isFalse, reason: 'sent only when there are some');
   });
 
+  test('a line by the case counts every carton in the cases and is priced per case, like the server', () {
+    const line = GoodsLine(
+      name: 'كولا',
+      kind: GoodsKind.carton,
+      sellingPrice: '3.50',
+      cases: 2,
+      caseSize: 12,
+      cartons: 3,
+      packSize: 24,
+      loosePieces: 5,
+    );
+    final priced = line.withPrices(buy: Money.parse('600.00'), carton: Money.parse('72.00'));
+    expect(priced.byCase, isTrue);
+    expect(priced.allCartons, 27);
+    expect(priced.pieces, 653);
+    expect(priced.total, Money.parse('1360.42'), reason: 'same half-up figure as PurchaseTest');
+    expect(priced.pieceCost, Money.parse('2.08'));
+    final body = priced.toApi();
+    expect(body, containsPair('cases', 2));
+    expect(body, containsPair('case_size', 12));
+    expect(body, containsPair('cartons', 3), reason: 'only the cartons outside a case');
+    expect(body, containsPair('case_price', '600.00'));
+    expect(body.containsKey('buy_price'), isFalse);
+    expect(priced.toLocalProduct(-1), containsPair('case_size', 12));
+
+    const carton = GoodsLine(name: 'كولا', kind: GoodsKind.carton, sellingPrice: '3.50', cartons: 3, packSize: 24, caseSize: 12);
+    expect(carton.byCase, isFalse, reason: 'no whole case came');
+    expect(carton.withPrices(buy: Money.parse('60.00')).toApi().containsKey('cases'), isFalse);
+  });
+
+  testWidgets('goods by the case: cases, cartons per case and cartons outside; the price asked is per case', (tester) async {
+    api.on('POST /purchases', const FakeResponse(201, {
+      'data': {
+        'id': 2,
+        'supplier': {'id': 7, 'name': 'التاج مول'},
+        'total': '1360.42',
+        'paid': '0.00',
+        'remaining': '1360.42',
+        'lines': 1,
+        'at': '2026-12-08T08:00:00Z',
+      },
+    }));
+    await pumpApp(tester);
+    await tap(tester, find.byKey(const Key('nav.products')));
+    await tap(tester, find.byKey(const Key('products.add')));
+
+    await tap(tester, find.byKey(const Key('goods.manual')));
+    expect(find.byKey(const Key('goodsItem.cases')), findsNothing, reason: 'closed until the delivery comes by the case');
+    await type(tester, 'goodsItem.name', 'كولا علبة');
+    await type(tester, 'goodsItem.barcode', '6251234567890');
+    await tap(tester, find.byKey(const Key('goodsItem.byCase')));
+    expect(find.text('كراتين برا الطرد'), findsOneWidget);
+    await type(tester, 'goodsItem.cases', '2');
+    await type(tester, 'goodsItem.pack', '24');
+    await type(tester, 'goodsItem.sell', '3.50');
+    await tap(tester, find.byKey(const Key('goodsItem.save')));
+    expect(find.text('اكتب كم كرتونة في الطرد'), findsOneWidget);
+
+    await type(tester, 'goodsItem.caseSize', '12');
+    await type(tester, 'goodsItem.cartons', '3');
+    await type(tester, 'goodsItem.loose', '5');
+    expect(find.text('653 قطعة'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('goodsItem.save')));
+    expect(find.text('2 طرد، 27 كرتونة، 653 قطعة'), findsOneWidget);
+
+    await tap(tester, find.byKey(const Key('goods.toSupplier')));
+    expect(find.text('سعر الطرد'), findsOneWidget);
+    await type(tester, 'goods.supplier', 'التاج مول');
+    await type(tester, 'goods.buyPrice.0', '600');
+    await type(tester, 'goods.cartonPrice.0', '72');
+    expect(find.text('₪ 1,360.42'), findsWidgets, reason: 'the line and the invoice total');
+    await tap(tester, find.byKey(const Key('goods.save')));
+
+    expect(find.byKey(const Key('goods.invoice')), findsOneWidget);
+    final line = ((api.requestsTo('POST /purchases').single.data as Map)['lines'] as List).single as Map;
+    expect(line, containsPair('cases', 2));
+    expect(line, containsPair('case_size', 12));
+    expect(line, containsPair('cartons', 3));
+    expect(line, containsPair('loose_pieces', 5));
+    expect(line, containsPair('case_price', '600.00'));
+    expect(line.containsKey('buy_price'), isFalse);
+  });
+
   testWidgets('extra pieces from an opened carton: counted with the cartons, or alone; a full carton is refused', (tester) async {
     await pumpApp(tester);
     await tap(tester, find.byKey(const Key('nav.products')));

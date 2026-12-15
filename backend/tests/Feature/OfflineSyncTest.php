@@ -8,6 +8,7 @@ use App\Models\Debt;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\PurchaseInvoice;
 use App\Models\Store;
 use App\Models\SyncConflict;
 use App\Models\User;
@@ -488,6 +489,84 @@ class OfflineSyncTest extends TestCase
         $this->actingAs($this->employee, 'sanctum')
             ->postJson('/api/v1/sync/conflicts/' . SyncConflict::firstOrFail()->id . '/resolve', ['resolution' => 'refunded'], ['Idempotency-Key' => (string) Str::uuid()])
             ->assertForbidden();
+    }
+
+    /** Goods received without internet: new products are created once, and the answer lists their ids by line. */
+    public function test_a_queued_delivery_creates_its_products_once_and_returns_their_ids(): void
+    {
+        $known = $this->makeProduct($this->store, ['barcode' => '6251234567807', 'current_stock' => 5]);
+        $at = now()->subHours(3)->startOfSecond();
+        $delivery = $this->purchaseItem([
+            'supplier_name' => 'مورد الشمال',
+            'lines' => [
+                ['name' => 'كولا علبة', 'barcode' => '6251234567890', 'unit' => 'piece', 'cartons' => 2, 'pack_size' => 24, 'buy_price' => '60.00', 'selling_price' => '3.50', 'carton_price' => '72.00'],
+                ['name' => $known->name, 'barcode' => '6251234567807', 'unit' => 'piece', 'cartons' => 1, 'pack_size' => 12, 'buy_price' => '66.00', 'selling_price' => '6.50'],
+                ['name' => 'لوز نيء', 'unit' => 'kg', 'quantity' => '1.5', 'buy_price' => '28.00', 'selling_price' => '40.00'],
+            ],
+        ], $at->toIso8601String());
+
+        $result = $this->batch([$delivery])->assertOk()->json('results.0');
+
+        $cola = Product::where('barcode', '6251234567890')->firstOrFail();
+        $almonds = Product::where('name', 'لوز نيء')->firstOrFail();
+        $this->assertSame('applied', $result['status']);
+        $this->assertSame([$cola->id, $known->id, $almonds->id], $result['product_ids']);
+        $this->assertSame('48.000', (string) $cola->current_stock);
+        $this->assertSame('72.00', $cola->pack_price);
+        $this->assertSame('17.000', (string) $known->fresh()->current_stock);
+        $this->assertSame('1.500', (string) $almonds->current_stock);
+        $invoice = PurchaseInvoice::firstOrFail();
+        $this->assertSame((string) $invoice->id, (string) $result['server_id']);
+        $this->assertTrue($invoice->created_at->equalTo($at));
+
+        // The phone sold the new product before the delivery was sent; it sends the sale with the real id.
+        $sale = $this->batch([$this->saleItem(['paid_amount' => '7.00', 'payment_method' => 'cash', 'items' => [['product_id' => $result['product_ids'][0], 'quantity' => 2]]])])
+            ->assertOk()->json('results.0');
+        $this->assertSame('applied', $sale['status']);
+        $this->assertSame('46.000', (string) $cola->fresh()->current_stock);
+
+        // Resent (the answer was lost): nothing new, same ids.
+        $again = $this->batch([$delivery])->assertOk()->json('results.0');
+        $this->assertSame('duplicate', $again['status']);
+        $this->assertSame($result['product_ids'], $again['product_ids']);
+        $this->assertSame(1, PurchaseInvoice::count());
+        $this->assertSame(1, Product::where('barcode', '6251234567890')->count());
+    }
+
+    public function test_a_queued_delivery_from_an_employee_or_with_a_bad_line_is_held_for_review(): void
+    {
+        $forbidden = $this->batch([$this->purchaseItem([
+            'supplier_name' => 'مورد',
+            'lines' => [['name' => 'كولا', 'barcode' => '6251234567890', 'unit' => 'piece', 'cartons' => 1, 'pack_size' => 24, 'buy_price' => '60.00', 'selling_price' => '3.50']],
+        ])], $this->employee)->assertOk()->json('results.0');
+        $this->assertSame('rejected_validation', $forbidden['status']);
+        $this->assertSame('FORBIDDEN', $forbidden['error']['code']);
+
+        $bad = $this->batch([$this->purchaseItem([
+            'supplier_name' => 'مورد',
+            'lines' => [['name' => 'كولا', 'unit' => 'piece', 'cartons' => 1, 'pack_size' => 24, 'buy_price' => '60.00', 'selling_price' => '3.50', 'carton_price' => '1.00']],
+        ])])->assertOk()->json('results.0');
+        $this->assertSame('rejected_validation', $bad['status']);
+        $this->assertSame(0, PurchaseInvoice::count());
+
+        $held = SyncConflict::where('type', 'purchase')->latest('id')->firstOrFail();
+        $this->actingAs($this->owner, 'sanctum')->getJson('/api/v1/sync/conflicts')
+            ->assertOk()
+            ->assertJsonPath('data.0.type', 'purchase')
+            ->assertJsonPath('data.0.supplier_name', 'مورد')
+            ->assertJsonPath('data.0.items_count', 1);
+        $this->resolve($held, 'voided', 'البضاعة سُجّلت من جديد')->assertOk();
+    }
+
+    private function purchaseItem(array $payload, ?string $at = null): array
+    {
+        return [
+            'client_transaction_id' => (string) Str::uuid(),
+            'seq' => ++$this->seq,
+            'type' => 'purchase',
+            'occurred_at' => $at ?? now()->subMinutes(5)->toIso8601String(),
+            'payload' => $payload,
+        ];
     }
 
     private function saleItem(array $payload, ?string $key = null, ?string $at = null): array

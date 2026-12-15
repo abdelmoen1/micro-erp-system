@@ -24,6 +24,8 @@ class ProductResource extends JsonResource
             // Wholesale carton (piece products only): pack_size pieces for pack_price; stock stays in pieces.
             'pack_size' => $this->pack_size,
             'pack_price' => $this->pack_price === null ? null : Money::of($this->pack_price),
+            // The distributor's big case (طرد): case_size cartons. Only for showing stock and receiving.
+            'case_size' => $this->case_size,
             'current_stock' => Quantity::format($this->current_stock, $this->unit),
             'minimum_stock' => Quantity::format($this->minimum_stock, $this->unit),
             'is_low_stock' => Quantity::compare($this->current_stock, $this->minimum_stock) <= 0,

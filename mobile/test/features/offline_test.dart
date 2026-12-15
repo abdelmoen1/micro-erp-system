@@ -14,6 +14,7 @@ import 'package:smartshop/core/storage/key_value_store.dart';
 import 'package:smartshop/features/auth/application/session_controller.dart';
 import 'package:smartshop/features/auth/data/auth_repository.dart';
 import 'package:smartshop/features/customers/domain/customer.dart';
+import 'package:smartshop/features/goods/domain/goods.dart';
 import 'package:smartshop/features/sale/presentation/receipt_screen.dart';
 import 'package:smartshop/features/scanner/application/lookup_controller.dart' show cameraPermissionsProvider, barcodeCameraFactoryProvider;
 import 'package:smartshop/features/scanner/application/scan_cue.dart';
@@ -49,6 +50,9 @@ class FakeSyncServer {
   /// Status for a new item (default `applied`).
   String Function(Map<String, dynamic> item) statusFor = (_) => 'applied';
 
+  /// A delivery's `product_ids` (the server's ids for its lines).
+  List<int?> Function(Map<String, dynamic> item) productIdsFor = (_) => const [];
+
   /// Process the batch, then drop the answer (the connection died after the server acted).
   bool loseAnswer = false;
 
@@ -69,6 +73,7 @@ class FakeSyncServer {
         'server_id': status == 'conflict' ? null : 900 + applied.length,
         'flags': status == 'flagged' ? ['NEGATIVE_STOCK'] : <String>[],
         'error': status == 'conflict' ? {'code': 'PAYMENT_EXCEEDS_REMAINING', 'message': 'أكبر من المتبقي'} : null,
+        if (item['type'] == 'purchase' && status == 'applied') 'product_ids': productIdsFor(item),
       });
     }
     if (loseAnswer) {
@@ -244,6 +249,107 @@ void main() {
         );
       }
     }
+
+    // Goods received without internet: a new carton product (and a known one) can be sold at once;
+    // the delivery goes first, alone, and the sale after it carries the product's real id.
+    GoodsLine cola() => GoodsLine(
+      name: 'كولا علبة',
+      kind: GoodsKind.carton,
+      sellingPrice: '3.50',
+      barcode: '6251234567890',
+      cartons: 2,
+      packSize: 24,
+      buyPrice: Money.parse('60.00'),
+      cartonPrice: Money.parse('72.00'),
+    );
+
+    Future<GoodsReceipt> receiveOffline(List<GoodsLine> lines) => container.read(goodsRepositoryProvider).queue(
+      supplierName: ' مورد الشمال ',
+      lines: lines,
+      operationId: 'goods-1',
+      local: store,
+      userId: 1,
+    );
+
+    Future<void> sellOffline(int productId, int n) => store.enqueue(
+      clientTransactionId: 'ffffffff-0000-4000-8000-000000000001',
+      userId: 1,
+      type: 'sale',
+      payload: {
+        'paid_amount': '7.00',
+        'payment_method': 'cash',
+        'items': [
+          {'product_id': productId, 'quantity': '$n'},
+        ],
+      },
+      charged: [
+        {'product_id': productId, 'sale_unit': null, 'unit_price': '3.50'},
+      ],
+      summary: const {'total': '7.00'},
+      effects: [OutboxEffect.stock(productId, Quantity.whole(-n))],
+    );
+
+    test('a delivery queued offline adds its new products at once; the sync swaps in the real ids', () async {
+      final milkLine = GoodsLine(
+        name: 'حليب',
+        kind: GoodsKind.carton,
+        sellingPrice: '4.00',
+        barcode: '7290000000017',
+        cartons: 1,
+        packSize: 12,
+        buyPrice: Money.parse('36.00'),
+      );
+      await container.read(syncEngineProvider.notifier).kick(); // the sign-in sync is over
+      final receipt = await receiveOffline([cola(), milkLine]);
+      expect(receipt.queued, isTrue);
+      expect(receipt.supplierName, 'مورد الشمال');
+      expect(receipt.total, Money.parse('156.00'));
+
+      final fresh = (await store.productByBarcode('6251234567890'))!;
+      expect(fresh.id, isNegative);
+      expect(fresh.currentStock, Quantity.whole(48));
+      expect(fresh.sellingPrice, '3.50');
+      expect(fresh.packPrice, '72.00');
+      expect((await store.productByBarcode('7290000000017'))!.id, 7, reason: 'a known barcode keeps its product');
+
+      await sellOffline(fresh.id, 2);
+      expect((await store.productByBarcode('6251234567890'))!.currentStock, Quantity.whole(46));
+
+      server.productIdsFor = (_) => [501, 7];
+      // After sending, the refresh brings the server's product with the sale already counted.
+      api.onSequence('GET /sync/bootstrap', [
+        page([productJson(id: 501, name: 'كولا علبة', barcode: '6251234567890', price: '3.50', stock: '46')]),
+        page([]),
+      ]);
+      await container.read(syncEngineProvider.notifier).kick();
+
+      expect(server.seqs, [1, 2], reason: 'the delivery, then the sale');
+      expect(server.items[0]['type'], 'purchase');
+      expect(server.items[0]['payload'], {
+        'supplier_name': 'مورد الشمال',
+        'lines': [cola().toApi(), milkLine.toApi()],
+      });
+      expect((server.items[1]['payload'] as Map)['items'], [
+        {'product_id': 501, 'quantity': '2'},
+      ]);
+      expect(server.items[1]['charged'], [
+        {'product_id': 501, 'sale_unit': null, 'unit_price': '3.50'},
+      ]);
+      expect((await store.counts()).pending, 0);
+      final real = (await store.productByBarcode('6251234567890'))!;
+      expect(real.id, 501);
+      expect(real.currentStock, Quantity.whole(46), reason: 'the server stock, the phone effects counted once');
+      expect(await store.searchProducts('كولا'), hasLength(1), reason: 'no phone copy left beside the real one');
+    });
+
+    test('a held delivery takes its new products off the phone', () async {
+      await receiveOffline([cola()]);
+      server.statusFor = (item) => item['type'] == 'purchase' ? 'rejected_validation' : 'applied';
+      await container.read(syncEngineProvider.notifier).kick();
+
+      expect((await store.counts()).review, 1);
+      expect(await store.productByBarcode('6251234567890'), isNull);
+    });
 
     test('the first sign-in fills the cache from the bootstrap', () async {
       expect(await store.productByBarcode('7290000000017'), isNotNull);
@@ -520,6 +626,73 @@ void main() {
       expect(sent['occurred_at'], isNotNull);
       expect(container.read(syncEngineProvider).pending, 0);
       expect((await settled(tester, store.productByBarcode(milkCode)))!.currentStock, Quantity.whole(38), reason: 'the server count, not 36');
+    });
+
+    testWidgets('goods received without internet: a new item sells at once; the delivery syncs first', (tester) async {
+      api.on('GET /me', meOk());
+      final container = await pumpApp(tester);
+      await settled(tester, store.productByBarcode(milkCode));
+      for (final route in ['GET /products/lookup', 'GET /products', 'GET /suppliers', 'POST /purchases', 'POST /sales', 'POST /sync/batch', 'GET /sync/bootstrap']) {
+        api.offline(route);
+      }
+
+      await tap(tester, 'nav.products');
+      await tap(tester, 'products.add');
+      await tap(tester, 'goods.manual');
+      for (final (key, text) in [
+        ('goodsItem.name', 'كولا علبة'),
+        ('goodsItem.barcode', '6251234567890'),
+        ('goodsItem.cartons', '2'),
+        ('goodsItem.pack', '24'),
+        ('goodsItem.sell', '3.50'),
+      ]) {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.enterText(find.byKey(Key(key)), text);
+        await tester.pumpAndSettle();
+      }
+      await tap(tester, 'goodsItem.save');
+      await tap(tester, 'goods.toSupplier');
+      await tester.enterText(find.byKey(const Key('goods.supplier')), 'مورد الشمال');
+      await tester.enterText(find.byKey(const Key('goods.buyPrice.0')), '60');
+      await tester.enterText(find.byKey(const Key('goods.cartonPrice.0')), '72');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('goods.save')));
+      for (var i = 0; i < 50; i++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('goods.invoice')), findsOneWidget);
+      expect(find.byKey(const Key('goods.queued')), findsOneWidget);
+      expect(api.requestsTo('POST /purchases'), isEmpty, reason: 'offline: the delivery waits on the phone');
+      expect(container.read(syncEngineProvider).pending, 1);
+      await tap(tester, 'goods.finish');
+
+      // At the till the new item is found in the phone's catalog and sold.
+      await tap(tester, 'nav.pos');
+      await tap(tester, 'cart.scan');
+      cameras.last.read('6251234567890');
+      await tester.pumpAndSettle();
+      final local = (await settled(tester, store.productByBarcode('6251234567890')))!;
+      expect(local.id, isNegative);
+      expect(find.byKey(Key('cart.qty.${local.id}')), findsOneWidget);
+      await tap(tester, 'cart.checkout');
+      await tap(tester, 'checkout.confirm');
+      expect(find.byType(ReceiptScreen), findsOneWidget);
+      expect(container.read(syncEngineProvider).pending, 2);
+
+      for (final route in ['POST /sync/batch', 'GET /sync/bootstrap']) {
+        api.restore(route);
+      }
+      server.productIdsFor = (_) => [501];
+      api.onSequence('GET /sync/bootstrap', [page([productJson(id: 501, name: 'كولا علبة', barcode: '6251234567890', price: '3.50', stock: '47')]), page([])]);
+      await settled(tester, container.read(syncEngineProvider.notifier).kick());
+      await tester.pumpAndSettle();
+
+      expect([for (final item in server.items) item['type']], ['purchase', 'sale']);
+      expect(((server.items[1]['payload'] as Map)['items'] as List).single, containsPair('product_id', 501));
+      expect(container.read(syncEngineProvider).pending, 0);
+      expect((await settled(tester, store.productByBarcode('6251234567890')))!.currentStock, Quantity.whole(47));
     });
 
     testWidgets('logout is refused while sales wait to be sent', (tester) async {

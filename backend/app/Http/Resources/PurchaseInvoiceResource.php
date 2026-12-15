@@ -41,7 +41,11 @@ class PurchaseInvoiceResource extends JsonResource
                 'remaining_quantity' => Quantity::format($remainingQuantity, $item->product?->unit),
                 'returned_value' => Money::of($returnedValue),
                 'remaining_line_value' => Money::of($remainingValue),
+                // Every carton of the line, those that came in cases too; `cases` of `case_size` of them were whole cases.
                 'cartons' => $item->cartons,
+                'cases' => $item->cases,
+                'case_size' => $item->case_size,
+                'case_price' => $item->case_price === null ? null : Money::of($item->case_price),
                 'remaining_cartons' => $remainingCartons,
                 'pack_size' => $item->pack_size,
                 'loose_pieces' => (int) $item->loose_pieces,

@@ -20,6 +20,8 @@ class GoodsLine {
     this.cartons = 0,
     this.packSize = 1,
     this.loosePieces = 0,
+    this.cases = 0,
+    this.caseSize = 0,
     this.kilos = Quantity.zero,
     this.buyPrice,
     this.cartonPrice,
@@ -34,10 +36,15 @@ class GoodsLine {
 
   /// Pieces of an opened carton, next to the whole [cartons].
   final int loosePieces;
+
+  /// Whole cases (طرد) of [caseSize] cartons each, next to the [cartons] outside a case.
+  final int cases;
+  final int caseSize;
   final Quantity kilos;
   final String sellingPrice;
 
-  /// Per carton, or per kilo for a weighed item. Null until it is typed.
+  /// Per case when the line came by the case ([byCase]), per carton, or per kilo for a weighed item.
+  /// Null until it is typed.
   final Money? buyPrice;
 
   /// What a whole carton sells for, wholesale. Null until it is typed; never for a weighed item.
@@ -45,7 +52,16 @@ class GoodsLine {
 
   bool get isWeighed => kind == GoodsKind.weight;
 
-  int get pieces => cartons * packSize + loosePieces;
+  /// Every carton of the line, those in the cases included.
+  int get allCartons => cartons + cases * caseSize;
+
+  int get pieces => allCartons * packSize + loosePieces;
+
+  /// Came by the case, so it is priced per case.
+  bool get byCase => !isWeighed && cases > 0 && caseSize > 1;
+
+  /// The pieces [buyPrice] pays for.
+  int get _perPrice => byCase ? packSize * caseSize : packSize;
 
   /// A "carton" of one piece has no wholesale price.
   bool get sellsByCarton => !isWeighed && packSize > 1;
@@ -54,7 +70,7 @@ class GoodsLine {
   Money get total {
     final price = buyPrice ?? Money.zero;
     // Loose pieces cost their share of the carton price.
-    if (!isWeighed) return Money.cents((price.cents * pieces * 2 + packSize) ~/ (packSize * 2));
+    if (!isWeighed) return Money.cents((price.cents * pieces * 2 + _perPrice) ~/ (_perPrice * 2));
     return Money.cents((price.cents * kilos.milli + 500) ~/ 1000);
   }
 
@@ -62,7 +78,7 @@ class GoodsLine {
   Money? get pieceCost {
     final price = buyPrice;
     if (price == null || isWeighed || packSize < 1) return null;
-    return Money.cents((price.cents * 2 + packSize) ~/ (packSize * 2));
+    return Money.cents((price.cents * 2 + _perPrice) ~/ (_perPrice * 2));
   }
 
   /// The carton sells above one piece: a lower figure is the piece price in the wrong field.
@@ -81,10 +97,29 @@ class GoodsLine {
     cartons: cartons,
     packSize: packSize,
     loosePieces: loosePieces,
+    cases: cases,
+    caseSize: caseSize,
     kilos: kilos,
     buyPrice: buy,
     cartonPrice: carton,
   );
+
+  /// What the phone's catalog learns from this line while the delivery waits to be sent: the prices
+  /// and carton the server will set (the stock moves by the queued item's effect).
+  Map<String, dynamic> toLocalProduct(int id) => {
+    'id': id,
+    'name': name,
+    'barcode': barcode,
+    'unit': kind.unit.apiValue,
+    'selling_price': Money.parse(sellingPrice).toApi(),
+    if (pieceCost != null) 'cost_price': pieceCost!.toApi(),
+    if (isWeighed && buyPrice != null) 'cost_price': buyPrice!.toApi(),
+    if (sellsByCarton && cartonPrice != null) ...{'pack_size': packSize, 'pack_price': cartonPrice!.toApi()},
+    if (byCase) 'case_size': caseSize,
+  };
+
+  /// The stock this line adds: pieces, or kilos for a weighed item.
+  Quantity get received => isWeighed ? kilos : Quantity.whole(pieces);
 
   Map<String, Object?> toApi() => {
     'product_id': ?productId,
@@ -93,8 +128,13 @@ class GoodsLine {
     'unit': kind.unit.apiValue,
     if (isWeighed)
       'quantity': kilos.toString()
-    else ...{'cartons': cartons, 'pack_size': packSize, if (loosePieces > 0) 'loose_pieces': loosePieces},
-    'buy_price': buyPrice?.toApi(),
+    else ...{
+      'cartons': cartons,
+      'pack_size': packSize,
+      if (loosePieces > 0) 'loose_pieces': loosePieces,
+      if (byCase) ...{'cases': cases, 'case_size': caseSize},
+    },
+    if (byCase) 'case_price': buyPrice?.toApi() else 'buy_price': buyPrice?.toApi(),
     'selling_price': sellingPrice,
     if (sellsByCarton) 'carton_price': cartonPrice?.toApi(),
   };
@@ -291,6 +331,8 @@ class PurchaseLine {
     this.remainingCartons,
     this.loosePieces = 0,
     this.remainingLoosePieces,
+    this.cases,
+    this.casePrice,
   });
 
   factory PurchaseLine.fromJson(Map<String, dynamic> json) => PurchaseLine(
@@ -308,6 +350,8 @@ class PurchaseLine {
     remainingCartons: (json['remaining_cartons'] as num?)?.toInt(),
     loosePieces: (json['loose_pieces'] as num?)?.toInt() ?? 0,
     remainingLoosePieces: (json['remaining_loose_pieces'] as num?)?.toInt(),
+    cases: (json['cases'] as num?)?.toInt(),
+    casePrice: json['case_price'] == null ? null : Money.parse(json['case_price'] as String),
   );
 
   final int id;
@@ -318,6 +362,11 @@ class PurchaseLine {
   final Quantity? remaining;
   final Money? returnedValue;
   final Money? remainingLineValue;
+
+  /// Whole cases (طرد) the line came in and the price of one; null when it came by the carton.
+  /// [cartons] counts the cartons in the cases too.
+  final int? cases;
+  final Money? casePrice;
 
   /// Per carton, or per kilo for a weighed product.
   final Money buyPrice;
@@ -355,7 +404,7 @@ class PurchaseDetail {
 
 /// The server's answer to a recorded delivery.
 class GoodsReceipt {
-  const GoodsReceipt({required this.supplierName, required this.total, required this.at});
+  const GoodsReceipt({required this.supplierName, required this.total, required this.at, this.queued = false});
 
   factory GoodsReceipt.fromJson(Map<String, dynamic> json) => GoodsReceipt(
     supplierName: (json['supplier'] as Map<String, dynamic>)['name'] as String? ?? '',
@@ -366,4 +415,7 @@ class GoodsReceipt {
   final String supplierName;
   final Money total;
   final DateTime at;
+
+  /// Saved on the phone without internet; sent by the sync when it is back.
+  final bool queued;
 }

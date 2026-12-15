@@ -5,6 +5,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/money/fixed_point.dart';
 import '../../../core/motion/motion.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
@@ -170,7 +171,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                         style: TextButton.styleFrom(
                           foregroundColor: HisbahColors.dangerSolid,
                           minimumSize: const Size.fromHeight(44),
-                          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                          textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                         child: Text(t.voidInvoiceEllipsis),
                       ),

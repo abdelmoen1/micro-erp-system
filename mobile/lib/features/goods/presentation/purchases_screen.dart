@@ -277,7 +277,9 @@ class _LineRow extends StatelessWidget {
               children: [
                 Text(line.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 Text(
-                  cartons == null
+                  line.cases != null && line.casePrice != null && !line.returned.isPositive
+                      ? '${t.purchaseCases('${line.cases}')} · ${t.goodsBuyCase} ${shekel(line.casePrice!)} · $amount'
+                      : cartons == null
                       ? '$amount × ${shekel(line.buyPrice)}'
                       : loosePieces > 0
                       ? '${t.purchaseCartonsLoose('$cartons', '$loosePieces')} · ${shekel(line.buyPrice)} / ${t.packWord} · $amount'

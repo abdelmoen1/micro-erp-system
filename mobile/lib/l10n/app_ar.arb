@@ -1694,6 +1694,7 @@
   "syncItemSale": "بيع",
   "syncItemCreditSale": "بيع بالدين",
   "syncItemPayment": "دفعة",
+  "syncItemPurchase": "بضاعة من مورد",
   "syncItemStuck": "تعذّر الإرسال {count} مرة",
   "@syncItemStuck": {
     "placeholders": {
@@ -1835,6 +1836,35 @@
   "goodsKindCarton": "كرتونة",
   "goodsKindWeight": "وزن",
   "goodsName": "الاسم",
+  "goodsByCase": "بتيجي بالطرد",
+  "goodsByCaseSub": "طرد فيه كراتين، وكل كرتونة فيها قطع",
+  "goodsCases": "الطرود",
+  "goodsCaseSize": "كراتين بالطرد",
+  "goodsCartonsOutside": "كراتين برا الطرد",
+  "goodsCaseSizeRequired": "اكتب كم كرتونة في الطرد",
+  "goodsBuyCase": "سعر الطرد",
+  "goodsCasesValue": "{cases} طرد، {cartons} كرتونة، {pieces} قطعة",
+  "@goodsCasesValue": {
+    "placeholders": {
+      "cases": {
+        "type": "String"
+      },
+      "cartons": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseCases": "{count} طرد",
+  "@purchaseCases": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "goodsCartons": "الكراتين",
   "goodsPackSize": "قطع بالكرتونة",
   "goodsQuantity": "الكمية",
@@ -1854,6 +1884,7 @@
   "goodsTotal": "الإجمالي",
   "goodsSave": "سجّل البضاعة",
   "goodsFinish": "تم",
+  "goodsQueued": "محفوظة على الجوال بدون إنترنت. الأصناف الجديدة جاهزة للبيع الآن، والفاتورة بتنبعت لحالها لما يرجع النت.",
   "suppliersTitle": "الموردين",
   "suppliersSub": "الفواتير والدفعات",
   "suppliersEmpty": "لسا ما في موردين",

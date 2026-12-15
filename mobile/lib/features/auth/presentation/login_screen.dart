@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/providers.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/hisbah_logo.dart';
 import '../../../core/widgets/latin_digits.dart';
@@ -287,7 +288,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         style: TextButton.styleFrom(
                                           minimumSize: const Size(84, 48),
                                           foregroundColor: HisbahColors.primary,
-                                          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                                          textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 14, fontWeight: FontWeight.w700),
                                         ),
                                         onPressed: () => setState(() => _obscure = !_obscure),
                                         icon: Icon(

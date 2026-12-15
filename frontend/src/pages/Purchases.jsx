@@ -144,6 +144,8 @@ export function PurchaseDetail() {
               {remainingItems.length > 0 ? remainingItems.map((i) => {
                 const remainingCartons = i.remaining_cartons ?? i.cartons;
                 const remainingLoose = i.remaining_loose_pieces ?? i.loose_pieces;
+                // Came by the case (طرد) and nothing returned yet: shown as delivered, priced per case.
+                const byCase = i.cases > 0 && i.case_price != null && !(milliOf(i.returned_quantity ?? "0") > 0);
                 return (
                 <tr key={i.id}>
                   <td style={{ fontWeight: 600 }}>{i.item_name}</td>
@@ -152,6 +154,7 @@ export function PurchaseDetail() {
                     {i.unit === "kg" ? " كغ" : " قطعة"}
                     {remainingCartons || remainingLoose ? (
                       <span className="cell-sub">
+                        {byCase ? `${i.cases} طرد، ` : ""}
                         {remainingCartons} كرتونة{remainingLoose ? ` + ${remainingLoose} قطعة` : ""}
                       </span>
                     ) : null}
@@ -160,7 +163,8 @@ export function PurchaseDetail() {
                     {i.returned_quantity && milliOf(i.returned_quantity) > 0 ? i.returned_quantity : "—"}
                   </td>
                   <td className="n">
-                    <MoneyText value={i.buy_price} style={{ color: "var(--ink-muted)" }} />
+                    <MoneyText value={byCase ? i.case_price : i.buy_price} style={{ color: "var(--ink-muted)" }} />
+                    {byCase ? <span className="cell-sub">للطرد</span> : null}
                   </td>
                   <td className="n">
                     <MoneyText value={i.remaining_line_value ?? i.line_total} style={{ fontWeight: 700 }} />

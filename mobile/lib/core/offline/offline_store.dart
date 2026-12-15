@@ -52,7 +52,7 @@ class OutboxItem {
   final String clientTransactionId;
   final int? userId;
 
-  /// `sale` or `payment` (CR-02: nothing else is queued).
+  /// `sale`, `payment` or `purchase` (goods received from a supplier).
   final String type;
 
   /// The exact body of the online request (`POST /sales` or pay-all, plus `customer_id`).
@@ -81,7 +81,15 @@ class OutboxItem {
   /// A short reference shown on an offline receipt until the server number exists.
   String get localRef => clientTransactionId.substring(0, 8).toUpperCase();
 
-  Money get amount => Money.parse('${summary[type == 'sale' ? 'total' : 'amount'] ?? '0.00'}');
+  Money get amount => Money.parse('${summary[type == 'payment' ? 'amount' : 'total'] ?? '0.00'}');
+
+  /// A delivery: by line, the id the phone gave a new product (negative), or null for a product the
+  /// server already knows. The server's answer turns them into real ids.
+  List<int?> get localProductIds => [
+    for (final id in summary['local_ids'] as List<dynamic>? ?? const []) (id as num?)?.toInt(),
+  ];
+
+  bool get bringsNewProducts => type == 'purchase' && localProductIds.any((id) => id != null);
 }
 
 /// The stock and balance a queued item moves on the phone, until the server's own numbers include it.
@@ -340,6 +348,7 @@ class OfflineStore {
       isActive: product.isActive,
       packSize: product.packSize,
       packPrice: product.packPrice,
+      caseSize: product.caseSize,
     );
   }
 
@@ -361,6 +370,7 @@ class OfflineStore {
     required List<OutboxEffect> effects,
     List<Map<String, dynamic>> charged = const [],
     DateTime? occurredAt,
+    List<Map<String, dynamic>> products = const [],
   }) async {
     final db = await _database;
     final at = occurredAt ?? DateTime.now();
@@ -385,9 +395,120 @@ class OfflineStore {
       for (final effect in effects) {
         await txn.insert('effects', {'seq': seq, 'kind': effect.kind, 'ref_id': effect.refId, 'delta': effect.delta});
       }
+      for (final product in products) {
+        await _putProduct(txn, product);
+      }
       final rows = await txn.query('outbox', where: 'seq = ?', whereArgs: [seq]);
       return OutboxItem._fromRow(rows.first);
     });
+  }
+
+  // ---- products received on the phone (a delivery queued offline) ----
+
+  /// An id for a product first received without internet: negative, so it never meets a server id.
+  Future<int> newLocalProductId() async {
+    final next = int.parse(await meta('local_product_seq') ?? '0') + 1;
+    await setMeta('local_product_seq', '$next');
+    return -next;
+  }
+
+  /// A new product (negative id) joins the catalog with no stock of its own (the delivery's effect
+  /// carries it); a known one takes the delivery's prices and carton and is active again.
+  static Future<void> _putProduct(DatabaseExecutor db, Map<String, dynamic> product) async {
+    final id = product['id'] as int;
+    final rows = await db.query('products', columns: ['json'], where: 'id = ?', whereArgs: [id]);
+    if (rows.isEmpty) {
+      if (id >= 0) return; // not cached: the next refresh brings it
+      await db.insert('products', {
+        'id': id,
+        'search_key': searchKey(product['name'] as String? ?? ''),
+        'barcode': product['barcode'],
+        'status': 'active',
+        'stock_milli': 0,
+        'json': jsonEncode({...product, 'current_stock': '0', 'status': 'active'}),
+      });
+      return;
+    }
+    final merged = {...jsonDecode(rows.first['json']! as String) as Map<String, dynamic>, ...product, 'id': id};
+    merged.remove('current_stock');
+    final old = jsonDecode(rows.first['json']! as String) as Map<String, dynamic>;
+    merged['current_stock'] = old['current_stock'];
+    await db.update('products', {'status': 'active', 'json': jsonEncode(merged)}, where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// The server created the delivery's new products: the phone's ids become the real ones in the
+  /// catalog, in the stock effects, and in every queued item not sent yet.
+  Future<void> mapProducts(Map<int, int> ids) async {
+    if (ids.isEmpty) return;
+    final db = await _database;
+    await db.transaction((txn) async {
+      for (final MapEntry(key: local, value: real) in ids.entries) {
+        await txn.update('effects', {'ref_id': real}, where: "kind = 'stock' AND ref_id = ?", whereArgs: [local]);
+        final rows = await txn.query('products', where: 'id = ?', whereArgs: [local]);
+        final known = await txn.query('products', columns: ['id'], where: 'id = ?', whereArgs: [real]);
+        if (rows.isNotEmpty && known.isEmpty) {
+          final json = jsonDecode(rows.first['json']! as String) as Map<String, dynamic>;
+          await txn.update(
+            'products',
+            {'id': real, 'json': jsonEncode({...json, 'id': real})},
+            where: 'id = ?',
+            whereArgs: [local],
+          );
+        } else {
+          await txn.delete('products', where: 'id = ?', whereArgs: [local]);
+        }
+        await txn.insert('meta', {'key': 'product.$local', 'value': '$real'}, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      await _rewritePending(txn);
+    });
+  }
+
+  /// A delivery the server held: the products it would have created leave the catalog. Sales of
+  /// them stay queued and are held on the server too, for the manager to see.
+  Future<void> dropLocalProducts(Iterable<int> ids) async {
+    final local = [for (final id in ids) if (id < 0) id];
+    if (local.isEmpty) return;
+    await (await _database).delete('products', where: 'id IN (${List.filled(local.length, '?').join(', ')})', whereArgs: local);
+  }
+
+  /// Queued items still carrying a phone id whose real id is known get the real one, so an item is
+  /// never sent with a product the server does not have.
+  Future<void> rewritePendingIds() async {
+    final db = await _database;
+    await db.transaction(_rewritePending);
+  }
+
+  static Future<void> _rewritePending(Transaction txn) async {
+    final rows = await txn.query('meta', where: "key LIKE 'product.-%'");
+    if (rows.isEmpty) return;
+    final ids = {for (final row in rows) int.parse((row['key']! as String).substring(8)): int.parse(row['value']! as String)};
+    int? swap(Object? id) => id is num && id < 0 ? ids[id.toInt()] : null;
+
+    final pending = await txn.query('outbox', columns: ['seq', 'payload', 'charged'], where: "state = 'pending'");
+    for (final row in pending) {
+      var changed = false;
+      final payload = jsonDecode(row['payload']! as String) as Map<String, dynamic>;
+      final charged = jsonDecode(row['charged'] as String? ?? '[]') as List<dynamic>;
+      for (final list in [payload['items'], payload['lines'], charged]) {
+        if (list is! List) continue;
+        for (final line in list) {
+          if (line is! Map<String, dynamic>) continue;
+          final real = swap(line['product_id']);
+          if (real != null) {
+            line['product_id'] = real;
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        await txn.update(
+          'outbox',
+          {'payload': jsonEncode(payload), 'charged': jsonEncode(charged)},
+          where: 'seq = ?',
+          whereArgs: [row['seq']],
+        );
+      }
+    }
   }
 
   /// The oldest pending items of [userId], in FIFO order; only of [types] when given (the free debt

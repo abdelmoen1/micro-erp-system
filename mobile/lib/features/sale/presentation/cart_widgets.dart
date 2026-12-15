@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/money/fixed_point.dart';
 import '../../../core/motion/motion.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/cart.dart';
@@ -131,7 +132,7 @@ class ScanFeedbackCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   side: const BorderSide(color: HisbahColors.primary, width: 1.5),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                  textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 13, fontWeight: FontWeight.w700),
                 ),
                 child: Text(action),
               ),

@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Api\CustomerDebtController;
 use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\SupplierController;
 use App\Http\Middleware\EnsureIdempotency;
 use App\Http\Requests\PayAllDebtsRequest;
+use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Requests\StoreSaleRequest;
 use App\Models\Customer;
 use App\Models\Payment;
@@ -14,6 +16,7 @@ use App\Models\SyncConflict;
 use App\Models\User;
 use App\Support\Money;
 use App\Support\OfflineSale;
+use App\Support\SubscriptionAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -57,6 +60,7 @@ class SyncService
     public function __construct(
         private readonly SaleService $sales,
         private readonly PaymentService $payments,
+        private readonly PurchaseService $purchases,
         private readonly IdempotencyService $idempotency,
         private readonly AuditService $audit,
     ) {}
@@ -169,7 +173,9 @@ class SyncService
         } catch (AuthorizationException) {
             return $this->hold($actor, $deviceId, $key, $item, SyncConflict::KIND_REJECTED, 'FORBIDDEN', 'هذا الحساب لا يملك صلاحية هذه العملية.');
         } catch (ModelNotFoundException) {
-            return $this->hold($actor, $deviceId, $key, $item, SyncConflict::KIND_REJECTED, 'NOT_FOUND', 'العميل غير موجود في متجرك.');
+            $missing = $item['type'] === 'purchase' ? 'الصنف غير موجود في متجرك.' : 'العميل غير موجود في متجرك.';
+
+            return $this->hold($actor, $deviceId, $key, $item, SyncConflict::KIND_REJECTED, 'NOT_FOUND', $missing);
         } catch (ApiException $e) {
             if ($e->status >= 500) {
                 throw $e;
@@ -197,6 +203,10 @@ class SyncService
 
         if ($item['type'] === 'sale') {
             return ['POST /api/v1/sales', $payload];
+        }
+
+        if ($item['type'] === 'purchase') {
+            return ['POST /api/v1/purchases', $payload];
         }
 
         $customerId = (int) ($payload['customer_id'] ?? 0);
@@ -229,6 +239,17 @@ class SyncService
             }
 
             return InvoiceController::createdResponse($invoice, $warnings);
+        }
+
+        if ($item['type'] === 'purchase') {
+            // Online this is the `entitled:suppliers` middleware.
+            if (!$actor->store?->hasFeature('suppliers')) {
+                throw SubscriptionAccess::featureMissing('suppliers');
+            }
+
+            return SupplierController::purchasedResponse(
+                $this->purchases->record($actor, $this->validated(StorePurchaseRequest::class, $actor, $input), $occurredAt),
+            );
         }
 
         $customer = Customer::query()->forStore($actor->store_id)->findOrFail((int) ($item['payload']['customer_id'] ?? 0));
@@ -336,8 +357,10 @@ class SyncService
             'client_transaction_id' => strtolower($item['client_transaction_id']),
             'seq' => $item['seq'] ?? null,
             'status' => $replay ? self::STATUS_DUPLICATE : ($flags !== [] ? self::STATUS_FLAGGED : self::STATUS_APPLIED),
-            'server_id' => $item['type'] === 'sale' ? ($body['data']['id'] ?? null) : ($body['data']['payment_group_id'] ?? null),
+            'server_id' => $item['type'] === 'payment' ? ($body['data']['payment_group_id'] ?? null) : ($body['data']['id'] ?? null),
             'flags' => $flags,
+            // A delivery: the products of its lines, in order (new ones were given ids by the phone).
+            ...($item['type'] === 'purchase' ? ['product_ids' => $body['data']['product_ids'] ?? []] : []),
             'error' => null,
         ];
     }

@@ -109,6 +109,52 @@ class PurchaseTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['lines.0.barcode', 'lines.1.barcode']);
     }
 
+    /** A distributor's big case (طرد): cases of cartons of pieces, priced per case; stock in pieces. */
+    public function test_goods_by_the_case_count_every_piece_and_cost_their_share_of_the_case_price(): void
+    {
+        $id = $this->deliver(['supplier_name' => 'موزع الشوكولاتة', 'lines' => [[
+            'name' => 'شوكولاتة جالكسي', 'barcode' => '6251234567890', 'unit' => 'piece',
+            'cases' => 2, 'case_size' => 12, 'cartons' => 3, 'pack_size' => 24, 'loose_pieces' => 5,
+            'case_price' => '600.00', 'selling_price' => '3.00',
+        ]]])
+            ->assertCreated()
+            // (2 × 12 + 3) cartons × 24 + 5 = 653 pieces at 600 / 288 a piece.
+            ->assertJsonPath('data.total', '1360.42')
+            ->json('data.id');
+
+        $product = Product::where('barcode', '6251234567890')->firstOrFail();
+        $this->assertSame('653.000', $product->current_stock);
+        $this->assertSame(12, $product->case_size);
+        $this->assertSame('2.08', $product->cost_price);
+
+        $line = $this->actingAs($this->owner, 'sanctum')->getJson("/api/v1/purchases/{$id}")->assertOk()->json('data.items.0');
+        $this->assertSame(27, $line['cartons'], 'every carton, those in the cases too');
+        $this->assertSame(2, $line['cases']);
+        $this->assertSame(12, $line['case_size']);
+        $this->assertSame('600.00', $line['case_price']);
+        $this->assertSame('50.00', $line['buy_price'], 'one carton is a twelfth of the case');
+
+        // The next delivery knows the product: by the carton only, the case size stays on it.
+        $this->deliver(['supplier_name' => 'موزع الشوكولاتة', 'lines' => [['barcode' => '6251234567890', 'cartons' => 1, 'pack_size' => 24, 'buy_price' => '50.00']]])
+            ->assertCreated()->assertJsonPath('data.total', '50.00');
+        $this->assertSame(12, $product->fresh()->case_size);
+        $this->actingAs($this->owner, 'sanctum')->getJson("/api/v1/products/{$product->id}")->assertJsonPath('data.case_size', 12);
+    }
+
+    public function test_a_case_needs_its_size_and_a_case_price_needs_cases(): void
+    {
+        $line = ['name' => 'شوكولاتة', 'barcode' => '6251234567890', 'unit' => 'piece', 'cartons' => 1, 'pack_size' => 24, 'selling_price' => '3.00'];
+
+        $this->deliver(['supplier_name' => 'موزع', 'lines' => [$line + ['cases' => 2, 'buy_price' => '50.00']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('lines.0.case_size');
+        $this->deliver(['supplier_name' => 'موزع', 'lines' => [$line + ['case_size' => 12, 'case_price' => '600.00']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('lines.0.case_price');
+        $this->deliver(['supplier_name' => 'موزع', 'lines' => [$line + ['cases' => 1, 'case_size' => 1, 'case_price' => '600.00']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('lines.0.case_size');
+        $this->deliver(['supplier_name' => 'موزع', 'lines' => [$line]])
+            ->assertUnprocessable()->assertJsonValidationErrors('lines.0.buy_price');
+    }
+
     public function test_the_wholesale_carton_price_is_saved_and_must_beat_the_piece_price(): void
     {
         $line = ['name' => 'كولا', 'barcode' => '6251234567890', 'unit' => 'piece', 'cartons' => 1, 'pack_size' => 24, 'buy_price' => '60.00', 'selling_price' => '3.50'];

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/fixed_point.dart';
 import '../../../core/providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/latin_digits.dart';
 import '../../../l10n/app_localizations.dart';
@@ -779,7 +780,7 @@ class _OrderSummary extends StatelessWidget {
                   label: Text(open ? t.hideItems : t.showItems),
                   style: TextButton.styleFrom(
                     minimumSize: const Size(0, 44),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -848,7 +849,7 @@ class _OrderSummary extends StatelessWidget {
                   onPressed: locked ? null : () => Navigator.of(context).pop(),
                   style: TextButton.styleFrom(
                     minimumSize: const Size(0, 44),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700),
                   ),
                   child: Text(t.editCart),
                 ),
@@ -950,7 +951,7 @@ class _DiscountSection extends StatelessWidget {
           label: Text(t.addDiscount),
           style: TextButton.styleFrom(
             minimumSize: const Size(0, 44),
-            textStyle: const TextStyle(
+            textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, 
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
@@ -994,7 +995,7 @@ class _DiscountSection extends StatelessWidget {
                   onPressed: locked ? null : onToggle,
                   style: TextButton.styleFrom(
                     minimumSize: const Size(0, 44),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                    textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700),
                   ),
                   child: Text(t.removeDiscount),
                 ),
@@ -1030,7 +1031,7 @@ class _DiscountSection extends StatelessWidget {
                           chosen.isPositive &&
                           summary.total.cents == target.cents,
                       onSelected: locked ? null : (_) => onRound(target),
-                      labelStyle: const TextStyle(
+                      labelStyle: const TextStyle(fontFamily: AppTheme.fontFamily, 
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1326,7 +1327,7 @@ class _CustomerSection extends StatelessWidget {
                     onPressed: locked ? null : onPick,
                     style: TextButton.styleFrom(
                       minimumSize: const Size(0, 44),
-                      textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                      textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w700),
                     ),
                     child: Text(t.changeWord),
                   ),
@@ -1390,7 +1391,7 @@ class _CustomerSection extends StatelessWidget {
               label: Text(t.addCustomerToInvoice),
               style: TextButton.styleFrom(
                 minimumSize: const Size(0, 44),
-                textStyle: const TextStyle(
+                textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, 
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),

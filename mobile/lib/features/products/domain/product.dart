@@ -16,6 +16,7 @@ class Product {
     this.unit = ProductUnit.piece,
     this.packSize,
     this.packPrice,
+    this.caseSize,
     this.deletable = false,
   });
 
@@ -32,6 +33,7 @@ class Product {
     isActive: json['status'] == 'active',
     packSize: (json['pack_size'] as num?)?.toInt(),
     packPrice: json['pack_price'] as String?,
+    caseSize: (json['case_size'] as num?)?.toInt(),
     deletable: json['deletable'] == true,
   );
 
@@ -49,6 +51,7 @@ class Product {
     'status': isActive ? 'active' : 'inactive',
     'pack_size': packSize,
     'pack_price': packPrice,
+    'case_size': caseSize,
   };
 
   final int id;
@@ -73,6 +76,10 @@ class Product {
   /// Wholesale carton (piece products only): [packSize] pieces for [packPrice]. Stock stays in pieces.
   final int? packSize;
   final String? packPrice;
+
+  /// Cartons in the big case (طرد) the supplier delivers, as last received; null when it never came
+  /// by the case. Only the goods screens use it: the till sells pieces and cartons.
+  final int? caseSize;
 
   /// Sent with GET /products/{id} to owners and managers: nothing refers to the product (no sale,
   /// purchase, return or adjustment), so it may be deleted for good instead of only stopped.

@@ -42,6 +42,10 @@ function reasonsOf(item) {
 
 function whatOf(item) {
   if (item.type === "payment") return `دفعة${item.payment_method ? ` · ${methodLabel(item.payment_method)}` : ""}`;
+  if (item.type === "purchase") {
+    const from = item.supplier_name ? ` من ${item.supplier_name}` : "";
+    return `بضاعة${from}${item.items_count ? ` · ${item.items_count} أصناف` : ""}`;
+  }
   return item.items_count ? `بيع · ${item.items_count} أصناف` : "بيع";
 }
 

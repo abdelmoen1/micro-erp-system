@@ -5046,6 +5046,12 @@ abstract class AppLocalizations {
   /// **'دفعة'**
   String get syncItemPayment;
 
+  /// No description provided for @syncItemPurchase.
+  ///
+  /// In ar, this message translates to:
+  /// **'بضاعة من مورد'**
+  String get syncItemPurchase;
+
   /// No description provided for @syncItemStuck.
   ///
   /// In ar, this message translates to:
@@ -5436,6 +5442,60 @@ abstract class AppLocalizations {
   /// **'الاسم'**
   String get goodsName;
 
+  /// No description provided for @goodsByCase.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتيجي بالطرد'**
+  String get goodsByCase;
+
+  /// No description provided for @goodsByCaseSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'طرد فيه كراتين، وكل كرتونة فيها قطع'**
+  String get goodsByCaseSub;
+
+  /// No description provided for @goodsCases.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطرود'**
+  String get goodsCases;
+
+  /// No description provided for @goodsCaseSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'كراتين بالطرد'**
+  String get goodsCaseSize;
+
+  /// No description provided for @goodsCartonsOutside.
+  ///
+  /// In ar, this message translates to:
+  /// **'كراتين برا الطرد'**
+  String get goodsCartonsOutside;
+
+  /// No description provided for @goodsCaseSizeRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كم كرتونة في الطرد'**
+  String get goodsCaseSizeRequired;
+
+  /// No description provided for @goodsBuyCase.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الطرد'**
+  String get goodsBuyCase;
+
+  /// No description provided for @goodsCasesValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{cases} طرد، {cartons} كرتونة، {pieces} قطعة'**
+  String goodsCasesValue(String cases, String cartons, String pieces);
+
+  /// No description provided for @purchaseCases.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طرد'**
+  String purchaseCases(String count);
+
   /// No description provided for @goodsCartons.
   ///
   /// In ar, this message translates to:
@@ -5549,6 +5609,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم'**
   String get goodsFinish;
+
+  /// No description provided for @goodsQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة على الجوال بدون إنترنت. الأصناف الجديدة جاهزة للبيع الآن، والفاتورة بتنبعت لحالها لما يرجع النت.'**
+  String get goodsQueued;
 
   /// No description provided for @suppliersTitle.
   ///

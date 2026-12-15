@@ -14,7 +14,15 @@ class BootstrapPage {
 
 /// The server's answer for one queued item (05 §4.2).
 class SyncResult {
-  const SyncResult({required this.clientTransactionId, required this.status, this.serverId, this.flags = const [], this.errorCode, this.errorMessage});
+  const SyncResult({
+    required this.clientTransactionId,
+    required this.status,
+    this.serverId,
+    this.flags = const [],
+    this.errorCode,
+    this.errorMessage,
+    this.productIds = const [],
+  });
 
   factory SyncResult.fromJson(Map<String, dynamic> json) {
     final error = json['error'] is Map<String, dynamic> ? json['error'] as Map<String, dynamic> : null;
@@ -25,6 +33,7 @@ class SyncResult {
       flags: [for (final f in json['flags'] as List<dynamic>? ?? const []) f as String],
       errorCode: error?['code'] as String?,
       errorMessage: error?['message'] as String?,
+      productIds: [for (final id in json['product_ids'] as List<dynamic>? ?? const []) (id as num?)?.toInt()],
     );
   }
 
@@ -36,6 +45,9 @@ class SyncResult {
   final List<String> flags;
   final String? errorCode;
   final String? errorMessage;
+
+  /// A delivery: the product of each line, in the order sent.
+  final List<int?> productIds;
 
   /// Held on the server for a manager (D-03, BR-10): kept on the phone as "needs review".
   bool get held => status == 'conflict' || status == 'rejected_validation';
