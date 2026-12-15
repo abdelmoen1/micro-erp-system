@@ -1361,32 +1361,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذا الزبون موقوف: لا يظهر في البيع الجديد، ودفعاته مقبولة.';
 
   @override
-  String get custStatementSend => 'إرسال الكشف على واتساب';
-
-  @override
   String get custStatementPreparing => 'جارٍ تجهيز الرابط…';
-
-  @override
-  String custStatementWhatsappText(
-    String customer,
-    String store,
-    String total,
-    String link,
-  ) {
-    return 'مرحباً $customer،\nهذا كشف حسابك من $store.\nالمبلغ المستحق: $total شيكل\nتفاصيل الفواتير: $link';
-  }
-
-  @override
-  String get custStatementHint =>
-      'يفتح واتساب على محادثة الزبون والرسالة جاهزة، وأنت من يضغط «إرسال».';
-
-  @override
-  String get custStatementNoPhone =>
-      'رقم الزبون لا يصلح لواتساب، فاختر محادثته بنفسك.';
-
-  @override
-  String get custStatementOpenFailed =>
-      'تعذّر فتح واتساب. تأكد أنه مثبت على الجوال.';
 
   @override
   String get custStatementError => 'تعذّر تجهيز رابط الكشف. حاول مرة أخرى.';
@@ -1416,9 +1391,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get custStatementSendSms => 'إرسال الكشف برسالة SMS';
-
-  @override
-  String get custStatementSendWhatsapp => 'أو أرسله على واتساب';
 
   @override
   String custStatementSmsText(

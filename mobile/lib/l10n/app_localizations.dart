@@ -2492,46 +2492,11 @@ abstract class AppLocalizations {
   /// **'هذا الزبون موقوف: لا يظهر في البيع الجديد، ودفعاته مقبولة.'**
   String get custInactiveNote;
 
-  /// No description provided for @custStatementSend.
-  ///
-  /// In ar, this message translates to:
-  /// **'إرسال الكشف على واتساب'**
-  String get custStatementSend;
-
   /// No description provided for @custStatementPreparing.
   ///
   /// In ar, this message translates to:
   /// **'جارٍ تجهيز الرابط…'**
   String get custStatementPreparing;
-
-  /// No description provided for @custStatementWhatsappText.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرحباً {customer}،\nهذا كشف حسابك من {store}.\nالمبلغ المستحق: {total} شيكل\nتفاصيل الفواتير: {link}'**
-  String custStatementWhatsappText(
-    String customer,
-    String store,
-    String total,
-    String link,
-  );
-
-  /// No description provided for @custStatementHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'يفتح واتساب على محادثة الزبون والرسالة جاهزة، وأنت من يضغط «إرسال».'**
-  String get custStatementHint;
-
-  /// No description provided for @custStatementNoPhone.
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم الزبون لا يصلح لواتساب، فاختر محادثته بنفسك.'**
-  String get custStatementNoPhone;
-
-  /// No description provided for @custStatementOpenFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر فتح واتساب. تأكد أنه مثبت على الجوال.'**
-  String get custStatementOpenFailed;
 
   /// No description provided for @custStatementError.
   ///
@@ -2586,12 +2551,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إرسال الكشف برسالة SMS'**
   String get custStatementSendSms;
-
-  /// No description provided for @custStatementSendWhatsapp.
-  ///
-  /// In ar, this message translates to:
-  /// **'أو أرسله على واتساب'**
-  String get custStatementSendWhatsapp;
 
   /// No description provided for @custStatementSmsText.
   ///

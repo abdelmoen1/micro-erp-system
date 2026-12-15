@@ -170,31 +170,29 @@ String _statementError(AppLocalizations t, ApiFailure failure) => switch (failur
   _ => failure.message ?? t.custStatementError,
 };
 
-enum _Channel { sms, whatsapp }
-
-/// «إرسال الكشف برسالة SMS» (owner's choice, 2026-12-14), with WhatsApp kept as a second way: opens
-/// the phone's messages app (or WhatsApp) with a short message, the total and the statement link
-/// typed in for the customer's number. Nothing is sent from the app: the owner presses Send. The
+/// «إرسال الكشف برسالة SMS» (owner's choice, 2026-12-14; WhatsApp removed 2026-12-15): opens the
+/// phone's messages app with a short message, the total and the statement link typed in for the
+/// customer's number. Nothing is sent from the app: the owner presses Send from their own SIM. The
 /// link is the customer's permanent one, so sending again sends the same link.
-class _StatementWhatsappButton extends ConsumerStatefulWidget {
-  const _StatementWhatsappButton({required this.customer});
+class _StatementSmsButton extends ConsumerStatefulWidget {
+  const _StatementSmsButton({required this.customer});
 
   final Customer customer;
 
   @override
-  ConsumerState<_StatementWhatsappButton> createState() => _StatementWhatsappButtonState();
+  ConsumerState<_StatementSmsButton> createState() => _StatementSmsButtonState();
 }
 
-class _StatementWhatsappButtonState extends ConsumerState<_StatementWhatsappButton> {
-  _Channel? _busy;
+class _StatementSmsButtonState extends ConsumerState<_StatementSmsButton> {
+  bool _busy = false;
   String? _problem;
 
-  Future<void> _send(_Channel channel) async {
+  Future<void> _send() async {
     final t = AppLocalizations.of(context);
     final session = ref.read(sessionProvider);
     final store = session is SignedIn ? session.user.storeName : '';
     setState(() {
-      _busy = channel;
+      _busy = true;
       _problem = null;
     });
     String? problem;
@@ -204,30 +202,21 @@ class _StatementWhatsappButtonState extends ConsumerState<_StatementWhatsappButt
       if (url == null) {
         problem = t.custStatementError;
       } else {
-        final total = plainAmount(link.totalDue);
-        final sms = channel == _Channel.sms;
-        final uri = sms
-            ? smsUri(phone: link.smsPhone, text: t.custStatementSmsText(widget.customer.name, store, total, url))
-            : whatsappUri(phone: link.whatsappPhone, text: t.custStatementWhatsappText(widget.customer.name, store, total, url));
+        final text = t.custStatementSmsText(widget.customer.name, store, plainAmount(link.totalDue), url);
         var opened = false;
         try {
-          opened = await ref.read(externalLinkLauncherProvider)(uri);
+          opened = await ref.read(externalLinkLauncherProvider)(smsUri(phone: link.smsPhone, text: text));
         } on Object {
           opened = false;
         }
-        final phone = sms ? link.smsPhone : link.whatsappPhone;
-        problem = !opened
-            ? (sms ? t.custStatementSmsFailed : t.custStatementOpenFailed)
-            : phone == null
-            ? (sms ? t.custStatementSmsNoPhone : t.custStatementNoPhone)
-            : null;
+        problem = !opened ? t.custStatementSmsFailed : (link.smsPhone == null ? t.custStatementSmsNoPhone : null);
       }
     } on ApiFailure catch (failure) {
       problem = _statementError(t, failure);
     }
     if (mounted) {
       setState(() {
-        _busy = null;
+        _busy = false;
         _problem = problem;
       });
     }
@@ -236,25 +225,21 @@ class _StatementWhatsappButtonState extends ConsumerState<_StatementWhatsappButt
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    const spinner = SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OutlinedButton.icon(
           key: const Key('customer.sms'),
-          onPressed: _busy != null ? null : () => _send(_Channel.sms),
-          icon: _busy == _Channel.sms ? spinner : const Icon(Icons.sms_outlined),
-          label: Text(_busy == _Channel.sms ? t.custStatementPreparing : t.custStatementSendSms),
+          onPressed: _busy ? null : _send,
+          icon: _busy
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.sms_outlined),
+          label: Text(_busy ? t.custStatementPreparing : t.custStatementSendSms),
         ),
-        TextButton.icon(
-          key: const Key('customer.whatsapp'),
-          onPressed: _busy != null ? null : () => _send(_Channel.whatsapp),
-          icon: _busy == _Channel.whatsapp ? spinner : const Icon(Icons.chat_outlined, size: 18),
-          label: Text(_busy == _Channel.whatsapp ? t.custStatementPreparing : t.custStatementSendWhatsapp),
-        ),
+        const SizedBox(height: 4),
         Text(
           _problem ?? t.custStatementSmsHint,
-          key: const Key('customer.whatsappNote'),
+          key: const Key('customer.smsNote'),
           style: TextStyle(fontSize: 12, color: _problem == null ? HisbahColors.inkMuted : StatusTone.error.fg),
         ),
       ],
@@ -329,10 +314,10 @@ class _BalanceCard extends ConsumerWidget {
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(HisbahSize.button)),
               child: Text(t.custRecordPayment),
             ),
-            // A guest's sample customers may carry real people's numbers: no WhatsApp there.
+            // A guest's sample customers may carry real people's numbers: no SMS button there.
             if (summary.remaining.isPositive && !isGuest(ref)) ...[
               const SizedBox(height: 8),
-              _StatementWhatsappButton(customer: customer),
+              _StatementSmsButton(customer: customer),
             ],
             if (canRecordOld) ...[
               const SizedBox(height: 8),

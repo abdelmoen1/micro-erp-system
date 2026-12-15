@@ -13,34 +13,21 @@ import '../support/fake_api.dart';
 
 const _link = 'https://hisbah-web.vercel.app/s/AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdefg';
 
-FakeResponse _linkOk({String? phone = '970599123456', String total = '1245.50', String? smsPhone = '0599123456'}) => FakeResponse(200, {
+FakeResponse _linkOk({String total = '1245.50', String? smsPhone = '0599123456'}) => FakeResponse(200, {
   'data': {
     'active': true,
     'url': _link,
     'issued_at': '2026-11-30T08:00:00.000000Z',
     'total_due': total,
-    'whatsapp_phone': phone,
     'sms_phone': smsPhone,
   },
 });
 
-/// «إرسال الكشف على واتساب»: the customer's statement link in a WhatsApp chat with the customer,
-/// typed in and never sent by the app; owners and managers renew or stop the link.
+/// «إرسال الكشف برسالة SMS» (the only way since 2026-12-15, no WhatsApp): the customer's statement
+/// link typed into an SMS to the customer and never sent by the app; owners and managers renew or
+/// stop the link.
 void main() {
-  group('the wa.me link', () {
-    test('opens the customer\'s own chat with the message typed in', () {
-      final uri = whatsappUri(phone: '970599123456', text: 'مرحباً أبو محمد،\nالمبلغ: 12.00 شيكل\n$_link');
-      expect(uri.scheme, 'https');
-      expect(uri.host, 'wa.me');
-      expect(uri.path, '/970599123456');
-      expect(uri.queryParameters['text'], 'مرحباً أبو محمد،\nالمبلغ: 12.00 شيكل\n$_link');
-    });
-
-    test('without a usable number WhatsApp asks which chat', () {
-      final uri = whatsappUri(phone: null, text: 'x');
-      expect(uri.toString(), 'https://wa.me/?text=x');
-    });
-
+  group('the sms: link', () {
     test('the sms: link types the text in for the customer\'s number', () {
       final uri = smsUri(phone: '0599123456', text: 'مرحباً، المستحق 12.00 شيكل: $_link');
       expect(uri.scheme, 'sms');
@@ -119,25 +106,19 @@ void main() {
       api.on('GET /payments', const FakeResponse(200, {'data': []}));
     });
 
-    testWidgets('the button opens WhatsApp on the customer\'s chat with the name, total and link', (tester) async {
+    testWidgets('only an SMS button: no WhatsApp anywhere on the customer page', (tester) async {
       api.on('POST /customers/4/statement-link', _linkOk());
       await pumpApp(tester, role: 'employee');
       await openCustomer(tester);
 
-      await tap(tester, find.byKey(const Key('customer.whatsapp')));
+      expect(find.byKey(const Key('customer.whatsapp')), findsNothing);
+      expect(find.textContaining('واتساب'), findsNothing);
+      await tap(tester, find.byKey(const Key('customer.sms')));
 
-      // The link is asked for without renewing it, so the customer keeps the same link.
-      expect(api.requestsTo('POST /customers/4/statement-link').single.data, isEmpty);
-      final uri = opened.single;
-      expect(uri.host, 'wa.me');
-      expect(uri.path, '/970599123456');
-      expect(
-        uri.queryParameters['text'],
-        'مرحباً أبو محمد،\nهذا كشف حسابك من Demo Shop.\nالمبلغ المستحق: 1,245.50 شيكل\nتفاصيل الفواتير: $_link',
-      );
+      expect(opened.single.scheme, 'sms');
       // Nothing else was sent: no message API, no payment.
       expect(api.requests.where((r) => r.method != 'GET' && r.path != '/customers/4/statement-link'), isEmpty);
-      expect(find.byKey(const Key('customer.whatsappNote')), findsOneWidget);
+      expect(find.byKey(const Key('customer.smsNote')), findsOneWidget);
     });
 
     testWidgets('SMS is the main button: the messages app opens for the customer with the short text', (tester) async {
@@ -178,29 +159,15 @@ void main() {
       expect(find.text('تعذّر فتح تطبيق الرسائل على هذا الجوال.'), findsOneWidget);
     });
 
-    testWidgets('a number WhatsApp cannot use, or no WhatsApp, says what to do', (tester) async {
-      api.on('POST /customers/4/statement-link', _linkOk(phone: null));
-      await pumpApp(tester);
-      await openCustomer(tester);
-
-      await tap(tester, find.byKey(const Key('customer.whatsapp')));
-      expect(opened.single.toString(), startsWith('https://wa.me/?text='));
-      expect(find.text('رقم الزبون لا يصلح لواتساب، فاختر محادثته بنفسك.'), findsOneWidget);
-
-      launches = false;
-      await tap(tester, find.byKey(const Key('customer.whatsapp')));
-      expect(find.text('تعذّر فتح واتساب. تأكد أنه مثبت على الجوال.'), findsOneWidget);
-    });
-
     testWidgets('a server refusal is shown and nothing opens', (tester) async {
       api.on('POST /customers/4/statement-link', const FakeResponse(500, {'message': 'x', 'code': 'SERVER_ERROR'}));
       await pumpApp(tester);
       await openCustomer(tester);
 
-      await tap(tester, find.byKey(const Key('customer.whatsapp')));
+      await tap(tester, find.byKey(const Key('customer.sms')));
       expect(opened, isEmpty);
-      expect(find.byKey(const Key('customer.whatsappNote')), findsOneWidget);
-      expect(find.text('يفتح واتساب على محادثة الزبون والرسالة جاهزة، وأنت من يضغط «إرسال».'), findsNothing);
+      expect(find.byKey(const Key('customer.smsNote')), findsOneWidget);
+      expect(find.textContaining('يفتح تطبيق الرسائل'), findsNothing);
     });
 
     testWidgets('no debt, no button', (tester) async {
@@ -210,14 +177,14 @@ void main() {
       api.on('GET /debts', const FakeResponse(200, {'data': []}));
       await pumpApp(tester);
       await openCustomer(tester);
-      expect(find.byKey(const Key('customer.whatsapp')), findsNothing);
+      expect(find.byKey(const Key('customer.sms')), findsNothing);
     });
 
     testWidgets('the owner renews or stops the link after a confirmation; an employee cannot', (tester) async {
       api.on('POST /customers/4/statement-link', _linkOk());
       api.on('DELETE /customers/4/statement-link', const FakeResponse(200, {
         'message': 'تم إيقاف رابط كشف الحساب.',
-        'data': {'active': false, 'url': null, 'issued_at': null, 'total_due': '1245.50', 'whatsapp_phone': '970599123456'},
+        'data': {'active': false, 'url': null, 'issued_at': null, 'total_due': '1245.50', 'sms_phone': '0599123456'},
       }));
       await pumpApp(tester);
       await openCustomer(tester);
@@ -239,21 +206,21 @@ void main() {
       await tap(tester, find.byKey(const Key('customer.statementConfirm')));
       expect(api.requestsTo('DELETE /customers/4/statement-link'), hasLength(1));
       expect(find.text('أُوقف رابط الكشف.'), findsOneWidget);
-      expect(opened, isEmpty, reason: 'managing the link never opens WhatsApp');
+      expect(opened, isEmpty, reason: 'managing the link never opens the messages app');
     });
 
-    testWidgets('a guest\'s sample shop has no WhatsApp button and no link menu', (tester) async {
+    testWidgets('a guest\'s sample shop has no SMS button and no link menu', (tester) async {
       await pumpApp(tester, guest: true);
       await openCustomer(tester);
       expect(find.byKey(const Key('customer.pay')), findsOneWidget);
-      expect(find.byKey(const Key('customer.whatsapp')), findsNothing);
+      expect(find.byKey(const Key('customer.sms')), findsNothing);
       expect(find.byKey(const Key('customer.statementMenu')), findsNothing);
     });
 
     testWidgets('an employee sends but does not see the link menu', (tester) async {
       await pumpApp(tester, role: 'employee');
       await openCustomer(tester);
-      expect(find.byKey(const Key('customer.whatsapp')), findsOneWidget);
+      expect(find.byKey(const Key('customer.sms')), findsOneWidget);
       expect(find.byKey(const Key('customer.statementMenu')), findsNothing);
     });
   });

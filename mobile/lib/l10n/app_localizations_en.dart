@@ -1370,32 +1370,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This customer is inactive: hidden from new sales, payments are still accepted.';
 
   @override
-  String get custStatementSend => 'Send statement on WhatsApp';
-
-  @override
   String get custStatementPreparing => 'Preparing the link…';
-
-  @override
-  String custStatementWhatsappText(
-    String customer,
-    String store,
-    String total,
-    String link,
-  ) {
-    return 'Hello $customer,\nhere is your statement from $store.\nAmount due: $total ILS\nInvoice details: $link';
-  }
-
-  @override
-  String get custStatementHint =>
-      'Opens WhatsApp on the customer\'s chat with the message ready; you press Send.';
-
-  @override
-  String get custStatementNoPhone =>
-      'The customer\'s number does not work with WhatsApp; pick their chat yourself.';
-
-  @override
-  String get custStatementOpenFailed =>
-      'Couldn\'t open WhatsApp. Make sure it is installed.';
 
   @override
   String get custStatementError =>
@@ -1427,9 +1402,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get custStatementSendSms => 'Send the statement by SMS';
-
-  @override
-  String get custStatementSendWhatsapp => 'or send it on WhatsApp';
 
   @override
   String custStatementSmsText(
