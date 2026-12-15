@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\CustomerDebtController;
 use App\Http\Controllers\Api\CustomerStatementLinkController;
+use App\Http\Controllers\Api\PublicPlanController;
 use App\Http\Controllers\Api\PublicStatementController;
 use App\Http\Controllers\Api\DebtController;
 use App\Http\Controllers\Api\PaymentController;
@@ -59,6 +60,8 @@ Route::get('/account-deletion/{reference}', [AccountDeletionController::class, '
 // A customer's debt statement from the shop's WhatsApp link (the website's /s/{token} page). No
 // sign-in: the long random token is the key (StatementLinkService). Throttled against guessing.
 Route::get('/public/statements/{token}', PublicStatementController::class)->where('token', '[A-Za-z0-9]{1,64}')->middleware('throttle:30,1');
+// The landing page's price list: the plans the platform admin has priced and turned on.
+Route::get('/public/plans', PublicPlanController::class)->middleware('throttle:60,1');
 
 // Online payment notifications. Unauthenticated: the provider adapter verifies the signature.
 // No provider is enabled yet, so this answers 404 (config/payments.php).

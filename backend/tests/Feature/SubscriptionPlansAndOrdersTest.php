@@ -106,6 +106,27 @@ class SubscriptionPlansAndOrdersTest extends TestCase
             ->assertJsonPath('meta.online_providers', []);
     }
 
+    public function test_the_website_lists_only_priced_active_plans_without_signing_in(): void
+    {
+        $this->getJson('/api/v1/public/plans')->assertOk()->assertJsonCount(0, 'data')
+            ->assertJsonPath('meta.trial_days', 7);
+
+        $this->pricedPlan('annual', '450.00', ['limits' => ['max_employees' => 5]]);
+        $this->pricedPlan('monthly', '50.00', ['limits' => ['max_employees' => 2]]);
+        // Priced but switched off by the admin: not listed.
+        $this->pricedPlan('semiannual', '250.00')->forceFill(['is_active' => false])->save();
+
+        $this->getJson('/api/v1/public/plans')->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.code', 'monthly')
+            ->assertJsonPath('data.0.price', '50.00')
+            ->assertJsonPath('data.0.limits.max_employees', 2)
+            ->assertJsonPath('data.1.code', 'annual')
+            ->assertJsonPath('data.1.duration_months', 12)
+            ->assertJsonMissingPath('meta.online_providers')
+            ->assertHeader('Cache-Control', 'max-age=300, public');
+    }
+
     public function test_whatsapp_request_creates_a_pending_order_and_never_activates(): void
     {
         config(['hisbah.whatsapp_business_number' => '970599000111']);
