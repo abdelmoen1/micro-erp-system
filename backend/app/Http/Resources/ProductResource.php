@@ -18,6 +18,8 @@ class ProductResource extends JsonResource
             'catalog_product_id' => $this->catalog_product_id,
             'name' => $this->name,
             'barcode' => $this->barcode,
+            // Extra barcodes (other flavours sold as this product); only where the list was loaded.
+            'barcodes' => $this->whenLoaded('barcodes', fn() => $this->barcodes->pluck('barcode')->values()),
             'unit' => $this->unit,
             'selling_price' => Money::of($this->selling_price),
             'cost_price' => $this->cost_price === null ? null : Money::of($this->cost_price),

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Product;
+use App\Rules\BarcodeAvailable;
 use App\Support\Barcode;
 use App\Support\Money;
 use App\Support\Pack;
@@ -41,6 +42,8 @@ class UpdateProductRequest extends FormRequest
                 Rule::unique('products', 'barcode')
                     ->where(fn($query) => $query->where('store_id', $this->user()->store_id))
                     ->ignore($this->route('product')->id),
+                // Its own extra barcode may become the main one (the extra row then goes).
+                new BarcodeAvailable($this->user()->store_id, $this->route('product')->id, products: false),
             ],
             'unit' => ['sometimes', Rule::in(Quantity::UNITS)],
             'selling_price' => ['sometimes', 'required', ...Money::inputRules()],

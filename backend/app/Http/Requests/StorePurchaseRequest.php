@@ -133,7 +133,7 @@ class StorePurchaseRequest extends FormRequest
 
         return match (true) {
             !empty($line['product_id']) => $query->find($line['product_id']),
-            !blank($barcode) => $query->where('barcode', $barcode)->first(),
+            !blank($barcode) => $query->whereBarcode($barcode)->first(),
             default => null,
         };
     }

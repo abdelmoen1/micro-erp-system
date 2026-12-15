@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProductBarcodeController;
 use App\Http\Controllers\Api\GuestController;
 use App\Http\Controllers\Api\PurchaseController;
 use App\Http\Controllers\Api\StockAdjustmentController;
@@ -161,6 +162,9 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     // Permanent delete only for a product with no history (else 409 PRODUCT_IN_USE: archive it).
     Route::delete('products/{product}', [ProductController::class, 'destroy']);
     Route::get('products/{product}/movements', [ProductController::class, 'movements']);
+    // Extra barcodes: other flavours or colours sold as the same product.
+    Route::post('products/{product}/barcodes', [ProductBarcodeController::class, 'store']);
+    Route::delete('products/{product}/barcodes/{barcode}', [ProductBarcodeController::class, 'destroy']);
 
     // Stock adjustments (US-0402): idempotent like the financial writes (05 §2).
     Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->middleware('idempotent');

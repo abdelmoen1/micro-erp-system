@@ -5258,4 +5258,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get supplierAccount => 'الحساب';
+
+  @override
+  String get flavourChoiceTitle => 'باركود جديد';
+
+  @override
+  String get flavourChoiceNew => 'صنف جديد';
+
+  @override
+  String get flavourChoiceNewBody => 'استلام بضاعة: الاسم والسعر والكمية';
+
+  @override
+  String get flavourChoiceAttach => 'طعم أو شكل تاني لصنف موجود';
+
+  @override
+  String get flavourChoiceAttachBody =>
+      'بينطق بنفس الاسم والسعر ومن نفس المخزون';
+
+  @override
+  String get flavourPickTitle => 'هذا الباركود طعم من أي صنف؟';
+
+  @override
+  String flavourAttached(String name) {
+    return 'صار هذا الباركود يُسجَّل «$name»';
+  }
+
+  @override
+  String get flavourNeedsInternet =>
+      'ربط الباركود بصنف بيحتاج إنترنت. جرّب لما يرجع النت.';
+
+  @override
+  String get flavourFailed => 'ما قدرنا نربط الباركود. حاول مرة تانية.';
+
+  @override
+  String get barcodesTitle => 'أطعم وأشكال بنفس الصنف';
+
+  @override
+  String get barcodesEmpty =>
+      'إذا للصنف أكتر من طعم وكل طعم إله باركود، أضف باركوداتها هون: بتنطق كلها كهذا الصنف.';
+
+  @override
+  String get barcodesAdd => 'إضافة طعم بالكاميرا';
+
+  @override
+  String get barcodesRemove => 'حذف الباركود';
+
+  @override
+  String barcodesRemoveTitle(String code) {
+    return 'حذف الباركود $code؟';
+  }
+
+  @override
+  String get barcodesRemoveBody =>
+      'بعدها ما رح ينطق هذا الباركود على الصنف. المبيعات والفواتير القديمة ما بتتغير.';
+
+  @override
+  String get goodsAttachFlavour => 'هذا طعم تاني لصنف موجود؟';
 }

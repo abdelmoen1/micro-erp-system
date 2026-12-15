@@ -67,6 +67,24 @@ GET {{base}}/products/catalog-lookup?barcode=6291041500213
 Authorization: Bearer {{token}}
 Accept: application/json
 
+### 3c. Extra barcodes (flavours) — 201 { "message", "product": { …product, "barcodes": [...] } }
+# Another flavour or colour sold as the same product (one price, one stock, one invoice line).
+# Owner / Manager. lookup, catalog-lookup, search, purchases (by barcode) and the sync feed all
+# match an extra barcode; product responses carry "barcodes" where the list is loaded
+# (index, show, store, update, lookup, low-stock, sync bootstrap).
+# 422 errors.barcode names the product when the barcode is already used in the store.
+POST {{base}}/products/1/barcodes
+Authorization: Bearer {{token}}
+Accept: application/json
+Content-Type: application/json
+
+{ "barcode": "5053990101597" }
+
+### 3d. Remove an extra barcode — 200 { "message", "product" }; 404 when the product has no such extra barcode
+DELETE {{base}}/products/1/barcodes/5053990101597
+Authorization: Bearer {{token}}
+Accept: application/json
+
 ### 4. Show — 200 { "data": { …product } }
 GET {{base}}/products/1
 Authorization: Bearer {{token}}

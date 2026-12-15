@@ -52,6 +52,7 @@ class SyncController extends Controller
         if ($filters['entity'] === 'products') {
             $rows = Product::query()
                 ->forStore($user->store_id)
+                ->with('barcodes')
                 ->when($since, fn($q) => $q->where('updated_at', '>=', $since))
                 ->where('id', '>', $afterId)
                 ->orderBy('id')

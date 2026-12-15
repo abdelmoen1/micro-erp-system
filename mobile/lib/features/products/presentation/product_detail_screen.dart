@@ -17,6 +17,7 @@ import '../../sale/presentation/sale_widgets.dart';
 import '../data/product_repository.dart';
 import '../domain/product.dart';
 import 'add_product_flow.dart' show PackSection, productFormErrors;
+import 'extra_barcodes.dart' show ProductBarcodesCard;
 
 /// The product and its stock ledger, loaded together so the balance and the movements agree.
 final productDetailProvider = FutureProvider.autoDispose.family<(Product, List<StockMove>), int>((ref, id) async {
@@ -171,6 +172,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     )
                   else
                     Text(t.prodViewOnly, style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted)),
+                  // A weighed item has no barcode, so no flavours either.
+                  if (!p.isWeighed && (p.barcodes.isNotEmpty || (manager && p.isActive))) ...[
+                    const SizedBox(height: 12),
+                    ProductBarcodesCard(product: p, canEdit: manager && p.isActive, onChanged: _refresh),
+                  ],
                   const SizedBox(height: 18),
                   GroupLabel(t.prodMovements),
                   const SizedBox(height: 8),

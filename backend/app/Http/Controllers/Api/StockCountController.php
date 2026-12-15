@@ -105,7 +105,7 @@ class StockCountController extends Controller
             ->where(fn($q) => $q->where('status', Product::STATUS_ACTIVE)->orWhereIn('id', clone $counted))
             ->when($filters['search'] ?? null, function ($query, string $search) {
                 $query->where(fn($q) => $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('barcode', Barcode::normalize($search) ?? $search));
+                    ->orWhereBarcode(Barcode::normalize($search) ?? $search));
             })
             ->when(($filters['status'] ?? null) === 'pending', fn($q) => $q->whereNotIn('id', clone $counted))
             ->when(($filters['status'] ?? null) === 'counted', fn($q) => $q->whereIn('id', clone $counted))

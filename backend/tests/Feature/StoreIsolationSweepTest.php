@@ -121,6 +121,8 @@ class StoreIsolationSweepTest extends TestCase
             'paymentGroupId' => $group,
             'user' => $theirStaff->id,
             'product' => $this->makeProduct($theirs)->id,
+            // Another store's flavour barcode (DELETE products/{product}/barcodes/{barcode}).
+            'barcode' => $theirProduct->barcodes()->create(['store_id' => $theirs->id, 'barcode' => '5053990101597'])->barcode,
             'supplier' => $theirSupplier->id,
             'purchaseInvoice' => $theirSupplier->invoices()->create(['store_id' => $theirs->id, 'total' => '10.00'])->id,
             'conflict' => SyncConflict::create([

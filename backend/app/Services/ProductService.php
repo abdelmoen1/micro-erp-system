@@ -139,12 +139,46 @@ class ProductService
         return $this->guardDuplicate(fn() => DB::transaction(function () use ($user, $product, $data) {
             if (array_key_exists('barcode', $data) && $data['barcode'] !== $product->barcode) {
                 $data['catalog_product_id'] = $this->catalogFor($data['barcode'], $data + $product->only('name', 'unit'), $user)?->id;
+                // One of its extra barcodes became the main one: it is not kept twice.
+                $product->barcodes()->where('barcode', $data['barcode'])->delete();
             }
 
             $product->update($data);
 
             return $product;
         }));
+    }
+
+    /**
+     * Another flavour or colour of [product]: scanning [barcode] finds this product from now on.
+     * [barcode] is normalized and checked free in the store (App\Rules\BarcodeAvailable). The
+     * product's updated_at moves, so phones pick the new barcode up on their next sync.
+     */
+    public function addBarcode(User $actor, Product $product, string $barcode): Product
+    {
+        try {
+            DB::transaction(function () use ($actor, $product, $barcode) {
+                $product->barcodes()->create(['store_id' => $product->store_id, 'barcode' => $barcode]);
+                $product->touch();
+                $this->audit->record('product.barcode_added', $product, ['barcode' => $barcode], $actor);
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['barcode' => [self::DUPLICATE_BARCODE]]);
+        }
+
+        return $product->load('barcodes');
+    }
+
+    /** Drops one extra barcode; past sales and deliveries keep the product, nothing else changes. */
+    public function removeBarcode(User $actor, Product $product, string $barcode): Product
+    {
+        DB::transaction(function () use ($actor, $product, $barcode) {
+            $product->barcodes()->where('barcode', $barcode)->firstOrFail()->delete();
+            $product->touch();
+            $this->audit->record('product.barcode_removed', $product, ['barcode' => $barcode], $actor);
+        });
+
+        return $product->load('barcodes');
     }
 
     /**

@@ -396,6 +396,30 @@ void main() {
       expect(find.textContaining('كرتونة 24 قطعة'), findsOneWidget);
     });
 
+    testWidgets('the flavours sold as the product: an owner removes one; staff only see them', (tester) async {
+      final flavoured = {...water, 'barcodes': ['5053990101597']};
+      api.on('GET /products/12', FakeResponse(200, {'data': flavoured}));
+      api.on('DELETE /products/12/barcodes/5053990101597', FakeResponse(200, {'message': 'ok', 'product': {...water, 'barcodes': <String>[]}}));
+      await openWater(tester);
+
+      await tap(tester, find.byKey(const Key('product.barcodes')));
+      expect(find.byKey(const Key('product.barcode.add')), findsOneWidget);
+      await tap(tester, find.byKey(const Key('product.barcode.remove.5053990101597')));
+      await tap(tester, find.byKey(const Key('confirm.ok')));
+
+      expect(api.requestsTo('DELETE /products/12/barcodes/5053990101597'), hasLength(1));
+      expect(find.byKey(const Key('product.barcode.remove.5053990101597')), findsNothing);
+    });
+
+    testWidgets('an employee sees the flavours but cannot change them', (tester) async {
+      api.on('GET /products/12', FakeResponse(200, {'data': {...water, 'barcodes': ['5053990101597']}}));
+      await openWater(tester, role: 'employee');
+
+      await tap(tester, find.byKey(const Key('product.barcodes')));
+      expect(find.byKey(const Key('product.barcode.add')), findsNothing);
+      expect(find.byKey(const Key('product.barcode.remove.5053990101597')), findsNothing);
+    });
+
     testWidgets('a shelf count sends the difference with its reason, once', (tester) async {
       await openWater(tester);
       await tap(tester, find.byKey(const Key('product.adjust')));

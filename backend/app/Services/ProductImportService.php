@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\ApiException;
 use App\Http\Requests\ProductMessages;
 use App\Models\Product;
+use App\Models\ProductBarcode;
 use App\Models\User;
 use App\Support\Barcode;
 use App\Support\Money;
@@ -129,10 +130,17 @@ class ProductImportService
     {
         $errors = [];
         $seen = [];
+        $codes = array_values(array_filter(array_map(fn($row) => $row['data']['barcode'] ?? null, $rows)));
         $existing = Product::query()
             ->forStore($actor->store_id)
-            ->whereIn('barcode', array_filter(array_map(fn($row) => $row['data']['barcode'] ?? null, $rows)))
-            ->pluck('name', 'barcode');
+            ->whereIn('barcode', $codes)
+            ->pluck('name', 'barcode')
+            // An extra barcode (another flavour of a product) is taken too.
+            ->union(ProductBarcode::query()
+                ->join('products', 'products.id', '=', 'product_barcodes.product_id')
+                ->where('product_barcodes.store_id', $actor->store_id)
+                ->whereIn('product_barcodes.barcode', $codes)
+                ->pluck('products.name', 'product_barcodes.barcode'));
 
         foreach ($rows as $row) {
             $data = $row['data'];

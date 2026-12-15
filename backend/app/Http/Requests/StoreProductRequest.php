@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\CatalogProduct;
 use App\Models\Product;
+use App\Rules\BarcodeAvailable;
 use App\Support\Barcode;
 use App\Support\Money;
 use App\Support\Pack;
@@ -48,6 +49,7 @@ class StoreProductRequest extends FormRequest
                 'string',
                 'max:64',
                 Rule::unique('products', 'barcode')->where(fn($query) => $query->where('store_id', $this->user()->store_id)),
+                new BarcodeAvailable($this->user()->store_id, products: false),
             ],
             'unit' => ['sometimes', Rule::in(Quantity::UNITS)],
             'selling_price' => ['required', ...Money::inputRules()],

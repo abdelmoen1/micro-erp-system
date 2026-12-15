@@ -13,6 +13,7 @@ import '../../more/presentation/more_widgets.dart' show pushScreen;
 import '../../products/domain/product.dart';
 import '../../products/domain/product_code_payload.dart';
 import '../../products/presentation/add_product_flow.dart' show confirmDiscard;
+import '../../products/presentation/extra_barcodes.dart' show attachAsFlavour;
 import '../../sale/presentation/sale_widgets.dart';
 import '../../scanner/presentation/scanner_screen.dart';
 import '../../sync/application/sync_engine.dart';
@@ -134,14 +135,24 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
       setState(() => _checking = false);
     }
 
+    // An unknown code may be another flavour of a product the shop has: linked, it opens again as
+    // that product (its stock, prices and carton).
+    var linked = false;
     final line = await navigator.push<GoodsLine>(
       MaterialPageRoute(
-        builder: (_) => GoodsItemScreen(
+        builder: (itemContext) => GoodsItemScreen(
           seed: GoodsItemSeed(product: product, barcode: barcode, name: catalogName ?? code?.name),
+          onAttachFlavour: product != null || barcode == null
+              ? null
+              : () async => linked = await attachAsFlavour(itemContext, ref, barcode) != null,
         ),
       ),
     );
-    if (line == null || !mounted) return;
+    if (!mounted) return;
+    if (line == null) {
+      if (linked) await _addCode(code);
+      return;
+    }
     setState(() => _addLine(line, buy: _lastCost(line, product), carton: _lastCarton(line, product)));
   }
 

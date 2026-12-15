@@ -21,12 +21,16 @@ class GoodsItemSeed {
 /// One item of the delivery, on its own page after the camera closes: carton or weight, how many,
 /// and the selling price. Pops the finished [GoodsLine].
 class GoodsItemScreen extends StatefulWidget {
-  const GoodsItemScreen({super.key, this.seed = const GoodsItemSeed(), this.line});
+  const GoodsItemScreen({super.key, this.seed = const GoodsItemSeed(), this.line, this.onAttachFlavour});
 
   final GoodsItemSeed seed;
 
   /// The line being edited, when it was tapped in the list.
   final GoodsLine? line;
+
+  /// An unknown scanned code: «طعم تاني لصنف موجود؟» links it to a product the shop has. True when
+  /// it was linked; the page then closes with no line and the delivery opens the code again.
+  final Future<bool> Function()? onAttachFlavour;
 
   @override
   State<GoodsItemScreen> createState() => _GoodsItemScreenState();
@@ -74,6 +78,11 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
 
   /// A known product keeps its unit, and anything with a barcode is sold by the carton.
   bool get _kindLocked => _known || _scanned != null || (widget.line?.barcode != null);
+
+  Future<void> _attachFlavour() async {
+    final linked = await widget.onAttachFlavour!();
+    if (linked && mounted) Navigator.of(context).pop();
+  }
 
   @override
   void dispose() {
@@ -215,6 +224,16 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
                         ],
                       ),
                     ),
+                    if (!_known && widget.onAttachFlavour != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const Key('goodsItem.flavour'),
+                          onPressed: _attachFlavour,
+                          icon: const Icon(Icons.layers_outlined),
+                          label: Text(t.goodsAttachFlavour),
+                        ),
+                      ),
                     const SizedBox(height: 14),
                   ],
                   if (!_kindLocked) ...[

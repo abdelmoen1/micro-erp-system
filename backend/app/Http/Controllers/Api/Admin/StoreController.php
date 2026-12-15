@@ -108,7 +108,7 @@ class StoreController extends Controller
             ->when($status !== 'all', fn($query) => $query->where('status', $status))
             ->when($filters['search'] ?? null, function ($query, string $search) {
                 $query->where(fn($q) => $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('barcode', Barcode::normalize($search) ?? $search));
+                    ->orWhereBarcode(Barcode::normalize($search) ?? $search));
             })
             ->orderBy('name')
             ->orderBy('id')
