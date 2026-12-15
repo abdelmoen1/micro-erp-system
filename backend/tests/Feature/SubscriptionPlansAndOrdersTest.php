@@ -109,7 +109,7 @@ class SubscriptionPlansAndOrdersTest extends TestCase
     public function test_the_website_lists_only_priced_active_plans_without_signing_in(): void
     {
         $this->getJson('/api/v1/public/plans')->assertOk()->assertJsonCount(0, 'data')
-            ->assertJsonPath('meta.trial_days', 7);
+            ->assertJsonPath('meta.trial_days', 30);
 
         $this->pricedPlan('annual', '450.00', ['limits' => ['max_employees' => 5]]);
         $this->pricedPlan('monthly', '50.00', ['limits' => ['max_employees' => 2]]);
