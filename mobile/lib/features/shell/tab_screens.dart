@@ -133,6 +133,7 @@ class TabHeader extends ConsumerWidget {
         : sync.pending > 0
         ? (t.syncPending(sync.pending), Icons.schedule_rounded)
         : (sync.available ? t.syncSynced : t.online, Icons.check_rounded);
+    final quiet = online && !sync.syncing && sync.pending == 0 && sync.review == 0;
 
     return Row(
       children: [
@@ -152,6 +153,32 @@ class TabHeader extends ConsumerWidget {
         const SizedBox(width: 4),
         const AlertsBell(),
         const SizedBox(width: 4),
+        // All is well: a quiet tick, no words (Krug: no noise when there is nothing to say). The
+        // labelled pill comes back the moment there is something to know: offline, waiting, syncing.
+        if (quiet)
+          Semantics(
+            button: sync.available,
+            label: label,
+            excludeSemantics: true,
+            child: InkWell(
+              key: const Key('header.connection.ok'),
+              onTap: sync.available ? () => openSyncScreen(context) : null,
+              customBorder: const CircleBorder(),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Center(
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(color: HisbahColors.primaryTint, shape: BoxShape.circle),
+                    child: const Icon(Icons.check_rounded, size: 16, color: HisbahColors.primary),
+                  ),
+                ),
+              ),
+            ),
+          )
+        else
         // Shrinks before the title does on a narrow phone; the label ellipsizes.
         Flexible(
           child: Semantics(
@@ -334,6 +361,27 @@ class _MoreTab extends ConsumerWidget {
         // What the web back office offers, by role: the owner runs the store and its staff,
         // owners and managers watch the stock, everyone sees the sales and their own account.
         // After the trial only the free debt notebook is open: the shop's other sections wait.
+        // Sales first: the history and returns are what a shop opens most (serial position).
+        if (!user.notebookOnly)
+        _MoreSection(
+          title: t.moreSectionSales,
+          tiles: [
+            MoreTile(
+              key: const Key('more.sales'),
+              icon: Icons.receipt_long_outlined,
+              title: t.moreSalesHistory,
+              subtitle: t.moreSalesHistorySub,
+              onTap: () => pushScreen<void>(context, const SalesHistoryScreen()),
+            ),
+            MoreTile(
+              key: const Key('more.returns'),
+              icon: Icons.assignment_return_outlined,
+              title: t.returnsTitle,
+              subtitle: user.canOverride ? t.returnsSub : t.returnsSales,
+              onTap: () => pushScreen<void>(context, const ReturnsScreen()),
+            ),
+          ],
+        ),
         if (user.role == UserRole.owner && !user.notebookOnly)
           _MoreSection(
             title: t.moreSectionStore,
@@ -383,26 +431,6 @@ class _MoreTab extends ConsumerWidget {
                 subtitle: t.moreNegativeSub,
                 onTap: () => pushScreen<void>(context, const NegativeStockScreen()),
               ),
-          ],
-        ),
-        if (!user.notebookOnly)
-        _MoreSection(
-          title: t.moreSectionSales,
-          tiles: [
-            MoreTile(
-              key: const Key('more.sales'),
-              icon: Icons.receipt_long_outlined,
-              title: t.moreSalesHistory,
-              subtitle: t.moreSalesHistorySub,
-              onTap: () => pushScreen<void>(context, const SalesHistoryScreen()),
-            ),
-            MoreTile(
-              key: const Key('more.returns'),
-              icon: Icons.assignment_return_outlined,
-              title: t.returnsTitle,
-              subtitle: user.canOverride ? t.returnsSub : t.returnsSales,
-              onTap: () => pushScreen<void>(context, const ReturnsScreen()),
-            ),
           ],
         ),
         if (user.canOverride && !user.notebookOnly)
@@ -467,14 +495,12 @@ class _MoreTab extends ConsumerWidget {
                 key: const Key('more.password'),
                 icon: Icons.lock_reset_rounded,
                 title: t.morePassword,
-                subtitle: t.morePasswordSub,
                 onTap: () => pushScreen<void>(context, const ChangePasswordScreen()),
               ),
               MoreTile(
                 key: const Key('more.web'),
                 icon: Icons.open_in_browser_rounded,
                 title: t.moreWeb,
-                subtitle: t.moreWebSub,
                 // The browser keeps its own session: signed in it stays, otherwise it asks to sign in.
                 onTap: () => ref.read(externalLinkLauncherProvider)(Uri.parse('${Env.webBaseUrl}/dashboard')),
               ),
@@ -482,14 +508,12 @@ class _MoreTab extends ConsumerWidget {
                 key: const Key('more.guide'),
                 icon: Icons.school_outlined,
                 title: t.guideTitle,
-                subtitle: t.moreGuideSubAll,
                 onTap: () => openUsageGuide(context),
               ),
               MoreTile(
                 key: const Key('more.support'),
                 icon: Icons.support_agent_rounded,
                 title: t.moreSupport,
-                subtitle: t.moreSupportSub,
                 onTap: () => pushScreen<void>(context, const SupportScreen()),
               ),
               if (Env.privacyPolicyUrl.isNotEmpty)
@@ -497,7 +521,6 @@ class _MoreTab extends ConsumerWidget {
                   key: const Key('more.privacy'),
                   icon: Icons.privacy_tip_outlined,
                   title: t.morePrivacy,
-                  subtitle: t.morePrivacySub,
                   onTap: () => ref.read(externalLinkLauncherProvider)(Uri.parse(Env.privacyPolicyUrl)),
                 ),
               // Google Play: account deletion inside the app (Settings → Account → Delete account).

@@ -1541,7 +1541,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeCash.
   ///
   /// In ar, this message translates to:
-  /// **'كاش كامل'**
+  /// **'مدفوع كامل'**
   String get modeCash;
 
   /// No description provided for @modePartial.
@@ -1577,7 +1577,7 @@ abstract class AppLocalizations {
   /// No description provided for @paidErrorNotBelowTotal.
   ///
   /// In ar, this message translates to:
-  /// **'المدفوع يساوي الإجمالي أو يزيد عليه. اختر «كاش كامل» بدلاً من «جزئي».'**
+  /// **'المدفوع يساوي الإجمالي أو يزيد عليه. اختر «مدفوع كامل» بدلاً من «جزئي».'**
   String get paidErrorNotBelowTotal;
 
   /// No description provided for @paymentMethodLabel.
@@ -2566,7 +2566,7 @@ abstract class AppLocalizations {
   /// No description provided for @custStatementSmsHint.
   ///
   /// In ar, this message translates to:
-  /// **'يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.'**
+  /// **'يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال».'**
   String get custStatementSmsHint;
 
   /// No description provided for @custStatementSmsNoPhone.
@@ -2644,7 +2644,7 @@ abstract class AppLocalizations {
   /// No description provided for @payRemainingNote.
   ///
   /// In ar, this message translates to:
-  /// **'المتبقي {amount} · حتى خانتين عشريتين'**
+  /// **'المتبقي {amount}'**
   String payRemainingNote(String amount);
 
   /// No description provided for @payMethod.
@@ -3208,7 +3208,7 @@ abstract class AppLocalizations {
   /// No description provided for @registerHelper.
   ///
   /// In ar, this message translates to:
-  /// **'ثلاث خطوات، وتبدأ بفترة تجريبية مجانية 7 أيام.'**
+  /// **'ثلاث خطوات، وتبدأ بفترة تجريبية مجانية 30 يوماً.'**
   String get registerHelper;
 
   /// No description provided for @registerStepOf.
@@ -3514,7 +3514,7 @@ abstract class AppLocalizations {
   /// No description provided for @methodRecordOnly.
   ///
   /// In ar, this message translates to:
-  /// **'يُسجَّل فقط أن الزبون دفع عبر {method}. حسبة لا تتصل بهذه الخدمة ولا تتحقق من وصول المبلغ، فتأكد منه قبل تأكيد البيع.'**
+  /// **'تأكد من وصول المبلغ إلى {method} قبل التأكيد؛ حسبة تسجّل الدفع فقط ولا تتحقق منه.'**
   String methodRecordOnly(String method);
 
   /// No description provided for @invTitle.
@@ -4174,7 +4174,7 @@ abstract class AppLocalizations {
   /// No description provided for @storePhoneHint.
   ///
   /// In ar, this message translates to:
-  /// **'هاتف المحل على الإيصال، مثل 0599123456'**
+  /// **'يظهر على الإيصال، مثل 0599123456'**
   String get storePhoneHint;
 
   /// No description provided for @storeAddress.
@@ -4692,6 +4692,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسجيل دين قديم'**
   String get legacyAction;
+
+  /// No description provided for @custFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get custFilterAll;
+
+  /// No description provided for @custFilterOwing.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليهم دين'**
+  String get custFilterOwing;
+
+  /// No description provided for @custFilterOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرين'**
+  String get custFilterOverdue;
+
+  /// No description provided for @custFilterNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أحد هنا الآن.'**
+  String get custFilterNone;
 
   /// No description provided for @legacyActionSub.
   ///
@@ -6174,6 +6198,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا مرتجعات في هذه الفترة.'**
   String get returnsEmpty;
+
+  /// No description provided for @returnsEmptySalesHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لإرجاع بضاعة من زبون: افتح فاتورته من «المبيعات» واضغط «مرتجع».'**
+  String get returnsEmptySalesHow;
+
+  /// No description provided for @returnsEmptyPurchasesHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لإرجاع بضاعة للمورد: افتح فاتورته من «المشتريات» واضغط «إرجاع للمورد».'**
+  String get returnsEmptyPurchasesHow;
 
   /// No description provided for @purchasesTitle.
   ///

@@ -24,50 +24,51 @@ class StockValueCard extends ConsumerWidget {
       child: Container(
         key: const Key('products.stockValue'),
         margin: const EdgeInsets.only(top: 12),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         decoration: BoxDecoration(color: HisbahColors.primary, borderRadius: BorderRadius.circular(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // «بسعر الشراء» rides with the title, by the figure it describes; the selling figure sits
+            // beside the cost one, so the list below starts higher (UX pass 2026-12).
+            Text(
+              '${t.stockValueTitle} (${t.stockValueAtCost})',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: HisbahColors.onPrimaryMuted),
+            ),
+            const SizedBox(height: 4),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: Text(
-                    t.stockValueTitle,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: HisbahColors.onPrimaryMuted),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Num(
+                      shekel(value.costValue),
+                      key: const Key('products.stockValue.cost'),
+                      size: 24,
+                      weight: FontWeight.w700,
+                      color: HisbahColors.onPrimary,
+                    ),
                   ),
                 ),
-                Text(t.stockValueAtCost, style: const TextStyle(fontSize: 12, color: HisbahColors.onPrimaryMuted)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Num(
-                shekel(value.costValue),
-                key: const Key('products.stockValue.cost'),
-                size: 30,
-                weight: FontWeight.w700,
-                color: HisbahColors.onPrimary,
-              ),
-            ),
-            const SizedBox(height: 10),
-            const Divider(height: 1, color: HisbahColors.onPrimaryLine),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    t.stockValueAtSelling,
-                    style: const TextStyle(fontSize: 13, color: HisbahColors.onPrimaryMuted),
-                  ),
-                ),
-                Num(
-                  shekel(value.sellingValue),
-                  key: const Key('products.stockValue.selling'),
-                  size: 14,
-                  weight: FontWeight.w700,
-                  color: HisbahColors.onPrimary,
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      t.stockValueAtSelling,
+                      style: const TextStyle(fontSize: 12, color: HisbahColors.onPrimaryMuted),
+                    ),
+                    const SizedBox(height: 2),
+                    Num(
+                      shekel(value.sellingValue),
+                      key: const Key('products.stockValue.selling'),
+                      size: 14,
+                      weight: FontWeight.w700,
+                      color: HisbahColors.onPrimary,
+                    ),
+                  ],
                 ),
               ],
             ),

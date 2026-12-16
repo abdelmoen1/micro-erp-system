@@ -217,9 +217,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   children: [
                     const SizedBox.shrink(),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      // A smaller mark leaves «جرّب التطبيق بمحل تجريبي» above the fold on a 360 × 760 phone.
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Center(
-                        child: HisbahLogo(markSize: scaled ? 76 : 104, color: HisbahColors.surface),
+                        child: HisbahLogo(markSize: scaled ? 56 : 72, color: HisbahColors.surface),
                       ),
                     ),
                     DecoratedBox(

@@ -145,7 +145,13 @@ class ScanFeedbackCard extends StatelessWidget {
   }
 }
 
-class CartLineRow extends StatelessWidget {
+/// One line of the cart, in two rows so a basket reads at a glance (UX pass 2026-12, Krug:
+/// scanning, Hick: fewer choices in sight):
+///   name · unit · total
+///   price (tap: more)        − qty +
+/// The price stepper, «+ كرتونة», the carton's pieces and the barcode open under the price,
+/// with a chevron that says so (Norman: a signifier). Warnings stay in sight.
+class CartLineRow extends StatefulWidget {
   const CartLineRow({
     super.key,
     required this.line,
@@ -178,8 +184,16 @@ class CartLineRow extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
+  State<CartLineRow> createState() => _CartLineRowState();
+}
+
+class _CartLineRowState extends State<CartLineRow> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final line = widget.line;
     final product = line.product;
     final kg = product.isWeighed;
     final pack = line.pack;
@@ -188,17 +202,58 @@ class CartLineRow extends StatelessWidget {
     final id = pack ? '${product.id}.pack' : '${product.id}';
     final justText = kg ? t.justAddedWeighed : (line.quantity > Quantity.one ? t.justIncremented : t.justNew);
     final unitText = kg ? t.kgShort : (pack ? t.packPer(product.packSize!) : t.pieceWord);
+    final canAddPack = widget.onAddPack != null && !pack && product.hasPack;
+    final expandable = widget.onPrice != null || canAddPack || pack || product.barcode != null;
+    final tone = line.belowCost ? StatusTone.warning : null;
+    final priceInk = tone?.fg ?? (line.priceEdited ? HisbahColors.primary : HisbahColors.ink);
+
+    final price = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.baseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: Num(
+                    shekel(line.unitPrice),
+                    key: Key('cart.price.$id'),
+                    size: 15,
+                    weight: FontWeight.w700,
+                    color: priceInk,
+                  ),
+                ),
+                TextSpan(text: ' / $unitText'),
+              ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: HisbahColors.inkMuted),
+          ),
+        ),
+        if (expandable) ...[
+          const SizedBox(width: 2),
+          AnimatedRotation(
+            turns: _open ? 0.5 : 0,
+            duration: HisbahMotion.of(context, HisbahMotion.fast),
+            child: const Icon(Icons.expand_more_rounded, size: 20, color: HisbahColors.primary),
+          ),
+        ],
+      ],
+    );
 
     // The «just added» tint fades out rather than switching off.
     return AnimatedContainer(
       duration: HisbahMotion.of(context, HisbahMotion.slow),
       curve: HisbahMotion.move,
-      color: justAdded ? HisbahColors.highlightRow : HisbahColors.surface,
+      color: widget.justAdded ? HisbahColors.highlightRow : HisbahColors.surface,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          border: divider ? const Border(top: BorderSide(color: HisbahColors.border)) : null,
+          border: widget.divider ? const Border(top: BorderSide(color: HisbahColors.border)) : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -221,10 +276,8 @@ class CartLineRow extends StatelessWidget {
                         product.name,
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.4),
                       ),
-                      UnitChip(
-                        label: kg ? t.unitChipWeighed : (pack ? t.unitChipPack(product.packSize!) : t.unitChipPiece),
-                      ),
-                      if (justAdded)
+                      if (kg || pack) UnitChip(label: kg ? t.unitChipWeighed : t.unitChipPack(product.packSize!)),
+                      if (widget.justAdded)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           decoration: BoxDecoration(
@@ -250,81 +303,43 @@ class CartLineRow extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            if (onPrice != null) ...[
-              // Price and quantity side by side; on a narrow phone the quantity drops below.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: 10,
-                runSpacing: 8,
-                children: [
-                  _Labelled(label: priceLabelOf(t, line), child: PriceStepper(line: line, onChanged: (price) => onPrice!(price))),
-                  _Labelled(label: t.goodsQuantity, child: _quantityControl(t, id, qty)),
-                ],
-              ),
-              if (pack || product.barcode != null) const SizedBox(height: 4),
-              if (pack)
-                Text(
-                  t.packEquals(line.baseQuantity.format(ProductUnit.piece)),
-                  key: Key('cart.base.$id'),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: HisbahColors.ink),
-                ),
-              if (product.barcode != null)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Num(product.barcode!, size: 12, weight: FontWeight.w400, color: HisbahColors.inkSubtle),
-                ),
-              const SizedBox(height: 4),
-              PriceNotes(line: line, onRestore: () => onPrice!(null)),
-            ] else
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: shekel(line.unitPrice)),
-                              TextSpan(text: ' / $unitText'),
-                            ],
-                          ),
-                          style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted),
-                        ),
-                        if (pack)
-                          Text(
-                            t.packEquals(line.baseQuantity.format(ProductUnit.piece)),
-                            key: Key('cart.base.$id'),
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: HisbahColors.ink),
-                          ),
-                        if (product.barcode != null)
-                          Num(product.barcode!, size: 12, weight: FontWeight.w400, color: HisbahColors.inkSubtle),
-                      ],
-                    ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: expandable
+                        ? Semantics(
+                            button: true,
+                            expanded: _open,
+                            child: InkWell(
+                              key: Key('cart.more.$id'),
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () => setState(() => _open = !_open),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: 48),
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.only(end: 8),
+                                  child: Align(
+                                    widthFactor: 1,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: price,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : price,
                   ),
-                  _quantityControl(t, id, qty),
-                ],
-              ),
-            if (onAddPack != null && !pack && product.hasPack) ...[
+                ),
+                const SizedBox(width: 8),
+                _quantityControl(t, id, qty),
+              ],
+            ),
+            if (widget.onPrice != null) PriceNotes(line: line, onRestore: () => widget.onPrice!(null)),
+            if (widget.overStock) ...[
               const SizedBox(height: 6),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  key: Key('cart.addPack.${product.id}'),
-                  onPressed: onAddPack,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  icon: const Icon(Icons.inventory_2_outlined, size: 18),
-                  label: Text(t.addPackLine(product.packSize!, shekel(product.packMoney))),
-                ),
-              ),
-            ],
-            if (overStock) ...[
-              const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(color: StatusTone.warning.bg, borderRadius: BorderRadius.circular(10)),
@@ -351,6 +366,59 @@ class CartLineRow extends StatelessWidget {
                 ),
               ),
             ],
+            FadeSwitcher(
+              size: true,
+              child: !_open
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      key: Key('cart.panel.$id'),
+                      padding: const EdgeInsets.only(top: 6),
+                      // Full width, so the panel starts at the row's edge and not in the middle.
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (widget.onPrice != null)
+                              _Labelled(
+                                label: priceLabelOf(t, line),
+                                child: PriceStepper(line: line, onChanged: (p) => widget.onPrice!(p)),
+                              ),
+                            if (pack) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                t.packEquals(line.baseQuantity.format(ProductUnit.piece)),
+                                key: Key('cart.base.$id'),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: HisbahColors.ink,
+                                ),
+                              ),
+                            ],
+                            if (canAddPack) ...[
+                              const SizedBox(height: 4),
+                              TextButton.icon(
+                                key: Key('cart.addPack.${product.id}'),
+                                onPressed: widget.onAddPack,
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  textStyle: const TextStyle(fontFamily: AppTheme.fontFamily, fontWeight: FontWeight.w600),
+                                ),
+                                icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                                label: Text(t.addPackLine(product.packSize!, shekel(product.packMoney))),
+                              ),
+                            ],
+                            if (product.barcode != null) ...[
+                              const SizedBox(height: 4),
+                              Num(product.barcode!, size: 12, weight: FontWeight.w400, color: HisbahColors.inkSubtle),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+            ),
           ],
         ),
       ),
@@ -359,6 +427,7 @@ class CartLineRow extends StatelessWidget {
 
   /// The weight button (kg) or the quantity stepper (pieces, cartons).
   Widget _quantityControl(AppLocalizations t, String id, String qty) {
+    final line = widget.line;
     final product = line.product;
     if (product.isWeighed) {
       return Row(
@@ -367,7 +436,7 @@ class CartLineRow extends StatelessWidget {
           _BoxButton(
             key: Key('cart.edit.${product.id}'),
             label: t.editWeightOf(product.name),
-            onTap: onEditWeight,
+            onTap: widget.onEditWeight,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -382,7 +451,7 @@ class CartLineRow extends StatelessWidget {
           const SizedBox(width: 6),
           _BoxButton(
             label: t.removeItem(product.name),
-            onTap: onRemove,
+            onTap: widget.onRemove,
             width: 48,
             child: const Icon(Icons.delete_outline_rounded, size: 18, color: HisbahColors.dangerSolid),
           ),
@@ -395,8 +464,8 @@ class CartLineRow extends StatelessWidget {
       isLast: line.quantity <= Quantity.one,
       decLabel: line.quantity <= Quantity.one ? t.removeItem(product.name) : t.decreaseItem(product.name),
       incLabel: t.increaseItem(product.name),
-      onDecrement: onDecrement,
-      onIncrement: onIncrement,
+      onDecrement: widget.onDecrement,
+      onIncrement: widget.onIncrement,
     );
   }
 }
@@ -413,7 +482,10 @@ class _Labelled extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: HisbahColors.inkMuted)),
+      Text(
+        label,
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: HisbahColors.inkMuted),
+      ),
       const SizedBox(height: 4),
       child,
     ],
