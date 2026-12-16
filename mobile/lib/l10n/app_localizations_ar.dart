@@ -816,7 +816,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saleModeLabel => 'طريقة البيع';
 
   @override
-  String get modeCash => 'كاش كامل';
+  String get modeCash => 'مدفوع كامل';
 
   @override
   String get modePartial => 'جزئي';
@@ -838,7 +838,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paidErrorNotBelowTotal =>
-      'المدفوع يساوي الإجمالي أو يزيد عليه. اختر «كاش كامل» بدلاً من «جزئي».';
+      'المدفوع يساوي الإجمالي أو يزيد عليه. اختر «مدفوع كامل» بدلاً من «جزئي».';
 
   @override
   String get paymentMethodLabel => 'وسيلة الدفع';
@@ -1404,7 +1404,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get custStatementSmsHint =>
-      'يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.';
+      'يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال».';
 
   @override
   String get custStatementSmsNoPhone =>
@@ -1462,7 +1462,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String payRemainingNote(String amount) {
-    return 'المتبقي $amount · حتى خانتين عشريتين';
+    return 'المتبقي $amount';
   }
 
   @override
@@ -1781,7 +1781,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registerTitle => 'إنشاء متجر جديد';
 
   @override
-  String get registerHelper => 'ثلاث خطوات، وتبدأ بفترة تجريبية مجانية 7 أيام.';
+  String get registerHelper =>
+      'ثلاث خطوات، وتبدأ بفترة تجريبية مجانية 30 يوماً.';
 
   @override
   String registerStepOf(int current, int total) {
@@ -1951,7 +1952,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String methodRecordOnly(String method) {
-    return 'يُسجَّل فقط أن الزبون دفع عبر $method. حسبة لا تتصل بهذه الخدمة ولا تتحقق من وصول المبلغ، فتأكد منه قبل تأكيد البيع.';
+    return 'تأكد من وصول المبلغ إلى $method قبل التأكيد؛ حسبة تسجّل الدفع فقط ولا تتحقق منه.';
   }
 
   @override
@@ -2339,7 +2340,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storePhone => 'هاتف المحل';
 
   @override
-  String get storePhoneHint => 'هاتف المحل على الإيصال، مثل 0599123456';
+  String get storePhoneHint => 'يظهر على الإيصال، مثل 0599123456';
 
   @override
   String get storeAddress => 'العنوان';
@@ -2643,6 +2644,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legacyAction => 'تسجيل دين قديم';
+
+  @override
+  String get custFilterAll => 'الكل';
+
+  @override
+  String get custFilterOwing => 'عليهم دين';
+
+  @override
+  String get custFilterOverdue => 'متأخرين';
+
+  @override
+  String get custFilterNone => 'لا أحد هنا الآن.';
 
   @override
   String get legacyActionSub =>
@@ -3461,6 +3474,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get returnsEmpty => 'لا مرتجعات في هذه الفترة.';
+
+  @override
+  String get returnsEmptySalesHow =>
+      'لإرجاع بضاعة من زبون: افتح فاتورته من «المبيعات» واضغط «مرتجع».';
+
+  @override
+  String get returnsEmptyPurchasesHow =>
+      'لإرجاع بضاعة للمورد: افتح فاتورته من «المشتريات» واضغط «إرجاع للمورد».';
 
   @override
   String get purchasesTitle => 'المشتريات';

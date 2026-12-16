@@ -309,7 +309,7 @@ void main() {
       await tester.scrollUntilVisible(find.byKey(const Key('checkout.customerError')), 120, scrollable: find.byType(Scrollable).first);
       expect(find.byKey(const Key('checkout.customerError')), findsOneWidget);
       expect(find.text('أدخل مبلغاً أكبر من صفر، بخانتين عشريتين كحد أقصى.'), findsNothing);
-      expect(find.text('المدفوع يساوي الإجمالي أو يزيد عليه. اختر «كاش كامل» بدلاً من «جزئي».'), findsOneWidget);
+      expect(find.text('المدفوع يساوي الإجمالي أو يزيد عليه. اختر «مدفوع كامل» بدلاً من «جزئي».'), findsOneWidget);
       expect(api.requestsTo('POST /sales'), isEmpty);
     });
 
@@ -368,6 +368,8 @@ void main() {
       api.on('GET /products/lookup', lookup(milk));
       await pumpApp(tester);
       await scan(tester, milkCode);
+      // The price controls open under the line's price (compact cart rows, UX pass 2026-12).
+      await tap(tester, 'cart.more.7');
       expect(textOf(tester, 'price.value.7'), '₪ 6.50');
       expect(find.byKey(const Key('price.edited.7')), findsNothing);
 
@@ -605,8 +607,10 @@ void main() {
       await pumpApp(tester);
       await scan(tester, '6223000777777');
 
+      await tap(tester, 'cart.more.12');
       await tap(tester, 'cart.addPack.12');
       await tap(tester, 'cart.inc.12.pack');
+      await tap(tester, 'cart.more.12.pack');
       expect(find.byKey(const Key('cart.line.12.pack')), findsOneWidget);
       expect(textOf(tester, 'cart.qty.12.pack'), '2');
       expect(find.text('= 48 قطعة'), findsOneWidget);
@@ -659,7 +663,7 @@ void main() {
         expect(find.byKey(Key('checkout.method.$method')), findsOneWidget);
       }
       await tap(tester, 'checkout.method.jawwal_pay');
-      expect(find.textContaining('حسبة لا تتصل بهذه الخدمة ولا تتحقق من وصول المبلغ'), findsOneWidget);
+      expect(find.textContaining('حسبة تسجّل الدفع فقط ولا تتحقق منه'), findsOneWidget);
 
       api.on('POST /sales', saleCreated(total: '6.50', paid: '6.50'));
       await tap(tester, 'checkout.confirm');

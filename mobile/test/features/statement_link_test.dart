@@ -137,7 +137,7 @@ void main() {
         Uri.decodeComponent(uri.query.substring('body='.length)),
         'مرحباً أبو محمد، كشف حسابك من Demo Shop: المستحق 1,245.50 شيكل. التفاصيل: $_link',
       );
-      expect(find.text('يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.'), findsOneWidget);
+      expect(find.text('يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال».'), findsOneWidget);
 
       // Lost it? The same button sends the same link again.
       opened.clear();

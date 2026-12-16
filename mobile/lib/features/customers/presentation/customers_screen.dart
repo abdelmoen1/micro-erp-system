@@ -36,6 +36,16 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   bool _loading = true;
   bool _failed = false;
 
+  /// all · owing · overdue: who owes money, in one tap (UX pass 2026-12). Filters the rows already
+  /// loaded, so it works offline and with a search.
+  String _filter = 'all';
+
+  List<Customer> get _shown => switch (_filter) {
+    'owing' => [for (final c in _customers) if (c.balance.isPositive) c],
+    'overdue' => [for (final c in _customers) if (c.overdue.isPositive) c],
+    _ => _customers,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -150,10 +160,31 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
               ],
               if (session is SignedIn && session.user.canOverride) ...[
                 const SizedBox(height: 12),
+                // A new notebook gets the full card; once customers are in, a slim line is enough.
                 LegacyDebtAction(
+                  compact: _customers.isNotEmpty,
                   onTap: () async {
                     if (await openLegacyDebt(context) && mounted) unawaited(_load());
                   },
+                ),
+              ],
+              if (_customers.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final (value, label) in [
+                      ('all', t.custFilterAll),
+                      ('owing', t.custFilterOwing),
+                      ('overdue', t.custFilterOverdue),
+                    ])
+                      ChoiceChip(
+                        key: Key('customers.filter.$value'),
+                        label: Text(label),
+                        selected: _filter == value,
+                        onSelected: (_) => setState(() => _filter = value),
+                      ),
+                  ],
                 ),
               ],
               const SizedBox(height: 12),
@@ -187,15 +218,29 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
         FilledButton(onPressed: _create, child: Text(searching ? t.custAddNamed(_term) : t.custAdd)),
       ];
     }
+    final shown = _shown;
+    if (shown.isEmpty) {
+      return [
+        Padding(
+          key: const Key('customers.filterEmpty'),
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Text(
+            t.custFilterNone,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 15, color: HisbahColors.inkMuted),
+          ),
+        ),
+      ];
+    }
     return [
       // Eases in where the skeleton was; a search keeps the card and only its rows change.
       EntranceFade(
         child: LineCard(
           child: Column(
             children: [
-              for (var i = 0; i < _customers.length; i++) ...[
+              for (var i = 0; i < shown.length; i++) ...[
                 if (i > 0) const Divider(height: 1, color: HisbahColors.border),
-                _CustomerRow(customer: _customers[i], onTap: () => _open(_customers[i])),
+                _CustomerRow(customer: shown[i], onTap: () => _open(shown[i])),
               ],
             ],
           ),

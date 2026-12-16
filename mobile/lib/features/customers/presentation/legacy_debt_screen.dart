@@ -417,13 +417,47 @@ class _DateRow extends StatelessWidget {
 
 /// The «تسجيل دين قديم» entry on the customers tab: a card, so it reads as an action and not a row.
 class LegacyDebtAction extends StatelessWidget {
-  const LegacyDebtAction({super.key, required this.onTap});
+  const LegacyDebtAction({super.key, required this.onTap, this.compact = false});
 
   final VoidCallback onTap;
+
+  /// One slim line (icon, title, chevron) once the notebook has customers: the card's
+  /// explanation is for the first days, not for every visit (Krug: omit needless words).
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    if (compact) {
+      return Material(
+        color: HisbahColors.primaryTint,
+        borderRadius: BorderRadius.circular(HisbahRadius.chip),
+        child: InkWell(
+          key: const Key('customers.legacyDebt'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(HisbahRadius.chip),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  const Icon(Icons.history_edu_rounded, size: 20, color: HisbahColors.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      t.legacyAction,
+                      style: const TextStyle(fontWeight: FontWeight.w700, color: HisbahColors.primaryPressed),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_left_rounded, color: HisbahColors.primary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Material(
       color: HisbahColors.primaryTint,
       borderRadius: BorderRadius.circular(HisbahRadius.card),

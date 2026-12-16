@@ -63,6 +63,7 @@ class PeriodList<T> extends StatefulWidget {
     required this.row,
     required this.emptyIcon,
     required this.emptyTitle,
+    this.emptyBody,
     this.initial = ListPeriod.today,
   });
 
@@ -70,6 +71,9 @@ class PeriodList<T> extends StatefulWidget {
   final Widget Function(T row, Future<void> Function() reload) row;
   final IconData emptyIcon;
   final String emptyTitle;
+
+  /// Where to go to make one, under the empty title.
+  final String? emptyBody;
   final ListPeriod initial;
 
   @override
@@ -134,7 +138,7 @@ class _PeriodListState<T> extends State<PeriodList<T>> {
     } else if (_rows.isEmpty && _failed) {
       body = ErrorView(message: t.listLoadError, onRetry: _reload);
     } else if (_rows.isEmpty) {
-      body = EmptyView(icon: widget.emptyIcon, title: widget.emptyTitle);
+      body = EmptyView(icon: widget.emptyIcon, title: widget.emptyTitle, body: widget.emptyBody);
     } else {
       body = RefreshIndicator(
         onRefresh: _reload,
