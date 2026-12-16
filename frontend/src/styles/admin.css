@@ -94,6 +94,13 @@
 /* Steps on the start side, the one download button at the end of the same row. */
 .app-card-body { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .app-card-body .app-steps { flex: 1 1 520px; }
+/* Google Play badge: the official image at button height, no extra frame. */
+.play-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 9px; line-height: 0; transition: transform 0.15s ease, opacity 0.15s ease; }
+.play-badge img { display: block; height: 48px; width: auto; }
+.play-badge.is-lg img { height: 52px; }
+.play-badge:hover { opacity: 0.88; }
+.play-badge:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .play-badge { transition: none; } .play-badge:active { transform: none; } }
 .app-dl { flex: none; }
 @media (max-width: 640px) { .app-dl { flex: 1 1 100%; justify-content: center; } }
 .app-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }

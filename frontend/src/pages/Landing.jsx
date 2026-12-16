@@ -465,7 +465,7 @@ export default function Landing() {
                     </span>
                   </Link>
                 ) : (
-                  <AppDownloadButton className="l-btn l-primary l-big" />
+                  <AppDownloadButton />
                 )}
                 <a href="#tour" className="l-btn l-outline l-big">
                   شوف التطبيق من جوّا
