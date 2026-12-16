@@ -27,19 +27,21 @@ function useLatestRelease() {
   });
 }
 
-/** Opens the app's Google Play page (the Play Store app on an Android phone). */
-function DownloadButton({ className = "btn btn-p" }) {
+/**
+ * Google's own Arabic «احصل عليه من Google Play» badge, linking to the app's Play page (the Play Store
+ * app on an Android phone). The badge is used as Google ships it, trimmed of its transparent margin.
+ */
+function DownloadButton({ large = false, className = "" }) {
   return (
-    <a className={className} href={PLAY_STORE} target="_blank" rel="noopener noreferrer">
-      <Icon name="download" size={18} />
-      حمّله من Google Play
+    <a className={`play-badge${large ? " is-lg" : ""} ${className}`.trim()} href={PLAY_STORE} target="_blank" rel="noopener noreferrer">
+      <img src="/badges/google-play-badge-ar.png" alt="احصل عليه من Google Play" width="564" height="168" />
     </a>
   );
 }
 
-/** The download button on its own (landing hero). */
-export function AppDownloadButton({ className }) {
-  return <DownloadButton className={className} />;
+/** The download badge on its own (landing hero). */
+export function AppDownloadButton() {
+  return <DownloadButton large />;
 }
 
 /** The newest Android version («1.9.0»), or nothing while it cannot be read. */
@@ -94,7 +96,7 @@ export function AppDownloadSection() {
           أندرويد{release.data ? <> <span className="m">{release.data.version.split("+")[0]}</span></> : null}. البيع والدين والمخزون من الجوال.
         </p>
         <Steps />
-        <DownloadButton className="lp-btn solid big" />
+        <DownloadButton large />
       </div>
     </section>
   );
@@ -149,7 +151,7 @@ export function AppDownloadCard() {
       </div>
       <div className="app-card-body">
         <Steps />
-        <DownloadButton className="btn btn-p app-dl" />
+        <DownloadButton className="app-dl" />
       </div>
     </section>
   );

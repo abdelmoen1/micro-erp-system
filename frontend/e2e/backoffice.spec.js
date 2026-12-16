@@ -496,6 +496,10 @@ test("app download: the first visit opens the install guide with Google Play; th
   await page.goto("/dashboard");
   const guide = page.getByRole("dialog", { name: "ابدأ بتطبيق حسبة على جوالك" });
   await expect(guide.getByRole("link", { name: /Google Play/ })).toHaveAttribute("href", PLAY_STORE);
+  // The link is Google's badge image, and the image actually loads.
+  const badge = guide.getByRole("img", { name: "احصل عليه من Google Play" });
+  await expect(badge).toBeVisible();
+  await expect.poll(() => badge.evaluate((img) => img.complete && img.naturalWidth)).toBe(564);
   await expect(guide).toContainText("افتح Google Play");
   await expect(guide).not.toContainText("اسمح بالتثبيت");
   await guide.getByRole("button", { name: "لاحقاً" }).click();
