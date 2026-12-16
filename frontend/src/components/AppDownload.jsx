@@ -4,59 +4,53 @@ import Icon from "./Icon";
 import { Dialog } from "./ui";
 import { session } from "../services/apiClient";
 
-// The Android app is published as a GitHub release (the mobile release workflow attaches the APK).
-// The newest published release is read at runtime, so a new APK needs no web deploy. Installed apps
-// then keep themselves current with over-the-air patches.
+// The Android app is installed from Google Play; installed apps then keep themselves current with
+// over-the-air patches. Every release is still tagged on GitHub (android-1.9.0_13), and the version
+// shown beside the button is read from there at runtime, so a new release needs no web deploy.
 const REPO = "abdelmoen1/micro-erp-system";
-// GitHub redirects this to the newest published release's hisbah.apk (attached by every release),
-// so the button serves the latest APK even when the API below cannot be read (rate limit, offline).
-const LATEST_APK = `https://github.com/${REPO}/releases/latest/download/hisbah.apk`;
+const PLAY_STORE = "https://play.google.com/store/apps/details?id=com.hisbah.smartshop";
 
-/** { url, version, sizeMb } of the newest published APK; the releases page when it cannot be read. */
-function useLatestApk() {
+/** { version } of the newest published release. */
+function useLatestRelease() {
   return useQuery({
-    queryKey: ["latest-apk"],
+    queryKey: ["latest-release"],
     staleTime: 60_000,
     retry: 1,
     queryFn: async ({ signal }) => {
       const response = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { signal, cache: "no-store", headers: { Accept: "application/vnd.github+json" } });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const release = await response.json();
-      // The versioned file (hisbah-1.2.0_4.apk) names the download after its version.
-      const assets = (release.assets ?? []).filter((asset) => asset.name.endsWith(".apk"));
-      const apk = assets.find((asset) => asset.name !== "hisbah.apk") ?? assets[0];
-      if (!apk) throw new Error("no apk");
       // Tags look like android-1.1.0_3: version 1.1.0, build 3.
       const version = release.tag_name.replace(/^android-/, "").replace("_", "+");
-      return { url: apk.browser_download_url, version, sizeMb: Math.round(apk.size / 1_000_000) };
+      return { version };
     },
   });
 }
 
-function DownloadButton({ apk, className = "btn btn-p" }) {
+/** Opens the app's Google Play page (the Play Store app on an Android phone). */
+function DownloadButton({ className = "btn btn-p" }) {
   return (
-    <a className={className} href={apk.data?.url ?? LATEST_APK} rel="noopener noreferrer" download>
+    <a className={className} href={PLAY_STORE} target="_blank" rel="noopener noreferrer">
       <Icon name="download" size={18} />
-      تنزيل التطبيق
-      {apk.data ? <span className="app-dl-size m">{apk.data.sizeMb} MB</span> : null}
+      حمّله من Google Play
     </a>
   );
 }
 
-/** The download button on its own (landing hero); the release is read once and shared. */
+/** The download button on its own (landing hero). */
 export function AppDownloadButton({ className }) {
-  return <DownloadButton apk={useLatestApk()} className={className} />;
+  return <DownloadButton className={className} />;
 }
 
 /** The newest Android version («1.9.0»), or nothing while it cannot be read. */
 export function AppVersion() {
-  const apk = useLatestApk();
-  return apk.data ? <span className="m">{apk.data.version.split("+")[0]}</span> : null;
+  const release = useLatestRelease();
+  return release.data ? <span className="m">{release.data.version.split("+")[0]}</span> : null;
 }
 
 const STEPS = [
-  ["نزّل التطبيق", "من متصفح جوال أندرويد."],
-  ["اسمح بالتثبيت", "وافق على التثبيت من هذا المصدر."],
+  ["افتح Google Play", "من الزر هنا، على جوال أندرويد."],
+  ["ثبّت حسبة", "اضغط «تثبيت» في صفحة التطبيق."],
   ["ادخل بنفس حسابك", "نفس رقم الجوال وكلمة المرور."],
 ];
 
@@ -90,17 +84,17 @@ function readHidden() {
 
 /** On the landing page: the same download and steps as the dashboard, for anyone. */
 export function AppDownloadSection() {
-  const apk = useLatestApk();
+  const release = useLatestRelease();
   return (
     <section id="app" className="lp-app" aria-labelledby="app-t" data-reveal>
       <div className="lp-wrap">
         <p className="lp-kicker">تطبيق الجوال</p>
         <h2 id="app-t">حمّل حسبة على جوالك</h2>
         <p className="lp-text">
-          أندرويد{apk.data ? <> <span className="m">{apk.data.version.split("+")[0]}</span></> : null}. البيع والدين والمخزون من الجوال.
+          أندرويد{release.data ? <> <span className="m">{release.data.version.split("+")[0]}</span></> : null}. البيع والدين والمخزون من الجوال.
         </p>
         <Steps />
-        <DownloadButton apk={apk} className="lp-btn solid big" />
+        <DownloadButton className="lp-btn solid big" />
       </div>
     </section>
   );
@@ -108,7 +102,7 @@ export function AppDownloadSection() {
 
 /** On the dashboard: the app, its version and how to install it. «إخفاء» folds it to one line. */
 export function AppDownloadCard() {
-  const apk = useLatestApk();
+  const release = useLatestRelease();
   const [hidden, setHidden] = useState(readHidden);
   const toggle = (hide) => {
     try {
@@ -142,9 +136,9 @@ export function AppDownloadCard() {
           <h2 id="app-card-title">تطبيق حسبة على الجوال</h2>
           <small>
             البيع بالباركود من الجوال، وكل شيء يصل هنا فوراً
-            {apk.data ? (
+            {release.data ? (
               <>
-                {" · "}أندرويد <span className="m">{apk.data.version.split("+")[0]}</span>
+                {" · "}أندرويد <span className="m">{release.data.version.split("+")[0]}</span>
               </>
             ) : null}
           </small>
@@ -155,7 +149,7 @@ export function AppDownloadCard() {
       </div>
       <div className="app-card-body">
         <Steps />
-        <DownloadButton apk={apk} className="btn btn-p app-dl" />
+        <DownloadButton className="btn btn-p app-dl" />
       </div>
     </section>
   );
@@ -174,7 +168,6 @@ function readSeen() {
 /** First visit to the back office: start by putting the app on the phone. Shown once per account. */
 export function AppGuideDialog() {
   const [open, setOpen] = useState(() => !readSeen());
-  const apk = useLatestApk();
   if (!open) return null;
   const close = () => {
     try {
@@ -189,7 +182,7 @@ export function AppGuideDialog() {
       <p style={{ marginTop: 0 }}>البيع اليومي بالباركود يكون من الجوال، وهذه اللوحة لمتابعة المبيعات والديون والمخزون. ثلاث خطوات:</p>
       <Steps />
       <div className="dlg-actions">
-        <DownloadButton apk={apk} />
+        <DownloadButton />
         <button type="button" className="btn btn-g" onClick={close}>
           لاحقاً
         </button>
