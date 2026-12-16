@@ -45,7 +45,6 @@
 .l-btn.l-quiet:hover { background: var(--line); color: var(--ink); }
 .l-btn.l-big { min-height: 52px; padding: 0 24px; border-radius: 14px; font-size: 16px; }
 .l-btn small { font-weight: 500; opacity: 0.85; }
-.l-btn .app-dl-size { border-inline-start-color: rgb(255 255 255 / 0.4); }
 
 /* ---------- header ---------- */
 .l-head { position: sticky; top: 0; z-index: 20; background: var(--ground); transition: box-shadow 0.2s; }

@@ -485,49 +485,39 @@ test("support: a complaint needs a type, subject and details; once sent it is li
   await expect(page.getByRole("listitem").filter({ hasText: "الطابعة لا تطبع" })).toContainText("جديدة");
 });
 
-test("app download: the first visit opens the install guide with the newest APK; the dashboard keeps the card", async ({ page }) => {
+const PLAY_STORE = "https://play.google.com/store/apps/details?id=com.hisbah.smartshop";
+
+test("app download: the first visit opens the install guide with Google Play; the dashboard keeps the card", async ({ page }) => {
   await signIn(page);
   await page.route("https://api.github.com/repos/abdelmoen1/micro-erp-system/releases/latest", (r) =>
-    r.fulfill({
-      json: {
-        tag_name: "android-1.2.0_4",
-        assets: [
-          { name: "hisbah-1.2.0_4.apk.sha256", size: 100, browser_download_url: "https://example.test/sha" },
-          { name: "hisbah.apk", size: 81_000_000, browser_download_url: "https://example.test/hisbah.apk" },
-          { name: "hisbah-1.2.0_4.apk", size: 81_000_000, browser_download_url: "https://example.test/hisbah-1.2.0_4.apk" },
-        ],
-      },
-    }),
+    r.fulfill({ json: { tag_name: "android-1.2.0_4", assets: [] } }),
   );
 
   await page.goto("/dashboard");
   const guide = page.getByRole("dialog", { name: "ابدأ بتطبيق حسبة على جوالك" });
-  await expect(guide.getByRole("link", { name: /تنزيل التطبيق/ })).toHaveAttribute("href", "https://example.test/hisbah-1.2.0_4.apk");
-  await expect(guide).toContainText("اسمح بالتثبيت");
+  await expect(guide.getByRole("link", { name: /Google Play/ })).toHaveAttribute("href", PLAY_STORE);
+  await expect(guide).toContainText("افتح Google Play");
+  await expect(guide).not.toContainText("اسمح بالتثبيت");
   await guide.getByRole("button", { name: "لاحقاً" }).click();
 
   await page.reload();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const card = page.getByRole("region", { name: "تطبيق حسبة على الجوال" });
   await expect(card).toContainText("1.2.0");
-  await expect(card.getByRole("link", { name: /تنزيل التطبيق/ })).toHaveAttribute("href", "https://example.test/hisbah-1.2.0_4.apk");
-  // The button carries only the size; the version sits in the card's line.
-  await expect(card.getByRole("link", { name: /تنزيل التطبيق/ })).toHaveText(/تنزيل التطبيق\s*81 MB/);
+  await expect(card.getByRole("link", { name: /Google Play/ })).toHaveAttribute("href", PLAY_STORE);
+  await expect(card.getByRole("link", { name: /Google Play/ })).toHaveAttribute("target", "_blank");
   await card.getByRole("button", { name: "إخفاء" }).click();
   await expect(page.getByRole("region", { name: "تطبيق حسبة على الجوال" })).toContainText("إظهار");
 });
 
-test("app download: without the GitHub API the button still serves the newest APK", async ({ page }) => {
+test("app download: without the GitHub API the button still opens Google Play", async ({ page }) => {
   await signIn(page);
   await page.route("https://api.github.com/repos/abdelmoen1/micro-erp-system/releases/latest", (r) =>
     r.fulfill({ status: 403, json: { message: "API rate limit exceeded" } }),
   );
   await page.goto("/dashboard");
   const guide = page.getByRole("dialog", { name: "ابدأ بتطبيق حسبة على جوالك" });
-  await expect(guide.getByRole("link", { name: /تنزيل التطبيق/ })).toHaveAttribute(
-    "href",
-    "https://github.com/abdelmoen1/micro-erp-system/releases/latest/download/hisbah.apk",
-  );
+  await expect(guide.getByRole("link", { name: /Google Play/ })).toHaveAttribute("href", PLAY_STORE);
 });
 
 test("receiving accounts: explicit provider placeholder blocks silent empty submit and renders field errors", async ({ page }) => {

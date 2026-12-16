@@ -95,7 +95,6 @@
 .app-card-body { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .app-card-body .app-steps { flex: 1 1 520px; }
 .app-dl { flex: none; }
-.app-dl-size { padding-inline-start: 10px; margin-inline-start: 4px; border-inline-start: 1px solid rgb(255 255 255 / 0.35); font-weight: 600; opacity: 0.9; }
 @media (max-width: 640px) { .app-dl { flex: 1 1 100%; justify-content: center; } }
 .app-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
 @media (max-width: 760px) { .app-steps { grid-template-columns: 1fr; } }
