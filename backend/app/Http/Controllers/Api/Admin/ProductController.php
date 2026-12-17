@@ -69,13 +69,17 @@ class ProductController extends Controller
         $real = fn($query) => $query->whereHas('store', fn($s) => $s->real());
         $active = fn($query) => $real($query)->where('status', Product::STATUS_ACTIVE);
 
+        // Flavours sit inside their main item's row; a search by a flavour's name or barcode finds it.
         $items = CatalogProduct::query()
-            ->withCount(['products as stores_count' => $real, 'products as active_stores_count' => $active])
+            ->mains()
+            ->withCount(['products as stores_count' => $real, 'products as active_stores_count' => $active, 'flavours'])
             ->withMin(['products as price_min' => $active], 'selling_price')
             ->withMax(['products as price_max' => $active], 'selling_price')
             ->when($filters['search'] ?? null, function ($query, string $search) {
+                $code = Barcode::normalize($search) ?? $search;
                 $query->where(fn($q) => $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('barcode', Barcode::normalize($search) ?? $search));
+                    ->orWhere('barcode', $code)
+                    ->orWhereHas('flavours', fn($f) => $f->where('name', 'like', '%' . $search . '%')->orWhere('barcode', $code)));
             })
             ->orderByDesc('stores_count')
             ->orderBy('name')
@@ -91,6 +95,7 @@ class ProductController extends Controller
      */
     public function catalog(CatalogProduct $catalogProduct)
     {
+        $catalogProduct->load(['flavourOf', 'flavours' => fn($q) => $q->withCount(['products as stores_count' => fn($p) => $p->whereHas('store', fn($s) => $s->real())])]);
         $offers = $catalogProduct->products()
             ->whereHas('store', fn($s) => $s->real())
             ->with('store')
@@ -113,6 +118,12 @@ class ProductController extends Controller
                     'price_spread' => $prices->isEmpty() ? null : Money::sub($prices->last(), $prices->first()),
                 ],
                 'offers' => AdminProductResource::collection($offers)->resolve(),
+                // The group: the main item when this is a flavour, the flavours when it is a main item.
+                'flavour_of' => $catalogProduct->flavourOf ? (new CatalogProductResource($catalogProduct->flavourOf))->resolve() : null,
+                'flavours' => $catalogProduct->flavours->map(fn(CatalogProduct $f) => (new CatalogProductResource($f))->resolve() + [
+                    // Shops that sell this flavour as a separate product of their own (from before the group).
+                    'stores_count' => (int) $f->stores_count,
+                ])->values(),
             ],
         ]);
     }

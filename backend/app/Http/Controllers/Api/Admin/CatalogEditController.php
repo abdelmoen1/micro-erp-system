@@ -104,7 +104,11 @@ class CatalogEditController extends Controller
 
     private function touchProducts(CatalogProduct $item): void
     {
-        Product::query()->where('catalog_product_id', $item->id)->update(['updated_at' => now()]);
+        // Flavours without a photo of their own show the group's, so their shops refresh too.
+        Product::query()
+            ->where(fn($q) => $q->where('catalog_product_id', $item->id)
+                ->orWhereIn('catalog_product_id', CatalogProduct::query()->select('id')->where('flavour_of_id', $item->id)))
+            ->update(['updated_at' => now()]);
     }
 
     private function summary(CatalogProduct $item): array

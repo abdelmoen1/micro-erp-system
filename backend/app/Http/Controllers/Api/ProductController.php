@@ -322,7 +322,8 @@ class ProductController extends Controller
         $barcode = Barcode::normalize($data['barcode']);
 
         $product = Product::query()->forStore($request->user()->store_id)->whereBarcode($barcode)->with(Product::CARD)->first();
-        $catalog = $product?->catalogProduct ?? CatalogProduct::query()->where('barcode', $barcode)->first();
+        // A flavour shows as its group's main item: the name the shop is about to sell it under.
+        $catalog = $product?->catalogProduct ?? CatalogProduct::query()->with('flavourOf')->where('barcode', $barcode)->first()?->main();
 
         return response()->json(['data' => [
             'barcode' => $barcode,
