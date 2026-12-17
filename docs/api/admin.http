@@ -148,5 +148,22 @@ DELETE {{base}}/admin/catalog-products/3/image
 Authorization: Bearer {{token}}
 Accept: application/json
 
+### 11d2. Add a flavour to a shared item — 201 { message, data (the flavour), products_updated }
+# Every shop product linked to the group gets the group's barcodes it does not use yet (extra
+# barcodes), so any flavour rings up as the one product. A catalog item already on that barcode
+# joins with its own flavours; one that is a flavour of another group is refused (422).
+POST {{base}}/admin/catalog-products/3/flavours
+Authorization: Bearer {{token}}
+Accept: application/json
+Content-Type: application/json
+
+{ "barcode": "5053990101580" }
+
+### 11d3. Take a flavour out of its group — 200 { message, products_updated }
+# Only the barcodes the catalog gave are taken back; a shop's own extra barcodes stay.
+DELETE {{base}}/admin/catalog-products/3/flavours/9
+Authorization: Bearer {{token}}
+Accept: application/json
+
 ### 11e. The photo itself — public, no sign-in; Cache-Control 1 year (the ?v= changes with the photo); 404 without one
 GET {{base}}/public/catalog-images/3?v=1765843200

@@ -20,6 +20,8 @@ class AdminCatalogProductResource extends CatalogProductResource
             'price_min' => $this->price_min === null ? null : Money::of($this->price_min),
             'price_max' => $this->price_max === null ? null : Money::of($this->price_max),
             'created_at' => $this->created_at,
+            // Flavours grouped under this item (sold with it in every shop).
+            'flavours_count' => (int) $this->flavours_count,
         ];
     }
 }
