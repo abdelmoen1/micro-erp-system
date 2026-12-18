@@ -7,11 +7,15 @@ use App\Models\CatalogImage;
 use App\Models\CatalogProduct;
 use App\Models\Product;
 use App\Services\AuditService;
+use App\Support\Barcode;
+use App\Support\Quantity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Platform admin: corrects a shared catalog item's name and gives it a photo, which every store's
+ * Platform admin: adds an item to the shared catalog, corrects a shared catalog item's name and gives it a photo, which every store's
  * app shows. A rename may also rename the stores' own products that still carry the old name; a
  * store that named the product itself keeps its name. Products linked to the item are touched, so
  * phones fetch the new name or photo on their next sync.
@@ -23,6 +27,47 @@ class CatalogEditController extends Controller
 
     public function __construct(private AuditService $audit)
     {
+    }
+
+    /**
+     * POST /admin/catalog-products {barcode, name, unit?}
+     * Adds an item to the shared catalog before any shop sells it: only its identity (no price,
+     * stock or supplier). A shop that later scans the barcode gets the name and photo ready.
+     */
+    public function store(Request $request)
+    {
+        $request->merge(['barcode' => is_string($request->barcode) ? Barcode::normalize($request->barcode) : $request->barcode]);
+        $data = $request->validate([
+            'barcode' => ['required', 'string', 'max:64'],
+            'name' => ['required', 'string', 'max:255'],
+            'unit' => ['sometimes', 'string', Rule::in(Quantity::UNITS)],
+        ], [
+            'barcode.required' => 'امسح الباركود أو اكتبه.',
+            'name.required' => 'اكتب اسم المنتج.',
+            'name.max' => 'اسم المنتج طويل.',
+        ]);
+
+        if (!Barcode::isGlobal($data['barcode'])) {
+            throw ValidationException::withMessages(['barcode' => ['هذا باركود محلي (من المحل)، مش باركود مصنع.']]);
+        }
+        $existing = CatalogProduct::query()->where('barcode', $data['barcode'])->first();
+        if ($existing) {
+            return response()->json([
+                'message' => 'هذا الباركود موجود بالكتالوج باسم «' . $existing->name . '».',
+                'errors' => ['barcode' => ['هذا الباركود موجود بالكتالوج باسم «' . $existing->name . '».']],
+                'data' => $this->summary($existing),
+            ], 422);
+        }
+
+        $item = CatalogProduct::create([
+            'barcode' => $data['barcode'],
+            'name' => trim($data['name']),
+            'unit' => $data['unit'] ?? Quantity::UNIT_PIECE,
+            'created_by' => $request->user()->id,
+        ]);
+        $this->audit->record('platform.catalog_added', $item, ['barcode' => $item->barcode]);
+
+        return response()->json(['message' => 'انضاف المنتج للكتالوج.', 'data' => $this->summary($item)], 201);
     }
 
     /** PATCH /admin/catalog-products/{catalogProduct} {name, apply_to_stores} */

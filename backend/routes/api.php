@@ -87,6 +87,7 @@ Route::middleware(['auth:sanctum', 'active', 'platform.admin', 'throttle:api'])-
     Route::delete('stores/{store}', [AdminStoreController::class, 'destroy']);
     Route::get('products', [AdminProductController::class, 'index']);
     Route::get('catalog-products', [AdminProductController::class, 'catalogIndex']);
+    Route::post('catalog-products', [CatalogEditController::class, 'store']);
     Route::get('catalog-products/{catalogProduct}', [AdminProductController::class, 'catalog']);
     Route::patch('catalog-products/{catalogProduct}', [CatalogEditController::class, 'update']);
     Route::post('catalog-products/{catalogProduct}/image', [CatalogEditController::class, 'storeImage']);
