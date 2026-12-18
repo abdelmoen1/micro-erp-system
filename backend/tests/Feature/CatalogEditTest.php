@@ -137,4 +137,39 @@ class CatalogEditTest extends TestCase
         $this->actingAs($owner, 'sanctum')->post('/api/v1/admin/catalog-products/' . $this->item->id . '/image', ['image' => $this->png()], ['Accept' => 'application/json'])->assertForbidden();
         $this->assertSame('Pringls 165g', $this->item->fresh()->name);
     }
+
+    public function test_the_admin_adds_an_item_no_shop_sells_yet(): void
+    {
+        $this->actingAs($this->admin, 'sanctum')
+            ->postJson('/api/v1/admin/catalog-products', ['barcode' => ' 5053990101580 ', 'name' => ' برنجلز بابريكا '])
+            ->assertCreated()
+            ->assertJsonPath('data.barcode', '5053990101580')
+            ->assertJsonPath('data.name', 'برنجلز بابريكا')
+            ->assertJsonPath('data.unit', 'piece');
+
+        $item = CatalogProduct::where('barcode', '5053990101580')->sole();
+        $this->assertNull($item->created_by_store_id);
+        $this->assertSame(1, AuditLog::where('action', 'platform.catalog_added')->count());
+
+        // A shop scanning it gets the name ready.
+        $owner = $this->makeUser($this->makeStore('A'));
+        $this->actingAs($owner, 'sanctum')->getJson('/api/v1/products/catalog-lookup?barcode=5053990101580')
+            ->assertOk()->assertJsonPath('data.product', null)->assertJsonPath('data.catalog_product.name', 'برنجلز بابريكا');
+    }
+
+    public function test_adding_refuses_a_known_or_local_barcode(): void
+    {
+        $api = $this->actingAs($this->admin, 'sanctum');
+        $api->postJson('/api/v1/admin/catalog-products', ['barcode' => self::GTIN, 'name' => 'x'])
+            ->assertUnprocessable()->assertJsonValidationErrors('barcode')->assertJsonPath('data.id', $this->item->id);
+        $api->postJson('/api/v1/admin/catalog-products', ['barcode' => '12345', 'name' => 'x'])
+            ->assertUnprocessable()->assertJsonValidationErrors('barcode');
+        $api->postJson('/api/v1/admin/catalog-products', ['barcode' => '5053990101580'])
+            ->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->assertSame(1, CatalogProduct::count());
+
+        $owner = $this->makeUser($this->makeStore('A'));
+        $this->actingAs($owner, 'sanctum')->postJson('/api/v1/admin/catalog-products', ['barcode' => '5053990101580', 'name' => 'x'])
+            ->assertForbidden();
+    }
 }

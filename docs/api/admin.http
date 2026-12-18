@@ -143,6 +143,16 @@ Content-Type: image/jpeg
 < ./pringles.jpg
 --b--
 
+### 11c2. Add an item to the shared catalog before any shop sells it — 201 { message, data }
+# Identity only (barcode, name, unit piece|kg): no price, stock or supplier. A factory (global) barcode
+# only; 422 with data = the existing item when the barcode is already in the catalog.
+POST {{base}}/admin/catalog-products
+Authorization: Bearer {{token}}
+Accept: application/json
+Content-Type: application/json
+
+{ "barcode": "6253005355918", "name": "لانشون بقري سنيورة 340 غ" }
+
 ### 11d. Remove the photo — 200
 DELETE {{base}}/admin/catalog-products/3/image
 Authorization: Bearer {{token}}
