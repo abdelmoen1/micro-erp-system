@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/hisbah_tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/application/session_controller.dart';
@@ -214,6 +215,13 @@ class GuideTour extends Notifier<GuideRun?> {
     final index = run.index + 1;
     state = GuideRun(run.chapter, run.steps, index);
     if (index >= run.steps.length) _markChapter(run.chapter);
+  }
+
+  /// One step back in the chapter (the card's «السابق»); the first step stays where it is.
+  void back() {
+    final run = state;
+    if (run == null || run.index <= 0) return;
+    state = GuideRun(run.chapter, run.steps, run.index - 1);
   }
 
   /// A tap landed on the lit control of a «press» step.
@@ -461,8 +469,6 @@ class _CoachOverlayState extends ConsumerState<CoachOverlay> with SingleTickerPr
             Positioned.fill(child: _CenterCard(run: run))
           else if (rect != null)
             ..._spotlight(run, step, rect),
-          if (!card)
-            PositionedDirectional(top: MediaQuery.paddingOf(context).top + 8, end: 12, child: const _SkipButton()),
         ],
       ),
     );
@@ -542,7 +548,7 @@ class _ScrimPainter extends CustomPainter {
       ..fillType = PathFillType.evenOdd
       ..addRect(Offset.zero & size)
       ..addRRect(lit);
-    canvas.drawPath(scrim, Paint()..color = const Color(0xB814262E));
+    canvas.drawPath(scrim, Paint()..color = const Color(0xB815233B));
     canvas.drawRRect(
       lit.inflate(progress * 12),
       Paint()
@@ -556,8 +562,12 @@ class _ScrimPainter extends CustomPainter {
   bool shouldRepaint(_ScrimPainter old) => old.hole != hole || old.progress != progress;
 }
 
-/// Under or over the lit control: where we are in the chapter, what the control does, and
-/// «التالي» unless the control itself is the way on.
+/// Under or over the lit control: the step number (the one copper accent), where we are in the
+/// chapter, what the control does, and the way on: «التالي» (unless the control itself is the way
+/// on), «السابق» after the first step, and «إنهاء» to leave the guide.
+const _cardButtonPadding = EdgeInsets.symmetric(horizontal: 14);
+const _cardButtonText = TextStyle(fontFamily: AppTheme.fontFamily, fontSize: 16, fontWeight: FontWeight.w700);
+
 class _StepCard extends ConsumerWidget {
   const _StepCard({required this.run, required this.step});
 
@@ -571,34 +581,94 @@ class _StepCard extends ConsumerWidget {
     return Material(
       key: Key('guide.step.${run.chapter.name}.${run.index}'),
       color: HisbahColors.raised,
-      borderRadius: BorderRadius.circular(HisbahRadius.card),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(HisbahRadius.card),
+        side: const BorderSide(color: HisbahColors.border),
+      ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${run.chapter.title(t)} · ${t.guideStep(tour.position, tour.length)}',
-              key: const Key('guide.progress'),
-              style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted),
+            Row(
+              children: [
+                Container(
+                  key: const Key('guide.number'),
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(color: HisbahColors.copperTint, shape: BoxShape.circle),
+                  child: Text(
+                    '${tour.position}',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF8E4A22)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${run.chapter.title(t)} · ${t.guideStep(tour.position, tour.length)}',
+                    key: const Key('guide.progress'),
+                    style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(step.title(t), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Text(step.title(t), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: HisbahColors.ink)),
             const SizedBox(height: 2),
             Text(step.body(t), style: const TextStyle(fontSize: 16, color: HisbahColors.inkMuted, height: 1.5)),
-            if (!step.press) ...[
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: FilledButton(
-                  key: const Key('guide.next'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(112, 48)),
-                  onPressed: tour.next,
-                  child: Text(t.guideNext),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: const Key('guide.skip'),
+                  onPressed: tour.finish,
+                  style: TextButton.styleFrom(
+                    foregroundColor: HisbahColors.inkMuted,
+                    minimumSize: const Size(48, 48),
+                    padding: _cardButtonPadding,
+                    textStyle: _cardButtonText,
+                  ),
+                  child: Text(t.guideEndShort),
                 ),
-              ),
-            ],
+                // Back and next stay side by side; at large text they stack instead of overflowing.
+                Expanded(
+                  child: OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    overflowAlignment: OverflowBarAlignment.end,
+                    spacing: 4,
+                    overflowSpacing: 4,
+                    children: [
+                      if (run.index > 0)
+                        TextButton(
+                          key: const Key('guide.back'),
+                          onPressed: tour.back,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 48),
+                            padding: _cardButtonPadding,
+                            textStyle: _cardButtonText,
+                          ),
+                          child: Text(t.guidePrevious),
+                        ),
+                      if (!step.press)
+                        FilledButton(
+                          key: const Key('guide.next'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(96, 48),
+                            padding: _cardButtonPadding,
+                            textStyle: _cardButtonText,
+                          ),
+                          onPressed: tour.next,
+                          child: Text(t.guideNext),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -667,7 +737,7 @@ class _CenterCard extends ConsumerWidget {
           ];
 
     return ColoredBox(
-      color: const Color(0xB814262E),
+      color: const Color(0xB815233B),
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -710,26 +780,4 @@ class _CenterCard extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _SkipButton extends ConsumerWidget {
-  const _SkipButton();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Material(
-    color: const Color(0x4D14262E),
-    borderRadius: BorderRadius.circular(999),
-    child: InkWell(
-      key: const Key('guide.skip'),
-      borderRadius: BorderRadius.circular(999),
-      onTap: ref.read(guideTourProvider.notifier).finish,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Text(
-          AppLocalizations.of(context).guideEnd,
-          style: const TextStyle(color: HisbahColors.onPrimary, fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-      ),
-    ),
-  );
 }

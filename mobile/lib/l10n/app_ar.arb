@@ -3050,5 +3050,20 @@
   "barcodesRemoveTitle": "حذف الباركود {code}؟",
   "@barcodesRemoveTitle": {"placeholders":{"code":{"type":"String"}}},
   "barcodesRemoveBody": "بعدها ما رح ينطق هذا الباركود على الصنف. المبيعات والفواتير القديمة ما بتتغير.",
-  "goodsAttachFlavour": "هذا طعم تاني لصنف موجود؟"
+  "goodsAttachFlavour": "هذا طعم تاني لصنف موجود؟",
+  "welcomeSkip": "تخطي",
+  "welcomeNext": "التالي",
+  "welcomeStart": "ابدأ",
+  "welcomeProgress": "الخطوة {current} من {total}",
+  "@welcomeProgress": {"placeholders": {"current": {"type": "int"}, "total": {"type": "int"}}},
+  "welcome1Title": "بيع أسرع على الكاشير",
+  "welcome1Body": "امسح الباركود بكاميرا الجوال، والفاتورة جاهزة بثوانٍ: نقداً أو تطبيقاً أو ديناً.",
+  "welcome2Title": "دفتر الديون على جوالك",
+  "welcome2Body": "كل زبون وحسابه، مين متأخر، وكشف الحساب بيوصله برسالة.",
+  "welcome3Title": "المخزن تحت عينك",
+  "welcome3Body": "البضاعة اللي وصلت، اللي قرّبت تخلص، وقيمة المخزن بسعر الشراء.",
+  "welcome4Title": "يكمّل لو قطع النت",
+  "welcome4Body": "بتضل تبيع وقت ما يقطع النت، وحسبة بتزامن كل شي لما يرجع.",
+  "guidePrevious": "السابق",
+  "guideEndShort": "إنهاء"
 }

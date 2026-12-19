@@ -9,6 +9,7 @@ import 'package:smartshop/core/providers.dart';
 import 'package:smartshop/core/storage/key_value_store.dart';
 import 'package:smartshop/features/auth/data/auth_repository.dart';
 import 'package:smartshop/features/auth/presentation/login_screen.dart';
+import 'package:smartshop/features/auth/presentation/welcome_flow.dart';
 
 import 'support/fake_api.dart';
 
@@ -43,7 +44,7 @@ void main() {
 
   setUp(() {
     api = FakeApi();
-    disk = MemoryKeyValueStore();
+    disk = MemoryKeyValueStore({welcomeSeenKey: '1'});
     // Home (owner / manager landing) loads today's dashboard.
     api.on('GET /dashboard', dashboardOk());
   });
@@ -145,7 +146,7 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.text('هذا الحساب موقوف. تواصل مع مالك المتجر لإعادة تفعيله.'), findsOneWidget);
       expect(find.text('0599000002'), findsOneWidget);
-      expect(disk.values, isEmpty);
+      expect(disk.values.keys, [welcomeSeenKey], reason: 'only the phone-wide welcome flag stays');
     });
   });
 
@@ -179,7 +180,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(LoginScreen), findsOneWidget);
-    expect(disk.values, isEmpty);
+    expect(disk.values.keys, [welcomeSeenKey], reason: 'only the phone-wide welcome flag stays');
     expect(api.requestsTo('POST /logout'), hasLength(1));
   });
 

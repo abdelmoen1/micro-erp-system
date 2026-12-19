@@ -5377,4 +5377,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodsAttachFlavour => 'Another flavour of a product you have?';
+
+  @override
+  String get welcomeSkip => 'Skip';
+
+  @override
+  String get welcomeNext => 'Next';
+
+  @override
+  String get welcomeStart => 'Get started';
+
+  @override
+  String welcomeProgress(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get welcome1Title => 'Faster selling at the till';
+
+  @override
+  String get welcome1Body =>
+      'Scan the barcode with the phone camera and the invoice is ready in seconds: cash, app payment or on credit.';
+
+  @override
+  String get welcome2Title => 'Your debt book on your phone';
+
+  @override
+  String get welcome2Body =>
+      'Every customer and what they owe, who is overdue, and a statement sent by text.';
+
+  @override
+  String get welcome3Title => 'Your stock in sight';
+
+  @override
+  String get welcome3Body =>
+      'Goods that came in, what is running low, and the stock value at cost.';
+
+  @override
+  String get welcome4Title => 'Keeps going when the internet drops';
+
+  @override
+  String get welcome4Body =>
+      'Keep selling while the connection is down; Hisbah syncs everything when it is back.';
+
+  @override
+  String get guidePrevious => 'Back';
+
+  @override
+  String get guideEndShort => 'Finish';
 }

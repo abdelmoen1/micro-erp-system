@@ -5335,4 +5335,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goodsAttachFlavour => 'هذا طعم تاني لصنف موجود؟';
+
+  @override
+  String get welcomeSkip => 'تخطي';
+
+  @override
+  String get welcomeNext => 'التالي';
+
+  @override
+  String get welcomeStart => 'ابدأ';
+
+  @override
+  String welcomeProgress(int current, int total) {
+    return 'الخطوة $current من $total';
+  }
+
+  @override
+  String get welcome1Title => 'بيع أسرع على الكاشير';
+
+  @override
+  String get welcome1Body =>
+      'امسح الباركود بكاميرا الجوال، والفاتورة جاهزة بثوانٍ: نقداً أو تطبيقاً أو ديناً.';
+
+  @override
+  String get welcome2Title => 'دفتر الديون على جوالك';
+
+  @override
+  String get welcome2Body =>
+      'كل زبون وحسابه، مين متأخر، وكشف الحساب بيوصله برسالة.';
+
+  @override
+  String get welcome3Title => 'المخزن تحت عينك';
+
+  @override
+  String get welcome3Body =>
+      'البضاعة اللي وصلت، اللي قرّبت تخلص، وقيمة المخزن بسعر الشراء.';
+
+  @override
+  String get welcome4Title => 'يكمّل لو قطع النت';
+
+  @override
+  String get welcome4Body =>
+      'بتضل تبيع وقت ما يقطع النت، وحسبة بتزامن كل شي لما يرجع.';
+
+  @override
+  String get guidePrevious => 'السابق';
+
+  @override
+  String get guideEndShort => 'إنهاء';
 }

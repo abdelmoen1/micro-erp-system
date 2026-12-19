@@ -223,6 +223,13 @@ void main() {
     await press(tester, find.byKey(const Key('guide.next')));
     expect(find.byKey(const Key('guide.step.goods.2')), findsOneWidget);
 
+    // «السابق» goes one step back, «التالي» returns; the step number is shown on the card.
+    await press(tester, find.byKey(const Key('guide.back')));
+    expect(find.byKey(const Key('guide.step.goods.1')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('guide.number')), matching: find.text('2')), findsOneWidget);
+    await press(tester, find.byKey(const Key('guide.next')));
+    expect(find.byKey(const Key('guide.step.goods.2')), findsOneWidget);
+
     await press(tester, find.byKey(const Key('guide.skip')));
     expect(find.byKey(const Key('guide.step.goods.2')), findsNothing);
     await tester.pumpAndSettle();

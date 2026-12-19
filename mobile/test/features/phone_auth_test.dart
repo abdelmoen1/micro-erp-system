@@ -7,6 +7,7 @@ import 'package:smartshop/core/storage/key_value_store.dart';
 import 'package:smartshop/features/auth/data/auth_repository.dart';
 import 'package:smartshop/features/auth/domain/phone_number.dart';
 import 'package:smartshop/features/auth/presentation/register_screen.dart';
+import 'package:smartshop/features/auth/presentation/welcome_flow.dart';
 
 import '../support/fake_api.dart';
 
@@ -49,7 +50,7 @@ void main() {
 
   setUp(() {
     api = FakeApi()..on('GET /dashboard', dashboardOk());
-    disk = MemoryKeyValueStore();
+    disk = MemoryKeyValueStore({welcomeSeenKey: '1'});
   });
 
   test('a number is kept in one local form, like the server', () {

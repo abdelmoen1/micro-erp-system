@@ -53,7 +53,7 @@ class SalesTotalCard extends ConsumerWidget {
       key: const Key('sales.total'),
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 12),
-      decoration: BoxDecoration(color: HisbahColors.primary, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: HisbahColors.navy, borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

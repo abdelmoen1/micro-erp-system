@@ -13,6 +13,7 @@ import 'package:smartshop/features/auth/domain/app_user.dart';
 import 'package:smartshop/features/auth/domain/registration_form.dart';
 import 'package:smartshop/features/auth/presentation/register_screen.dart';
 import 'package:smartshop/features/auth/presentation/subscription_expired_screen.dart';
+import 'package:smartshop/features/auth/presentation/welcome_flow.dart';
 
 import '../support/fake_api.dart';
 
@@ -24,7 +25,7 @@ void main() {
 
   setUp(() {
     api = FakeApi();
-    disk = MemoryKeyValueStore();
+    disk = MemoryKeyValueStore({welcomeSeenKey: '1'});
     api.on('GET /dashboard', dashboardOk());
   });
 

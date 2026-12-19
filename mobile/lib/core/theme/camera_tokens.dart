@@ -13,7 +13,7 @@ abstract final class CameraTokens {
   static const background = Color(0xFF0B1418);
 
   /// `camera.control`: 48 dp circle rgba(20,38,46,.72), white icon. Torch "on" = white fill + ink icon.
-  static const control = Color(0xB814262E);
+  static const control = Color(0xB815233B);
   static const controlSize = 48.0;
 
   /// `camera.frame`: 296 × 168 dp, corner arm 32, stroke 4 dp white, radius 14.
@@ -41,7 +41,7 @@ abstract final class CameraTokens {
   static const pulseDuration = Duration(milliseconds: 450);
 
   /// `camera.hint`: rgba(20,38,46,.86) card, 14 px text, shown after [hintDelay] without a read.
-  static const hint = Color(0xDB14262E);
+  static const hint = Color(0xDB15233B);
   static const hintText = TextStyle(color: Colors.white, fontSize: 14, height: 1.6);
   static const hintDelay = Duration(seconds: 8);
 

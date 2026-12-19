@@ -14,9 +14,10 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: HisbahColors.primary,
+        // Ivory, like the native launch screen before it: no colour jump when Flutter takes over.
+        backgroundColor: HisbahColors.ground,
         body: SafeArea(
           child: Column(
             children: [
@@ -32,18 +33,18 @@ class SplashScreen extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const HisbahLogo(markSize: 120, color: HisbahColors.surface),
+                        const HisbahLogo(markSize: 120),
                         const SizedBox(height: 28),
                         Text(
                           t.splashTagline,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(color: HisbahColors.onPrimary),
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(color: HisbahColors.ink),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           t.splashSubline,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 16, color: HisbahColors.onPrimaryMuted),
+                          style: const TextStyle(fontSize: 16, color: HisbahColors.inkMuted),
                         ),
                       ],
                     ),
@@ -62,13 +63,13 @@ class SplashScreen extends StatelessWidget {
                           borderRadius: BorderRadius.all(Radius.circular(2)),
                           child: LinearProgressIndicator(
                             minHeight: 4,
-                            color: HisbahColors.surface,
-                            backgroundColor: HisbahColors.onPrimaryLine,
+                            color: HisbahColors.primary,
+                            backgroundColor: HisbahColors.progressTrack,
                           ),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text(t.splashChecking, style: const TextStyle(fontSize: 13, color: HisbahColors.onPrimaryMuted)),
+                      Text(t.splashChecking, style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted)),
                     ],
                   ),
                 ),

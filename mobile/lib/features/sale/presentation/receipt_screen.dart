@@ -217,7 +217,7 @@ class ReceiptPaper extends StatelessWidget {
             color: HisbahColors.raised,
             borderRadius: BorderRadius.circular(6),
             border: Border.all(color: HisbahColors.borderStrong),
-            boxShadow: const [BoxShadow(color: Color(0x0F14262E), blurRadius: 6, offset: Offset(0, 2))],
+            boxShadow: const [BoxShadow(color: Color(0x0F15233B), blurRadius: 6, offset: Offset(0, 2))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

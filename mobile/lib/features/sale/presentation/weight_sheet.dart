@@ -280,7 +280,7 @@ class _Segment extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? HisbahColors.raised : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
-          boxShadow: selected ? const [BoxShadow(color: Color(0x2614262E), blurRadius: 2, offset: Offset(0, 1))] : null,
+          boxShadow: selected ? const [BoxShadow(color: Color(0x2615233B), blurRadius: 2, offset: Offset(0, 1))] : null,
         ),
         child: Text(label, style: TextStyle(fontSize: 14, fontWeight: selected ? FontWeight.w700 : FontWeight.w500)),
       ),

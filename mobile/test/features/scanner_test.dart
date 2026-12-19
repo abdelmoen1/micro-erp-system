@@ -15,6 +15,7 @@ import 'package:smartshop/features/scanner/domain/barcode_camera.dart';
 import 'package:smartshop/features/sale/presentation/cart_screen.dart';
 import 'package:smartshop/features/scanner/presentation/scanner_screen.dart';
 import 'package:smartshop/features/scanner/presentation/scanner_screen.dart' as scanner show openScanner;
+import 'package:smartshop/features/auth/presentation/welcome_flow.dart';
 
 import '../support/fake_api.dart';
 import 'products_test.dart' show productJson;
@@ -151,7 +152,7 @@ void main() {
 
   setUp(() {
     api = FakeApi();
-    disk = MemoryKeyValueStore({AuthRepository.tokenKey: '1|tok'});
+    disk = MemoryKeyValueStore({AuthRepository.tokenKey: '1|tok', welcomeSeenKey: '1'});
     permissions = FakePermissions(CameraPermission.granted);
     cameras = [];
     api.on('GET /me', meOk(role: 'employee'));
