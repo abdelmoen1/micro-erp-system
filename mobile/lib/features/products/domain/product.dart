@@ -20,6 +20,13 @@ class Product {
     this.barcodes = const [],
     this.imageUrl,
     this.deletable = false,
+    this.genericName,
+    this.size,
+    this.color,
+    this.groupId,
+    this.category,
+    this.season,
+    this.regularPrice,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -39,6 +46,13 @@ class Product {
     barcodes: [for (final code in json['barcodes'] as List<dynamic>? ?? const []) '$code'],
     imageUrl: json['image_url'] as String?,
     deletable: json['deletable'] == true,
+    genericName: json['generic_name'] as String?,
+    size: json['size'] as String?,
+    color: json['color'] as String?,
+    groupId: (json['group_id'] as num?)?.toInt(),
+    category: json['category'] as String?,
+    season: json['season'] as String?,
+    regularPrice: json['regular_price'] as String?,
   );
 
   /// The same shape [Product.fromJson] reads: a held cart keeps its products on the phone this way.
@@ -58,11 +72,37 @@ class Product {
     'case_size': caseSize,
     'barcodes': barcodes,
     'image_url': imageUrl,
+    'generic_name': genericName,
+    'size': size,
+    'color': color,
+    'group_id': groupId,
+    'category': category,
+    'season': season,
+    'regular_price': regularPrice,
   };
 
   final int id;
   final String name;
   final String? barcode;
+
+  /// 2.0: a medicine's active ingredient (المادة الفعالة).
+  final String? genericName;
+
+  /// 2.0: a clothing item's size and colour; all the sizes and colours of one model share [groupId].
+  final String? size;
+  final String? color;
+  final int? groupId;
+
+  bool get isVariant => groupId != null;
+
+  /// Clothing (2026-12-19): the shop's section (رجالي، نسائي…) and season (صيفي، شتوي…).
+  final String? category;
+  final String? season;
+
+  /// The price before an end-of-season markdown (تصفية); null when the item is not marked down.
+  final String? regularPrice;
+
+  bool get isMarkedDown => regularPrice != null;
 
   /// The shared catalog item's photo (set by the platform admin), or null.
   final String? imageUrl;

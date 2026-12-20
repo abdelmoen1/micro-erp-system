@@ -10,6 +10,9 @@ import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../clothing/domain/clothing.dart';
+import '../../clothing/presentation/model_picker_sheet.dart';
+import '../../clothing/presentation/model_search_row.dart';
 import '../../products/domain/product.dart';
 import 'sale_widgets.dart';
 
@@ -77,6 +80,17 @@ class _ProductSearchSheetState extends ConsumerState<ProductSearchSheet> {
     }
   }
 
+  /// A clothing shop sees each model once (its sizes and colours folded into one row); a tap opens
+  /// the size grid. Other shops, and picks for another purpose ([widget.title]), see every product.
+  List<Object> get _entries =>
+      widget.title == null && ref.watch(businessTypeProvider).sellsVariants ? foldModels(_results) : _results;
+
+  Future<void> _pickSize(ClothingModel model) async {
+    final navigator = Navigator.of(context);
+    final picked = await pickModelSize(context, product: model.first, model: model);
+    if (picked != null && mounted) navigator.pop(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
@@ -135,8 +149,11 @@ class _ProductSearchSheetState extends ConsumerState<ProductSearchSheet> {
                     radius: 16,
                     child: Column(
                       children: [
-                        for (final (i, product) in _results.indexed)
-                          _ProductRow(product: product, divider: i > 0, onTap: () => Navigator.of(context).pop(product)),
+                        for (final (i, entry) in _entries.indexed)
+                          if (entry is ClothingModel)
+                            ModelSearchRow(model: entry, divider: i > 0, onTap: () => _pickSize(entry))
+                          else if (entry is Product)
+                            _ProductRow(product: entry, divider: i > 0, onTap: () => Navigator.of(context).pop(entry)),
                       ],
                     ),
                   ),

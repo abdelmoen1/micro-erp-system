@@ -5,6 +5,9 @@
     <!-- Barcode scanning (T-1301-7). Asked only when «مسح باركود» is tapped; manual entry works without it. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- 2.0 assistant: asked only when the mic button is tapped; typing works without it. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <!-- Receipt printers (print_bluetooth_thermal). Asked only when printing to a paired printer.
          The scan permission never derives location; the legacy pair is for Android 11 and older only. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
@@ -19,7 +22,7 @@
     <!-- No Google backup or device-to-device copy: the offline sales database and the Keystore-
          encrypted session would be restored onto another phone without its key (data_extraction_rules.xml). -->
     <application
-        android:label="حسبة"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
@@ -68,6 +71,13 @@
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
+        </intent>
+        <!-- 2.0 assistant: speaking to it (speech_to_text) and hearing its replies (flutter_tts). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
     </queries>
 </manifest>

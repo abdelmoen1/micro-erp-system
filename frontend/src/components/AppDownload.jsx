@@ -5,10 +5,13 @@ import { Dialog } from "./ui";
 import { session } from "../services/apiClient";
 
 // The Android app is installed from Google Play; installed apps then keep themselves current with
-// over-the-air patches. Every release is still tagged on GitHub (android-1.9.0_13), and the version
-// shown beside the button is read from there at runtime, so a new release needs no web deploy.
+// over-the-air patches. Every release is also published on GitHub (android-2.0.0_14) with a fixed
+// «hisbah.apk» asset, so «تنزيل مباشر» always gets the newest build: for a phone without Google Play,
+// or a shop that needs a version Play has not reached yet. The version shown beside the button is
+// read from there at runtime, so a new release needs no web deploy.
 const REPO = "abdelmoen1/micro-erp-system";
 const PLAY_STORE = "https://play.google.com/store/apps/details?id=com.hisbah.smartshop";
+const APK = `https://github.com/${REPO}/releases/latest/download/hisbah.apk`;
 
 /** { version } of the newest published release. */
 function useLatestRelease() {
@@ -30,12 +33,19 @@ function useLatestRelease() {
 /**
  * Google's own Arabic «احصل عليه من Google Play» badge, linking to the app's Play page (the Play Store
  * app on an Android phone). The badge is used as Google ships it, trimmed of its transparent margin.
+ * Beside it, the newest APK straight from GitHub.
  */
 function DownloadButton({ large = false, className = "" }) {
   return (
-    <a className={`play-badge${large ? " is-lg" : ""} ${className}`.trim()} href={PLAY_STORE} target="_blank" rel="noopener noreferrer">
-      <img src="/badges/google-play-badge-ar.png" alt="احصل عليه من Google Play" width="564" height="168" />
-    </a>
+    <span className={`app-get ${className}`.trim()}>
+      <a className={`play-badge${large ? " is-lg" : ""}`} href={PLAY_STORE} target="_blank" rel="noopener noreferrer">
+        <img src="/badges/google-play-badge-ar.png" alt="احصل عليه من Google Play" width="564" height="168" />
+      </a>
+      <a className={`btn btn-s apk-dl${large ? " is-lg" : ""}`} href={APK} rel="noopener">
+        <Icon name="download" size={18} strokeWidth={2} />
+        تنزيل مباشر (APK)
+      </a>
+    </span>
   );
 }
 

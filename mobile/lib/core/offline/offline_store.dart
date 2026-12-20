@@ -303,7 +303,8 @@ class OfflineStore {
     for (final row in rows) {
       batch.insert('products', {
         'id': row['id'],
-        'search_key': searchKey(row['name'] as String? ?? ''),
+        // 2.0: a medicine is found offline by its active ingredient too.
+        'search_key': searchKey('${row['name'] ?? ''} ${row['generic_name'] ?? ''}'.trim()),
         'barcode': row['barcode'],
         'status': row['status'] ?? 'active',
         'stock_milli': Quantity.parse(row['current_stock'] ?? 0).milli,

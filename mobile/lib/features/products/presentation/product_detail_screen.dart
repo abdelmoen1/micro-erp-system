@@ -17,8 +17,10 @@ import '../../sale/presentation/sale_detail_screen.dart';
 import '../../sale/presentation/sale_widgets.dart';
 import '../data/product_repository.dart';
 import '../domain/product.dart';
+import '../../clothing/presentation/clothing_fields.dart' show PickChips, defaultCategories, defaultSeasons;
 import 'add_product_flow.dart' show PackSection, productFormErrors;
 import 'extra_barcodes.dart' show ProductBarcodesCard;
+import 'product_extras.dart' show ProductExpiryCard, ProductVariantsCard;
 
 /// The product and its stock ledger, loaded together so the balance and the movements agree.
 final productDetailProvider = FutureProvider.autoDispose.family<(Product, List<StockMove>), int>((ref, id) async {
@@ -124,6 +126,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final t = AppLocalizations.of(context);
     final session = ref.watch(sessionProvider);
     final manager = session is SignedIn && session.user.canOverride;
+    final business = ref.watch(businessTypeProvider);
     final page = ref.watch(productDetailProvider(widget.productId));
 
     return PopScope(
@@ -177,6 +180,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   if (!p.isWeighed && (p.barcodes.isNotEmpty || (manager && p.isActive))) ...[
                     const SizedBox(height: 12),
                     ProductBarcodesCard(product: p, canEdit: manager && p.isActive, onChanged: _refresh),
+                  ],
+                  // 2.0: a clothing model's sizes and colours.
+                  if (!p.isWeighed && (p.isVariant || (business.sellsVariants && manager && p.isActive))) ...[
+                    const SizedBox(height: 12),
+                    ProductVariantsCard(product: p, canEdit: manager && p.isActive, onChanged: _refresh),
+                  ],
+                  // 2.0: expiry dates for pharmacies and perfume shops.
+                  if (business.tracksExpiry) ...[
+                    const SizedBox(height: 12),
+                    ProductExpiryCard(product: p, canEdit: manager && p.isActive),
                   ],
                   const SizedBox(height: 18),
                   GroupLabel(t.prodMovements),
@@ -254,6 +267,8 @@ class _Summary extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(p.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                      if (p.genericName != null && p.genericName!.isNotEmpty)
+                        Text('${t.prodGenericName}: ${p.genericName}', style: muted),
                       if (p.barcode != null) LtrValue(p.barcode!, style: muted),
                     ],
                   ),
@@ -577,14 +592,30 @@ class _EditProductSheetState extends ConsumerState<EditProductSheet> {
   late final _minimum = TextEditingController(text: widget.product.minimumStock.format(widget.product.unit));
   late final _packSize = TextEditingController(text: widget.product.packSize?.toString() ?? '');
   late final _packPrice = TextEditingController(text: widget.product.packPrice ?? '');
+  late final _generic = TextEditingController(text: widget.product.genericName ?? '');
+  late final _size = TextEditingController(text: widget.product.size ?? '');
+  late final _color = TextEditingController(text: widget.product.color ?? '');
   late bool _pack = widget.product.hasPack;
+  late Set<String> _category = {?widget.product.category};
+  late Set<String> _season = {?widget.product.season};
   bool _saving = false;
   Map<String, String> _errors = const {};
   String? _banner;
 
+  /// 2.0: the active ingredient for pharmacies (or a product that already has one).
+  bool get _showGeneric => ref.read(businessTypeProvider).hasGenericName || widget.product.genericName != null;
+
+  /// 2.0: size and colour for clothing shops (or an item that already has them).
+  bool get _showVariant =>
+      !widget.product.isWeighed && (ref.read(businessTypeProvider).sellsVariants || widget.product.isVariant);
+
+  /// 2.0: a clothing shop's section and season, for an item that is not part of a model (the
+  /// model's own sheet sets them on every size and colour at once).
+  bool get _showSection => ref.read(businessTypeProvider).sellsVariants && !widget.product.isVariant && !widget.product.isWeighed;
+
   @override
   void dispose() {
-    for (final c in [_name, _price, _cost, _minimum, _packSize, _packPrice]) {
+    for (final c in [_name, _price, _cost, _minimum, _packSize, _packPrice, _generic, _size, _color]) {
       c.dispose();
     }
     super.dispose();
@@ -618,6 +649,12 @@ class _EditProductSheetState extends ConsumerState<EditProductSheet> {
       // A carton is sent whole or cleared whole, never half-set.
       if (withPack) ...{'pack_size': _packSize.text.trim(), 'pack_price': _packPrice.text.trim()},
       if (!withPack && p.hasPack) ...{'pack_size': null, 'pack_price': null},
+      if (_showGeneric) 'generic_name': _generic.text.trim().isEmpty ? null : _generic.text.trim(),
+      if (_showSection) ...{'category': _category.firstOrNull, 'season': _season.firstOrNull},
+      if (_showVariant) ...{
+        'size': _size.text.trim().isEmpty ? null : _size.text.trim(),
+        'color': _color.text.trim().isEmpty ? null : _color.text.trim(),
+      },
     };
     setState(() => _saving = true);
     try {
@@ -663,6 +700,38 @@ class _EditProductSheetState extends ConsumerState<EditProductSheet> {
               const SizedBox(height: 12),
             ],
             MoreField(fieldKey: 'edit.name', label: t.formName, controller: _name, hint: t.formNameHint, required: true, error: _errors['name'], enabled: !_saving),
+            if (_showGeneric)
+              MoreField(
+                fieldKey: 'edit.generic_name',
+                label: t.prodGenericName,
+                controller: _generic,
+                hint: t.prodGenericHint,
+                error: _errors['generic_name'],
+                enabled: !_saving,
+              ),
+            if (_showVariant)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: MoreField(fieldKey: 'edit.size', label: t.prodSize, controller: _size, error: _errors['size'], enabled: !_saving),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: MoreField(fieldKey: 'edit.color', label: t.prodColor, controller: _color, error: _errors['color'], enabled: !_saving),
+                  ),
+                ],
+              ),
+            if (_showSection) ...[
+              GroupLabel(t.cloCategory),
+              const SizedBox(height: 8),
+              PickChips(options: {..._category, ...defaultCategories(t)}.toList(), picked: _category, single: true, enabled: !_saving, onChanged: (v) => setState(() => _category = v)),
+              const SizedBox(height: 12),
+              GroupLabel(t.cloSeason),
+              const SizedBox(height: 8),
+              PickChips(options: {..._season, ...defaultSeasons(t)}.toList(), picked: _season, single: true, enabled: !_saving, onChanged: (v) => setState(() => _season = v)),
+              const SizedBox(height: 12),
+            ],
             MoreField(
               fieldKey: 'edit.selling_price',
               label: t.formPrice,

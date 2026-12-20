@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../core/money/fixed_point.dart';
+import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/latin_digits.dart';
 import '../../../core/widgets/ltr_value.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../products/domain/product.dart';
+import '../../products/presentation/product_extras.dart' show pickExpiryDate;
 import '../../sale/presentation/sale_widgets.dart';
 import '../domain/goods.dart';
 
@@ -20,7 +24,7 @@ class GoodsItemSeed {
 
 /// One item of the delivery, on its own page after the camera closes: carton or weight, how many,
 /// and the selling price. Pops the finished [GoodsLine].
-class GoodsItemScreen extends StatefulWidget {
+class GoodsItemScreen extends ConsumerStatefulWidget {
   const GoodsItemScreen({super.key, this.seed = const GoodsItemSeed(), this.line, this.onAttachFlavour});
 
   final GoodsItemSeed seed;
@@ -33,10 +37,10 @@ class GoodsItemScreen extends StatefulWidget {
   final Future<bool> Function()? onAttachFlavour;
 
   @override
-  State<GoodsItemScreen> createState() => _GoodsItemScreenState();
+  ConsumerState<GoodsItemScreen> createState() => _GoodsItemScreenState();
 }
 
-class _GoodsItemScreenState extends State<GoodsItemScreen> {
+class _GoodsItemScreenState extends ConsumerState<GoodsItemScreen> {
   late final _name = TextEditingController(text: widget.line?.name ?? widget.seed.product?.name ?? widget.seed.name);
   late final _barcode = TextEditingController(text: _scanned ?? widget.line?.barcode);
   late final _cartons = TextEditingController(text: _lineCartons);
@@ -47,6 +51,9 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
   late final _kilos = TextEditingController(text: _lineKilos);
   late final _sell = TextEditingController(text: widget.line?.sellingPrice ?? widget.seed.product?.sellingPrice);
   late GoodsKind _kind = widget.line?.kind ?? _productKind;
+
+  /// 2.0: pharmacies and perfume shops note the goods' expiry date (optional).
+  late DateTime? _expiry = DateTime.tryParse(widget.line?.expiryDate ?? '');
 
   /// Open when the line came by the case, or the product did last time.
   late bool _byCase = widget.line != null ? widget.line!.byCase : (widget.seed.product?.caseSize ?? 0) > 1;
@@ -166,6 +173,7 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
         sellingPrice: _price()!.toApi(),
         buyPrice: widget.line?.byCase == (hasCases && !weighed) ? widget.line?.buyPrice : null,
         cartonPrice: widget.line?.cartonPrice,
+        expiryDate: _expiry == null ? null : DateFormat('yyyy-MM-dd').format(_expiry!),
       ),
     );
   }
@@ -318,6 +326,36 @@ class _GoodsItemScreenState extends State<GoodsItemScreen> {
                   ],
                   const SizedBox(height: 14),
                   _field('sell', weighed ? t.goodsSellKilo : t.goodsSellPiece, _sell, number: true, decimal: true),
+                  if (ref.watch(businessTypeProvider).tracksExpiry) ...[
+                    const SizedBox(height: 14),
+                    Text(t.goodsExpiry, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            key: const Key('goodsItem.expiry'),
+                            onPressed: () async {
+                              final now = DateTime.now();
+                              final picked = await pickExpiryDate(context, initial: _expiry ?? DateTime(now.year + 1, now.month, 1));
+                              if (picked != null) setState(() => _expiry = picked);
+                            },
+                            icon: const Icon(Icons.event_outlined),
+                            label: _expiry == null
+                                ? Text(t.expPickDate)
+                                : LtrValue(DateFormat('yyyy-MM-dd').format(_expiry!)),
+                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(HisbahSize.field)),
+                          ),
+                        ),
+                        if (_expiry != null)
+                          IconButton(
+                            tooltip: t.cancel,
+                            onPressed: () => setState(() => _expiry = null),
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

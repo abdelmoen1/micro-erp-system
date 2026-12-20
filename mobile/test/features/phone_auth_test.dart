@@ -145,6 +145,7 @@ void main() {
     expect(api.requestsTo('POST /register').single.data, {
       'store_name': 'بقالة الأمل',
       'owner_name': 'سامي',
+      'business_type': 'grocery',
       'owner_phone': '0599123456',
       'phone': '0599123456',
       'address': 'شارع الوحدة، غزة',

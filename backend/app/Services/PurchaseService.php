@@ -77,6 +77,11 @@ class PurchaseService
                     'case_price' => $line['case_price'],
                     'line_total' => $line['line_total'],
                 ]);
+
+                // 2.0: goods with an expiry date (pharmacies) start a batch on the product.
+                if (!blank($line['expiry_date'] ?? null)) {
+                    app(ExpiryService::class)->add($user, $product, (string) $line['expiry_date'], (string) $line['quantity'], $invoice->id);
+                }
             }
 
             // Older apps still send what was paid with the delivery.
@@ -172,6 +177,8 @@ class PurchaseService
             }
 
             $removed = $this->takeBackStock($actor, $locked, $reason);
+            // The expiry dates that came with these goods go with them.
+            \App\Models\ProductBatch::query()->where('purchase_invoice_id', $locked->id)->delete();
 
             foreach ($payments as $payment) {
                 $payment->markVoided($actor, $reason);

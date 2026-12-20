@@ -17,6 +17,9 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AlertController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProductExtrasController;
+use App\Http\Controllers\Api\ClothingController;
+use App\Http\Controllers\Api\AssistantController;
 use App\Http\Controllers\Api\ProductBarcodeController;
 use App\Http\Controllers\Api\GuestController;
 use App\Http\Controllers\Api\PurchaseController;
@@ -140,6 +143,10 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     Route::middleware('subscribed')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/alerts', [AlertController::class, 'index']);
+    // 2.0 in-app assistant (Gemini): questions answered, changes proposed as cards for the phone.
+    Route::get('/assistant', [AssistantController::class, 'status']);
+    Route::post('/assistant/messages', [AssistantController::class, 'message'])->middleware('throttle:20,1');
+    Route::delete('/assistant/conversations/{conversation}', [AssistantController::class, 'forget'])->whereUuid('conversation');
     Route::post('/invitations', [InvitationController::class, 'store'])->middleware(['real.store', 'entitled:staff']);
     Route::get('/users', [UserController::class, 'index']);
 
@@ -166,6 +173,8 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     Route::get('products/low-stock', [ProductController::class, 'lowStock']);
     Route::get('products/negative-stock', [ProductController::class, 'negativeStock']);
     Route::get('products/stock-value', [ProductController::class, 'stockValue']);
+    // 2.0: goods that expire soon (pharmacies, perfume shops).
+    Route::get('products/expiring', [ProductExtrasController::class, 'expiring']);
     Route::post('products/import', [ProductController::class, 'import'])->middleware('entitled:csv_import');
     Route::get('products', [ProductController::class, 'index']);
     Route::post('products', [ProductController::class, 'store']);
@@ -178,6 +187,19 @@ Route::middleware(['auth:sanctum', 'active', 'store', 'throttle:api'])->group(fu
     // Extra barcodes: other flavours or colours sold as the same product.
     Route::post('products/{product}/barcodes', [ProductBarcodeController::class, 'store']);
     Route::delete('products/{product}/barcodes/{barcode}', [ProductBarcodeController::class, 'destroy']);
+    // 2.0: a clothing model's sizes and colours; expiry dates of the goods on the shelf.
+    Route::get('products/{product}/variants', [ProductExtrasController::class, 'variants']);
+    Route::post('products/{product}/variants', [ProductExtrasController::class, 'addVariants']);
+    Route::get('products/{product}/batches', [ProductExtrasController::class, 'batches']);
+    Route::post('products/{product}/batches', [ProductExtrasController::class, 'addBatch']);
+    Route::delete('products/{product}/batches/{batch}', [ProductExtrasController::class, 'removeBatch'])->whereNumber('batch');
+    // 2.0 clothing (2026-12-19): the whole model at once, label barcodes, end-of-season sale, stock report.
+    Route::post('products/{product}/variants/barcodes', [ClothingController::class, 'barcodes']);
+    Route::patch('products/{product}/model', [ClothingController::class, 'updateModel']);
+    Route::post('clothing/markdown', [ClothingController::class, 'markdown']);
+    Route::post('clothing/markdown/end', [ClothingController::class, 'endMarkdown']);
+    Route::get('clothing/labels', [ClothingController::class, 'labels']);
+    Route::get('clothing/report', [ClothingController::class, 'report']);
 
     // Stock adjustments (US-0402): idempotent like the financial writes (05 §2).
     Route::post('stock-adjustments', [StockAdjustmentController::class, 'store'])->middleware('idempotent');

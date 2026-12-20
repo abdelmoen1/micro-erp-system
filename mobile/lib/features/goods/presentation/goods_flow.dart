@@ -9,6 +9,8 @@ import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/message_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
+import '../../clothing/presentation/labels_sheet.dart';
+import '../../clothing/presentation/receive_model_screen.dart';
 import '../../more/presentation/more_widgets.dart' show pushScreen;
 import '../../products/domain/product.dart';
 import '../../products/domain/product_code_payload.dart';
@@ -23,8 +25,8 @@ import 'supplier_screens.dart' show fullTime;
 
 /// «تسجيل بضاعة». True when a delivery was recorded. With [barcode] (a code the till did not
 /// know), the first item opens at once with that code.
-Future<bool> openGoodsFlow(BuildContext context, {String? barcode}) async {
-  final done = await pushScreen<bool>(context, GoodsFlowScreen(barcode: barcode));
+Future<bool> openGoodsFlow(BuildContext context, {String? barcode, GoodsPrefill? prefill}) async {
+  final done = await pushScreen<bool>(context, GoodsFlowScreen(barcode: barcode, prefill: prefill));
   return done ?? false;
 }
 
@@ -34,7 +36,10 @@ enum _Step { items, supplier, invoice }
 /// is saved on the supplier's account and shown as an invoice; payments are recorded there.
 /// Totals are computed here for the screen and again by the server; nobody types them.
 class GoodsFlowScreen extends ConsumerStatefulWidget {
-  const GoodsFlowScreen({super.key, this.barcode});
+  const GoodsFlowScreen({super.key, this.barcode, this.prefill});
+
+  /// 2.0: lines and supplier the assistant heard, ready to check.
+  final GoodsPrefill? prefill;
 
   /// Scanned at the till and unknown to the store: the first item starts with it.
   final String? barcode;
@@ -64,6 +69,13 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
   void initState() {
     super.initState();
     _loadSuppliers();
+    final prefill = widget.prefill;
+    if (prefill != null) {
+      _supplier.text = prefill.supplierName ?? '';
+      for (final item in prefill.lines) {
+        _addLine(item.line, buy: item.buy, carton: item.carton);
+      }
+    }
     final barcode = widget.barcode;
     if (barcode != null && barcode.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -170,6 +182,31 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
     return price == null || product?.packSize != line.packSize ? null : Money.parse(price);
   }
 
+  /// A clothing model's sizes and colours, one line each; a size already on the delivery adds up.
+  Future<void> _addModel() async {
+    final received = await openReceiveModel(context);
+    if (received == null || received.isEmpty || !mounted) return;
+    setState(() {
+      for (final (:line, :buy) in received) {
+        final same = _lines.indexWhere((l) => l.productId != null && l.productId == line.productId);
+        if (same < 0) {
+          _addLine(line, buy: buy);
+          continue;
+        }
+        final old = _lines[same];
+        _lines[same] = GoodsLine(
+          name: old.name,
+          kind: old.kind,
+          sellingPrice: old.sellingPrice,
+          productId: old.productId,
+          barcode: old.barcode,
+          cartons: old.cartons + line.cartons,
+          packSize: 1,
+        );
+      }
+    });
+  }
+
   Future<void> _addByHand() async {
     final line = await Navigator.of(context).push<GoodsLine>(MaterialPageRoute(builder: (_) => const GoodsItemScreen()));
     if (line != null && mounted) setState(() => _addLine(line));
@@ -184,6 +221,7 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
       // A carton price is not a case price: switching how the line came asks for its price again.
       if (line.byCase != _lines[index].byCase) _buy[index].clear();
       _lines[index] = line;
+      if (!_lines.any((l) => l.needsBarcode)) _banner = null;
     });
   }
 
@@ -351,6 +389,17 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
           ],
         ),
       ),
+      // Clothing shops: a whole model in its sizes and colours at once.
+      if (ref.watch(businessTypeProvider).sellsVariants)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: OutlinedButton.icon(
+            key: const Key('goods.clothingModel'),
+            onPressed: _checking ? null : _addModel,
+            icon: const Icon(Icons.checkroom_outlined),
+            label: Text(t.cloReceiveButton),
+          ),
+        ),
       if (_checking) const LinearProgressIndicator(minHeight: 2),
       Expanded(
         child: _lines.isEmpty
@@ -369,11 +418,22 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
                 ),
               ),
       ),
+      if (_banner != null && _step == _Step.items)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: MessageBanner(icon: Icons.warning_amber_rounded, text: _banner!),
+        ),
       if (_lines.isNotEmpty)
         ActionBar(
           child: FilledButton(
             key: const Key('goods.toSupplier'),
             onPressed: () => setState(() {
+              // Lines the assistant filled may still lack a barcode: tapped, they open to add it.
+              if (_lines.any((l) => l.needsBarcode)) {
+                _banner = t.goodsAddBarcodes;
+                return;
+              }
+              _banner = null;
               _showErrors = false;
               _step = _Step.supplier;
             }),
@@ -502,6 +562,20 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
                   ],
                 ),
               ),
+              // Clothing shops tag what came in before it goes on the rail.
+              if (ref.watch(businessTypeProvider).sellsVariants && lines.any((l) => !l.needsBarcode)) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  key: const Key('goods.labels'),
+                  onPressed: () => openLabelPrint(context, [
+                    for (final l in lines)
+                      if (!l.needsBarcode)
+                        LabelItem(name: l.name, price: Money.parse(l.sellingPrice), barcode: l.barcode!, copies: l.pieces),
+                  ]),
+                  icon: const Icon(Icons.sell_outlined),
+                  label: Text(t.cloPrintLabelsForDelivery),
+                ),
+              ],
             ],
           ),
         ),
@@ -618,6 +692,8 @@ class _LineTile extends StatelessWidget {
                   children: [
                     Text(line.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                     Text(_amount(t, line), style: const TextStyle(fontSize: 15, color: HisbahColors.inkMuted)),
+                    if (line.needsBarcode)
+                      Text(t.goodsLineNoBarcode, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: StatusTone.error.fg)),
                   ],
                 ),
               ),

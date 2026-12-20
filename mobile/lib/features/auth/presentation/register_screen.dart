@@ -18,6 +18,7 @@ import '../../sale/presentation/sale_widgets.dart' show BodyText;
 import '../domain/phone_number.dart';
 import '../domain/registration_form.dart';
 import '../../guide/coach_tour.dart';
+import 'business_type_picker.dart';
 import 'otp_widgets.dart';
 
 /// Store-owner registration: the web /join form's three steps, fields, rules and request
@@ -363,6 +364,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     0 => [
       _field(RegistrationField.storeName, t.storeNameLabel, hint: t.phRegStoreName),
       _field(RegistrationField.ownerName, t.ownerNameLabel, hint: t.phOwnerName, autofill: const [AutofillHints.name]),
+      Text(t.bizTitle, style: Theme.of(context).textTheme.labelMedium),
+      const SizedBox(height: 4),
+      Text(t.bizHint, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 8),
+      BusinessTypePicker(
+        value: _draft.businessType,
+        enabled: !_submitting,
+        onChanged: (type) => setState(() => _draft.businessType = type),
+      ),
+      const SizedBox(height: 16),
     ],
     1 => [
       _field(

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../features/auth/domain/app_user.dart' show BusinessType;
 import '../features/auth/application/session_controller.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/customers/data/customer_repository.dart';
@@ -125,3 +126,9 @@ final moreRepositoryProvider = Provider<MoreRepository>(
 );
 
 final sessionProvider = NotifierProvider<SessionController, SessionState>(SessionController.new);
+
+/// What the signed-in shop sells (2.0): grocery when signed out or on an older server.
+final businessTypeProvider = Provider<BusinessType>((ref) {
+  final session = ref.watch(sessionProvider);
+  return session is SignedIn ? session.user.businessType : BusinessType.grocery;
+});

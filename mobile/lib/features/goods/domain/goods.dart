@@ -25,7 +25,11 @@ class GoodsLine {
     this.kilos = Quantity.zero,
     this.buyPrice,
     this.cartonPrice,
+    this.expiryDate,
   });
+
+  /// 2.0: YYYY-MM-DD for pharmacies and perfume shops; the server starts a batch with it.
+  final String? expiryDate;
 
   final int? productId;
   final String name;
@@ -51,6 +55,9 @@ class GoodsLine {
   final Money? cartonPrice;
 
   bool get isWeighed => kind == GoodsKind.weight;
+
+  /// A carton is found by its barcode; a line the assistant filled may not have one yet.
+  bool get needsBarcode => !isWeighed && (barcode == null || barcode!.trim().isEmpty);
 
   /// Every carton of the line, those in the cases included.
   int get allCartons => cartons + cases * caseSize;
@@ -102,6 +109,7 @@ class GoodsLine {
     kilos: kilos,
     buyPrice: buy,
     cartonPrice: carton,
+    expiryDate: expiryDate,
   );
 
   /// What the phone's catalog learns from this line while the delivery waits to be sent: the prices
@@ -137,6 +145,7 @@ class GoodsLine {
     if (byCase) 'case_price': buyPrice?.toApi() else 'buy_price': buyPrice?.toApi(),
     'selling_price': sellingPrice,
     if (sellsByCarton) 'carton_price': cartonPrice?.toApi(),
+    'expiry_date': ?expiryDate,
   };
 }
 
@@ -418,4 +427,52 @@ class GoodsReceipt {
 
   /// Saved on the phone without internet; sent by the sync when it is back.
   final bool queued;
+}
+
+/// 2.0: a delivery the assistant heard («استلمت من شركة النور 5 كراتين بيبسي…»). It only fills the
+/// goods screen: the shopkeeper checks barcodes and prices there and saves it as usual.
+class GoodsPrefill {
+  const GoodsPrefill({this.supplierName, required this.lines});
+
+  factory GoodsPrefill.fromAssistant(Map<String, dynamic> payload) {
+    Money? money(Object? value) => value == null ? null : Money.parse('$value');
+    int whole(Object? value) => value is num ? value.toInt() : int.tryParse('${value ?? ''}') ?? 0;
+    final lines = <PrefilledLine>[];
+    for (final row in payload['lines'] as List<dynamic>? ?? const []) {
+      final item = Map<String, dynamic>.from(row as Map);
+      final weighed = item['kind'] == 'weight';
+      final barcode = item['barcode'] as String?;
+      lines.add(
+        PrefilledLine(
+          line: GoodsLine(
+            productId: item['product_id'] == null ? null : whole(item['product_id']),
+            name: '${item['name'] ?? ''}',
+            barcode: weighed || barcode == null || barcode.isEmpty ? null : barcode,
+            kind: weighed ? GoodsKind.weight : GoodsKind.carton,
+            sellingPrice: '${item['selling_price'] ?? '0'}',
+            cartons: weighed ? 0 : whole(item['cartons']),
+            packSize: weighed ? 1 : whole(item['pack_size']).clamp(1, 1 << 20),
+            loosePieces: weighed ? 0 : whole(item['loose_pieces']),
+            kilos: weighed ? Quantity.parse('${item['kilos'] ?? '0'}') : Quantity.zero,
+          ),
+          buy: money(item['buy_price']),
+          carton: money(item['carton_price']),
+        ),
+      );
+    }
+    final supplier = (payload['supplier_name'] as String?)?.trim();
+    return GoodsPrefill(supplierName: supplier == null || supplier.isEmpty ? null : supplier, lines: lines);
+  }
+
+  final String? supplierName;
+  final List<PrefilledLine> lines;
+}
+
+/// One heard line with the prices said for it (null when not said: typed on the supplier step).
+class PrefilledLine {
+  const PrefilledLine({required this.line, this.buy, this.carton});
+
+  final GoodsLine line;
+  final Money? buy;
+  final Money? carton;
 }

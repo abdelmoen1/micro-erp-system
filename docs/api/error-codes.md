@@ -202,6 +202,18 @@ A `201` from `POST /sales` carries `flags` (a list of codes) and `warnings` (one
 | 409 | `NO_SCHEDULED_DELETION` | Nothing to cancel | Reload |
 | 409 | `REQUEST_NOT_PENDING` | Admin: the deletion request was already handled | Reload |
 
+### Smart assistant and shop types (2.0)
+
+| HTTP | `code` | Meaning | Client behaviour |
+|---|---|---|---|
+| 503 | `ASSISTANT_OFF` | The assistant has no Gemini key on this server | Hide the assistant |
+| 429 | `ASSISTANT_DAILY_LIMIT` | The store used today's assistant messages | Show `message`; try tomorrow |
+| 503 | `ASSISTANT_UNREACHABLE` | The server could not reach Gemini | Show `message`; retry later |
+| 429 | `ASSISTANT_BUSY` | Gemini's free tier is busy (rate limited) | Show `message`; retry in a minute |
+| 502 | `ASSISTANT_FAILED` | Gemini answered with an error | Show `message` |
+| 409 | `VARIANTS_PIECES_ONLY` | Sizes and colours are for piece products only | Show `message` |
+| 409 | `BARCODE_UNAVAILABLE` | No free in-store label barcode (prefixes 20–29 all taken for this product id) | Show `message` |
+
 ### Optional `details`
 
 A few codes add a `details` object to the envelope with machine-readable facts (today only the two credit-limit codes). Clients that do not need it can ignore it.

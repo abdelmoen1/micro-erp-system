@@ -1,3 +1,6 @@
+export 'business_type.dart';
+import 'business_type.dart';
+
 enum UserRole {
   owner,
   manager,
@@ -13,6 +16,7 @@ enum UserRole {
 /// The signed-in user as returned by `POST /login` and `GET /me` (docs/api/auth.http).
 class AppUser {
   const AppUser({
+    this.businessType = BusinessType.grocery,
     required this.id,
     required this.name,
     required this.role,
@@ -50,6 +54,7 @@ class AppUser {
       trialEndsAt: DateTime.tryParse(store['trial_ends_at'] as String? ?? ''),
       isGuest: store['is_demo'] as bool? ?? false,
       isPlatformAdmin: json['is_platform_admin'] as bool? ?? false,
+      businessType: BusinessType.parse(store['business_type']),
     );
   }
 
@@ -62,6 +67,9 @@ class AppUser {
   final int? storeId;
   final String storeName;
   final String storeTimezone;
+
+  /// What the shop sells (2.0): switches the pharmacy and clothing screens on.
+  final BusinessType businessType;
 
   /// Printed at the top of the receipt (M-06) when the owner entered them.
   final String? storePhone;
@@ -102,6 +110,7 @@ class AppUser {
     trialEndsAt: trialEndsAt,
     isGuest: isGuest,
     isPlatformAdmin: isPlatformAdmin,
+    businessType: businessType,
   );
 
   /// active | trial | expired | inactive, as the server computed it at sign-in.
@@ -138,6 +147,7 @@ class AppUser {
       'subscription_state': subscriptionState,
       'trial_ends_at': trialEndsAt?.toIso8601String(),
       'is_demo': isGuest,
+      'business_type': businessType.apiValue,
     },
   };
 }

@@ -36,6 +36,31 @@ final class Barcode
     }
 
     /**
+     * The shop's own EAN-13 for an item that came without one (a clothing size and colour): an
+     * in-store code (prefix 20–29, never shared with the catalog) made from the product's id, so
+     * no two items anywhere get the same one. [prefix] moves on (21, 22…) only if a shop already
+     * typed that exact code for something else.
+     */
+    public static function internal(int $productId, int $prefix = 20): string
+    {
+        $body = $prefix . str_pad((string) $productId, 10, '0', STR_PAD_LEFT);
+
+        return $body . self::checkDigit($body);
+    }
+
+    /** The GTIN check digit of [body] (all digits, without the check digit itself). */
+    public static function checkDigit(string $body): int
+    {
+        $sum = 0;
+        $digits = strrev($body);
+        for ($i = 0; $i < strlen($digits); $i++) {
+            $sum += (int) $digits[$i] * ($i % 2 === 0 ? 3 : 1);
+        }
+
+        return (10 - $sum % 10) % 10;
+    }
+
+    /**
      * Only real, globally assigned GTINs enter the shared catalog: 8, 13 or 14 digits with a valid
      * check digit, and not a restricted-circulation code (in-store / variable-weight 02x, 04x, 2xx;
      * coupons 98x–99x; GTIN-8 0 and 2), which every shop reuses for its own items.

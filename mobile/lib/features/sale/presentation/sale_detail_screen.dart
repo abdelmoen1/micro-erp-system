@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/motion/motion.dart';
 import '../../../core/money/fixed_point.dart';
@@ -9,6 +10,8 @@ import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
+import '../../clothing/application/exchange.dart';
+import '../../shell/app_shell.dart' show AppTab;
 import '../../more/presentation/more_widgets.dart' show pushScreen;
 import '../../print/application/print_documents.dart';
 import '../../print/presentation/print_sheet.dart';
@@ -31,9 +34,12 @@ class SaleDetailScreen extends ConsumerWidget {
 
   final int saleId;
 
-  Future<void> _return(BuildContext context, WidgetRef ref, SaleReceipt sale, AppLocalizations t) async {
+  /// [exchange]: the goods come back to be swapped (clothing shops). After the return the till
+  /// opens with what the customer is owed, so the cashier only takes the difference.
+  Future<void> _return(BuildContext context, WidgetRef ref, SaleReceipt sale, AppLocalizations t, {bool exchange = false}) async {
     final session = ref.read(sessionProvider);
     final user = session is SignedIn ? session.user : null;
+    Money? refunded;
     final saved = await pushScreen<bool>(
       context,
       ReturnFormScreen(
@@ -57,11 +63,18 @@ class SaleDetailScreen extends ConsumerWidget {
         flagLabel: t.retDamaged,
         submit: (lines, reason) async {
           final record = await ref.read(saleRepositoryProvider).returnSale(sale.id, lines: lines, reason: reason);
+          refunded = record.refund;
           return saleReturnDocument(t, record, user);
         },
       ),
     );
-    if (saved ?? false) ref.invalidate(saleDetailProvider(saleId));
+    if (!(saved ?? false)) return;
+    ref.invalidate(saleDetailProvider(saleId));
+    if (exchange && refunded != null && context.mounted) {
+      ref.read(exchangeCreditProvider.notifier).start(sale.id, refunded!);
+      Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
+      if (context.mounted) GoRouter.of(context).go(AppTab.pos.path);
+    }
   }
 
   @override
@@ -103,6 +116,17 @@ class SaleDetailScreen extends ConsumerWidget {
                       ],
                     ],
                   ),
+                  // Clothing shops swap more than they refund: a return, then the new item at the till.
+                  if (returnable && ref.watch(businessTypeProvider).sellsVariants)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: OutlinedButton.icon(
+                        key: const Key('saleDetail.exchange'),
+                        onPressed: () => _return(context, ref, data, t, exchange: true),
+                        icon: const Icon(Icons.swap_horiz_rounded),
+                        label: Text(t.cloExchange),
+                      ),
+                    ),
                   if (voidable)
                     TextButton(
                       key: const Key('saleDetail.void'),

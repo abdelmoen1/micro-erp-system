@@ -151,6 +151,7 @@ class AuthService
 
             $store = new Store([
                 'name' => $data['store_name'],
+                'business_type' => $data['business_type'] ?? Store::BUSINESS_GROCERY,
                 'phone' => $data['phone'] ?? null,
                 'address' => $data['address'] ?? null,
                 'area' => $data['area'] ?? null,
