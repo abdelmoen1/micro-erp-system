@@ -138,16 +138,19 @@ mixin TillActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// received here (cartons, pieces, selling price, then the supplier's invoice), or another flavour
   /// of a product they have (the code is linked to it). Either way it then goes into the cart. An
   /// employee (or a choice left open) gets the «unknown code» message with search.
+  /// A clothing shop: a new model received in its sizes (the code on one of them), or a size of a
+  /// model it has; the size the code is on then goes into the cart.
   Future<void> addUnknown(String code) async {
     if (!canStockAtTill(ref)) {
       showFeedback(ScanFeedback(ScanFeedbackKind.unknown, code: code));
       return;
     }
     showFeedback(null);
-    final choice = await covered('choice', () => askUnknownCode(context, code));
+    final clothing = ref.read(businessTypeProvider).sellsVariants;
+    final choice = await covered('choice', () => askUnknownCode(context, code, clothing: clothing));
     if (!mounted) return;
     if (choice == UnknownCodeChoice.flavour) {
-      final product = await covered('flavour', () => attachAsFlavour(context, ref, code));
+      final product = await covered('flavour', () => attachAsFlavour(context, ref, code, clothing: clothing));
       if (!mounted) return;
       if (product == null) return showFeedback(ScanFeedback(ScanFeedbackKind.unknown, code: code));
       return addToTill(product);

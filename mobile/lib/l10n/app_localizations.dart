@@ -10386,6 +10386,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل الأقسام'**
   String get cloAllSections;
+
+  /// No description provided for @cloCodeNewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام موديل بمقاساته، وهالباركود لمقاس منه'**
+  String get cloCodeNewBody;
+
+  /// No description provided for @cloCodeExisting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاس من موديل موجود'**
+  String get cloCodeExisting;
+
+  /// No description provided for @cloCodeExistingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الموديل والمقاس، وبصير ينطق فيه'**
+  String get cloCodeExistingBody;
+
+  /// No description provided for @cloCodeWhichModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالباركود لأي موديل؟'**
+  String get cloCodeWhichModel;
+
+  /// No description provided for @cloCodeWhichSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار مقاس ولون هالباركود'**
+  String get cloCodeWhichSize;
+
+  /// No description provided for @cloFactoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'باركود المصنع'**
+  String get cloFactoryTitle;
+
+  /// No description provided for @cloFactoryNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'القطع عليها باركود؟ امسحه لكل مقاس وبينطق فيه على الكاشير. اللي بلا باركود بنطبعله ملصق.'**
+  String get cloFactoryNote;
+
+  /// No description provided for @cloFactoryScan.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get cloFactoryScan;
+
+  /// No description provided for @cloFactoryPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباركود اللي مسحته لأي مقاس؟'**
+  String get cloFactoryPending;
+
+  /// No description provided for @cloFactoryThis.
+  ///
+  /// In ar, this message translates to:
+  /// **'هاد'**
+  String get cloFactoryThis;
+
+  /// No description provided for @cloFactoryPickPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار مقاس الباركود اللي مسحته'**
+  String get cloFactoryPickPending;
+
+  /// No description provided for @cloFactoryTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالباركود لـ «{name}» بالمحل'**
+  String cloFactoryTaken(String name);
+
+  /// No description provided for @cloFactoryTwice.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالباركود ممسوح لمقاس تاني'**
+  String get cloFactoryTwice;
+
+  /// No description provided for @cloFactoryNeedQty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الكميات أول، وبعدين امسح الباركود'**
+  String get cloFactoryNeedQty;
+
+  /// No description provided for @cloFactoryRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل الباركود'**
+  String get cloFactoryRemove;
+
+  /// No description provided for @cloFactoryFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما انحفظ باركود {label}: {reason}'**
+  String cloFactoryFailed(String label, String reason);
 }
 
 class _AppLocalizationsDelegate

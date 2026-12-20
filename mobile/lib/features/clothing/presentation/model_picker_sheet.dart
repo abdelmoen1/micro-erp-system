@@ -12,16 +12,18 @@ import '../domain/clothing.dart';
 import 'size_grid.dart';
 
 /// At the till: a clothing model found by name opens as its grid, and one tap on a size and colour
-/// puts that item on the bill. Sold-out cells cannot be picked. [model] is shown at once when the
+/// puts that item on the bill. Sold-out cells cannot be picked, unless [anySize] (a factory barcode
+/// is being linked to a size, which may be sold out today). [model] is shown at once when the
 /// caller already has every row; otherwise the rows are loaded from [product]'s group.
-Future<Product?> pickModelSize(BuildContext context, {required Product product, ClothingModel? model}) =>
-    showSaleSheet<Product>(context, builder: (_) => ModelPickerSheet(product: product, model: model));
+Future<Product?> pickModelSize(BuildContext context, {required Product product, ClothingModel? model, bool anySize = false}) =>
+    showSaleSheet<Product>(context, builder: (_) => ModelPickerSheet(product: product, model: model, anySize: anySize));
 
 class ModelPickerSheet extends ConsumerStatefulWidget {
-  const ModelPickerSheet({super.key, required this.product, this.model});
+  const ModelPickerSheet({super.key, required this.product, this.model, this.anySize = false});
 
   final Product product;
   final ClothingModel? model;
+  final bool anySize;
 
   @override
   ConsumerState<ModelPickerSheet> createState() => _ModelPickerSheetState();
@@ -81,7 +83,7 @@ class _ModelPickerSheetState extends ConsumerState<ModelPickerSheet> {
               ],
             ),
           if (model != null) ...[
-            Text(t.cloPickSize, style: const TextStyle(fontSize: 14, color: HisbahColors.inkMuted)),
+            Text(widget.anySize ? t.cloCodeWhichSize : t.cloPickSize, style: const TextStyle(fontSize: 14, color: HisbahColors.inkMuted)),
             const SizedBox(height: 10),
             SizeGrid(
               sizes: model.sizes,
@@ -91,6 +93,7 @@ class _ModelPickerSheetState extends ConsumerState<ModelPickerSheet> {
                 return StockCell(
                   product: item,
                   outLabel: t.cloOut,
+                  pickOut: widget.anySize,
                   onTap: item == null ? null : () => Navigator.of(context).pop(item),
                 );
               },
