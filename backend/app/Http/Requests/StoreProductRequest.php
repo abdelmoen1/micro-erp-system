@@ -56,6 +56,7 @@ class StoreProductRequest extends FormRequest
             'cost_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:' . Money::MAX],
             'current_stock' => ['required', ...ProductMessages::stockRules($unit)],
             'minimum_stock' => ['sometimes', ...ProductMessages::stockRules($unit)],
+            ...ProductMessages::detailRules(),
             ...Pack::rules(),
         ];
     }

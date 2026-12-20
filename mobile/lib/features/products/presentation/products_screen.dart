@@ -13,6 +13,7 @@ import '../../../core/widgets/ltr_value.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
+import '../../clothing/data/clothing_repository.dart';
 import '../../goods/presentation/goods_flow.dart';
 import '../../sale/presentation/sale_widgets.dart';
 import '../../shell/tab_screens.dart';
@@ -35,6 +36,10 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   Timer? _debounce;
   int _generation = 0;
   String? _stock;
+
+  /// Clothing shops: one section (رجالي، نسائي…), from the sections the shop uses.
+  String? _section;
+  List<String> _sections = const [];
   List<Product> _products = const [];
   bool _loading = true;
   bool _failed = false;
@@ -43,6 +48,11 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   void initState() {
     super.initState();
     _load();
+    if (ref.read(businessTypeProvider).sellsVariants) {
+      ref.read(clothingRepositoryProvider).labels().then((labels) {
+        if (mounted) setState(() => _sections = labels.categories);
+      });
+    }
   }
 
   @override
@@ -62,7 +72,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       final inactive = _stock == 'inactive';
       final rows = await ref
           .read(productRepositoryProvider)
-          .list(query: _query.text, stock: inactive ? null : _stock, inactive: inactive);
+          .list(query: _query.text, stock: inactive ? null : _stock, inactive: inactive, category: _section);
       if (!mounted || generation != _generation) return;
       setState(() {
         _products = rows;
@@ -159,6 +169,29 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     ),
                 ],
               ),
+              if (_sections.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  key: const Key('products.sections'),
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final (value, label) in [(null, t.cloAllSections), for (final s in _sections) (s, s)])
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: ChoiceChip(
+                            label: Text(label),
+                            selected: _section == value,
+                            onSelected: (_) {
+                              setState(() => _section = value);
+                              _load();
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               ..._content(t, canAdd),
             ],
@@ -174,7 +207,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     }
     if (_failed) return [ErrorView(message: t.prodLoadError, onRetry: _load)];
     if (_products.isEmpty) {
-      final filtered = _query.text.trim().isNotEmpty || _stock != null;
+      final filtered = _query.text.trim().isNotEmpty || _stock != null || _section != null;
       return [
         EmptyView(
           icon: filtered ? Icons.search_off_rounded : Icons.inventory_2_outlined,

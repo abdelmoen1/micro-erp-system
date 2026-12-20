@@ -33,16 +33,20 @@ class StaffInvite {
 
 /// What the owner edits about the store (GET / PATCH /my-store).
 class StoreProfile {
-  const StoreProfile({required this.name, this.phone, this.address, this.area});
+  const StoreProfile({required this.name, this.phone, this.address, this.area, this.businessType = BusinessType.grocery});
 
   factory StoreProfile.fromJson(Map<String, dynamic> json) => StoreProfile(
     name: json['name'] as String? ?? '',
     phone: json['phone'] as String?,
     address: json['address'] as String?,
     area: json['area'] as String?,
+    businessType: BusinessType.parse(json['business_type']),
   );
 
   final String name;
+
+  /// What the shop sells (2.0); only switches screens on or off.
+  final BusinessType businessType;
   final String? phone;
   final String? address;
   final String? area;
@@ -119,11 +123,23 @@ class MoreRepository {
   }
 
   /// Sends only the fields given; an empty phone, address or area clears it.
-  Future<StoreProfile> updateStore({required String name, String? phone, String? address, String? area}) async {
+  Future<StoreProfile> updateStore({
+    required String name,
+    String? phone,
+    String? address,
+    String? area,
+    BusinessType? businessType,
+  }) async {
     String? blankToNull(String? v) => v == null || v.trim().isEmpty ? null : v.trim();
     final body = await _api.patch(
       '/my-store',
-      body: {'name': name.trim(), 'phone': blankToNull(phone), 'address': blankToNull(address), 'area': blankToNull(area)},
+      body: {
+        'name': name.trim(),
+        'phone': blankToNull(phone),
+        'address': blankToNull(address),
+        'area': blankToNull(area),
+        'business_type': ?businessType?.apiValue,
+      },
     );
     return StoreProfile.fromJson(body['store'] as Map<String, dynamic>);
   }

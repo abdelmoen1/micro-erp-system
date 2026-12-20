@@ -20,6 +20,7 @@ class Store extends Model
 {
     protected $fillable = [
         'name',
+        'business_type',
         'phone',
         'address',
         'area',
@@ -32,6 +33,7 @@ class Store extends Model
     protected $attributes = [
         'status' => self::STATUS_ACTIVE,
         'is_demo' => false,
+        'business_type' => self::BUSINESS_GROCERY,
         'subscription_status' => self::SUBSCRIPTION_INACTIVE,
     ];
 
@@ -47,6 +49,40 @@ class Store extends Model
         'has_access',
         'free_notebook',
     ];
+
+    /**
+     * What the shop sells (2.0). It only switches screens on or off: pharmacies and perfume shops
+     * get expiry dates and the active ingredient, clothing shops get sizes and colours.
+     */
+    public const BUSINESS_GROCERY = 'grocery';
+
+    public const BUSINESS_PHARMACY = 'pharmacy';
+
+    public const BUSINESS_CLOTHING = 'clothing';
+
+    public const BUSINESS_TYPES = [
+        self::BUSINESS_GROCERY,
+        self::BUSINESS_PHARMACY,
+        self::BUSINESS_CLOTHING,
+        'cosmetics',
+        'electronics',
+        'stationery',
+        'produce',
+        'other',
+    ];
+
+    /** Business types whose goods carry an expiry date. */
+    public const EXPIRY_TYPES = [self::BUSINESS_PHARMACY, 'cosmetics'];
+
+    public function tracksExpiry(): bool
+    {
+        return in_array($this->business_type, self::EXPIRY_TYPES, true);
+    }
+
+    public function sellsVariants(): bool
+    {
+        return $this->business_type === self::BUSINESS_CLOTHING;
+    }
 
     /** D-23 / CR-14: Gaza pilot default; each store may use its own zone. */
     public const DEFAULT_TIMEZONE = 'Asia/Gaza';

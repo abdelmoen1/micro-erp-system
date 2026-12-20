@@ -30,9 +30,17 @@ enum _Blocked { permission, bluetoothOff, noPrinters }
 /// Bluetooth printers paired with the phone, the paper in them, and Android's print screen for any
 /// other printer or a PDF. The last printer used comes up selected.
 class PrintSheet extends ConsumerStatefulWidget {
-  const PrintSheet({super.key, required this.document});
+  const PrintSheet({super.key, required PrintDocument this.document}) : title = null, bluetooth = null, system = null;
 
-  final PrintDocument document;
+  /// Anything else drawn by the caller (clothing labels): [bluetooth] sends it to the chosen roll
+  /// printer, [system] to Android's print screen.
+  const PrintSheet.custom({super.key, required String this.title, required this.bluetooth, required this.system})
+    : document = null;
+
+  final PrintDocument? document;
+  final String? title;
+  final Future<void> Function(PrinterService service, BluetoothPrinter printer, PaperWidth paper)? bluetooth;
+  final Future<void> Function(PrinterService service)? system;
 
   @override
   ConsumerState<PrintSheet> createState() => _PrintSheetState();
@@ -91,7 +99,13 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
       _done = false;
     });
     try {
-      await ref.read(printerServiceProvider).printBluetooth(widget.document, printer, _paper);
+      final service = ref.read(printerServiceProvider);
+      final custom = widget.bluetooth;
+      if (custom != null) {
+        await custom(service, printer, _paper);
+      } else {
+        await service.printBluetooth(widget.document!, printer, _paper);
+      }
       if (mounted) setState(() => _done = true);
     } on PrintFailed {
       if (mounted) setState(() => _failed = true);
@@ -104,7 +118,13 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await ref.read(printerServiceProvider).printSystem(widget.document);
+      final service = ref.read(printerServiceProvider);
+      final custom = widget.system;
+      if (custom != null) {
+        await custom(service);
+      } else {
+        await service.printSystem(widget.document!);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -126,7 +146,10 @@ class _PrintSheetState extends ConsumerState<PrintSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SheetHeader(title: t.printTitle(widget.document.title, widget.document.number), closeLabel: t.backWord),
+          SheetHeader(
+            title: widget.title ?? t.printTitle(widget.document!.title, widget.document!.number),
+            closeLabel: t.backWord,
+          ),
           const SizedBox(height: 12),
           if (_loading)
             const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))

@@ -124,8 +124,20 @@ class PrinterService {
     await _write(_paperKey, paper.name);
 
     final pages = await paintDocument(document, width: paper.dots, scale: paper.scale);
-    final rgba = await pages.single.toByteData(format: ui.ImageByteFormat.rawRgba);
-    final bands = EscPos.raster(rgba!.buffer.asUint8List(), pages.single.width, pages.single.height);
+    await printImagesBluetooth(pages, printer, paper);
+  }
+
+  /// Ready-drawn pictures (labels), one after the other on the roll, in one connection. Each is
+  /// [PaperWidth.dots] wide. Throws [PrintFailed] like [printBluetooth].
+  Future<void> printImagesBluetooth(List<ui.Image> images, BluetoothPrinter printer, PaperWidth paper) async {
+    await _write(_addressKey, printer.address);
+    await _write(_paperKey, paper.name);
+
+    final bands = <Uint8List>[];
+    for (final image in images) {
+      final rgba = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+      bands.addAll(EscPos.raster(rgba!.buffer.asUint8List(), image.width, image.height));
+    }
 
     if (!await _port.connect(printer.address)) throw const PrintFailed();
     try {
@@ -136,6 +148,9 @@ class PrinterService {
       await _port.disconnect();
     }
   }
+
+  /// A finished PDF (a sheet of labels) to Android's print screen.
+  Future<void> printPdf(String jobName, Uint8List pdf) => _port.systemPrint(jobName, pdf);
 
   /// A4 pages for Android's print screen: 1000 dots across a 190 mm line.
   Future<void> printSystem(PrintDocument document) async {

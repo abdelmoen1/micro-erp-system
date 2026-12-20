@@ -62,6 +62,8 @@ class StorePurchaseRequest extends FormRequest
             'lines.*.buy_price' => ['required_without:lines.*.case_price', 'nullable', ...Money::inputRules()],
             'lines.*.selling_price' => ['nullable', ...Money::inputRules()],
             'lines.*.carton_price' => ['nullable', ...Money::inputRules()],
+            // 2.0: the expiry date printed on these goods (pharmacies, perfume shops).
+            'lines.*.expiry_date' => ['nullable', 'date_format:Y-m-d', 'after:2000-01-01', 'before:2100-01-01'],
         ];
     }
 

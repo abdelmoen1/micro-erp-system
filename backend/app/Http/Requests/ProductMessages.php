@@ -18,9 +18,27 @@ final class ProductMessages
         ];
     }
 
+    /** 2.0: the active ingredient (medicines), and the size and colour of one clothing item. */
+    public static function detailRules(): array
+    {
+        return [
+            'generic_name' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'size' => ['sometimes', 'nullable', 'string', 'max:16'],
+            'color' => ['sometimes', 'nullable', 'string', 'max:32'],
+            // Clothing (2026-12-19): the shop's section and the season.
+            'category' => ['sometimes', 'nullable', 'string', 'max:40'],
+            'season' => ['sometimes', 'nullable', 'string', 'max:20'],
+        ];
+    }
+
     public static function all(): array
     {
         return [
+            'generic_name.max' => 'اسم المادة الفعالة طويل جدًا',
+            'size.max' => 'المقاس 16 حرفًا كحد أقصى',
+            'color.max' => 'اللون 32 حرفًا كحد أقصى',
+            'category.max' => 'اسم القسم 40 حرفًا كحد أقصى',
+            'season.max' => 'الموسم 20 حرفًا كحد أقصى',
             'name.required' => 'اسم المنتج مطلوب',
             'name.max' => 'اسم المنتج يجب ألا يزيد عن 255 حرفًا',
             'barcode.unique' => 'الباركود مستخدم لمنتج آخر في متجرك',

@@ -69,12 +69,12 @@ class ProductRepository {
 
   /// M-11: active products by name or barcode; [stock] narrows to `low` or `negative`.
   /// `stock`: low / negative. `inactive`: the stopped products instead of the active ones.
-  Future<List<Product>> list({String query = '', String? stock, bool inactive = false}) async {
+  Future<List<Product>> list({String query = '', String? stock, bool inactive = false, String? category}) async {
     final q = query.trim();
     Future<List<Product>> remote() async {
       final body = await _api.get(
         '/products',
-        query: {'per_page': 50, if (q.isNotEmpty) 'search': q, 'stock': ?stock, if (inactive) 'status': 'inactive'},
+        query: {'per_page': 50, if (q.isNotEmpty) 'search': q, 'stock': ?stock, if (inactive) 'status': 'inactive', 'category': ?category},
       );
       final data = body['data'] as List<dynamic>? ?? const [];
       return [for (final row in data) Product.fromJson(row as Map<String, dynamic>)];
@@ -82,7 +82,10 @@ class ProductRepository {
 
     // Offline, the plain list comes from the cache; the stock filters need the server.
     if (stock != null || inactive) return remote();
-    return _offline.read(remote, (local) => local.searchProducts(q));
+    return _offline.read(remote, (local) async {
+      final rows = await local.searchProducts(q);
+      return category == null ? rows : [for (final p in rows) if (p.category == category) p];
+    });
   }
 
   Future<Product> product(int id) async {
@@ -150,6 +153,90 @@ class ProductRepository {
     final body = await _api.post('/products', body: draft.toJson());
     return Product.fromJson((body['data'] ?? body['product']) as Map<String, dynamic>);
   }
+
+  // ---- 2.0: a clothing model's sizes and colours ----
+
+  /// Every size and colour of [productId]'s model, the model's first row first.
+  Future<List<Product>> variants(int productId) async {
+    final body = await _api.get('/products/$productId/variants');
+    return [for (final row in body['data'] as List<dynamic>? ?? const []) Product.fromJson(row as Map<String, dynamic>)];
+  }
+
+  /// Adds every missing size × colour (Owner / Manager); the phone's catalog learns them at once.
+  Future<List<Product>> addVariants(int productId, {List<String> sizes = const [], List<String> colors = const []}) async {
+    final body = await _api.post('/products/$productId/variants', body: {'sizes': sizes, 'colors': colors});
+    final group = [for (final row in body['data'] as List<dynamic>? ?? const []) Product.fromJson(row as Map<String, dynamic>)];
+    final local = _offline.local;
+    if (local != null && await local.available) await local.upsertProducts([for (final p in group) p.toJson()]);
+    return group;
+  }
+
+  // ---- 2.0: expiry dates (pharmacies, perfume shops) ----
+
+  Future<List<ExpiryBatch>> batches(int productId) async {
+    final body = await _api.get('/products/$productId/batches');
+    return [for (final row in body['data'] as List<dynamic>? ?? const []) ExpiryBatch.fromJson(row as Map<String, dynamic>)];
+  }
+
+  /// [expiryDate] as YYYY-MM-DD; [quantity] in the product's unit.
+  Future<List<ExpiryBatch>> addBatch(int productId, {required String expiryDate, required String quantity}) async {
+    final body = await _api.post('/products/$productId/batches', body: {'expiry_date': expiryDate, 'quantity': quantity});
+    return [for (final row in body['data'] as List<dynamic>? ?? const []) ExpiryBatch.fromJson(row as Map<String, dynamic>)];
+  }
+
+  Future<void> removeBatch(int productId, int batchId) => _api.delete('/products/$productId/batches/$batchId');
+
+  /// Goods on the shelf that expire within [days] (or already did), soonest first.
+  Future<List<ExpiringItem>> expiring({int days = 60}) async {
+    final body = await _api.get('/products/expiring', query: {'days': days});
+    return [for (final row in body['data'] as List<dynamic>? ?? const []) ExpiringItem.fromJson(row as Map<String, dynamic>)];
+  }
+}
+
+/// Goods of one product that came with one expiry date, and what is still on the shelf of them.
+class ExpiryBatch {
+  const ExpiryBatch({
+    required this.id,
+    required this.expiryDate,
+    required this.quantity,
+    required this.remaining,
+    required this.daysLeft,
+  });
+
+  factory ExpiryBatch.fromJson(Map<String, dynamic> json) => ExpiryBatch(
+    id: (json['id'] as num).toInt(),
+    expiryDate: json['expiry_date'] as String? ?? '',
+    quantity: '${json['quantity'] ?? '0'}',
+    remaining: '${json['remaining'] ?? '0'}',
+    daysLeft: (json['days_left'] as num?)?.toInt() ?? 0,
+  );
+
+  final int id;
+
+  /// YYYY-MM-DD.
+  final String expiryDate;
+  final String quantity;
+  final String remaining;
+
+  /// Negative once expired.
+  final int daysLeft;
+
+  bool get expired => daysLeft < 0;
+
+  bool get nothingLeft => Quantity.parse(remaining).isZero;
+}
+
+/// A row of «قرب تنتهي صلاحيتها»: the product and the batch that expires soon.
+class ExpiringItem {
+  const ExpiringItem({required this.product, required this.batch});
+
+  factory ExpiringItem.fromJson(Map<String, dynamic> json) => ExpiringItem(
+    product: Product.fromJson(json['product'] as Map<String, dynamic>),
+    batch: ExpiryBatch.fromJson(json),
+  );
+
+  final Product product;
+  final ExpiryBatch batch;
 }
 
 /// GET /products/catalog-lookup: [product] is already in my store; otherwise [catalogName] and
@@ -176,9 +263,13 @@ class NewProduct {
     this.minimumStock,
     this.packSize,
     this.packPrice,
+    this.genericName,
   });
 
   final String name;
+
+  /// 2.0: a medicine's active ingredient.
+  final String? genericName;
   final String? barcode;
   final ProductUnit unit;
   final String sellingPrice;
@@ -199,6 +290,7 @@ class NewProduct {
     'selling_price': sellingPrice.trim(),
     'cost_price': ?(costPrice?.trim().isEmpty ?? true ? null : costPrice!.trim()),
     'current_stock': currentStock.trim(),
+    'generic_name': ?(genericName?.trim().isEmpty ?? true ? null : genericName!.trim()),
     'minimum_stock': ?(minimumStock?.trim().isEmpty ?? true ? null : minimumStock!.trim()),
     if (_hasPack && unit == ProductUnit.piece) ...{'pack_size': packSize!.trim(), 'pack_price': packPrice!.trim()},
   };

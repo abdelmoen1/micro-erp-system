@@ -41,6 +41,8 @@ const AdminSupplier = lazy(() => import("./pages/AdminSuppliers").then((m) => ({
 const AdminCatalogItem = lazy(() => import("./pages/AdminProducts").then((m) => ({ default: m.AdminCatalogItem })));
 const AdminSupport = lazy(() => import("./pages/AdminSupport"));
 const AdminSubscriptions = lazy(() => import("./pages/AdminSubscriptions"));
+// Development only: the assistant character sheet.
+const HaseebSheet = import.meta.env.DEV ? lazy(() => import("./pages/HaseebSheet")) : null;
 const AdminDeletions = lazy(() => import("./pages/AdminDeletions"));
 // Public: account deletion without the app (Google Play account-deletion requirement).
 const DeleteAccount = lazy(() => import("./pages/DeleteAccount"));
@@ -57,6 +59,7 @@ export default function App() {
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          {HaseebSheet && <Route path="/design/haseeb" element={<HaseebSheet />} />}
           <Route path="/login" element={<Login />} />
           <Route path="/join" element={<Join />} />
           <Route path="/forgot" element={<Forgot />} />

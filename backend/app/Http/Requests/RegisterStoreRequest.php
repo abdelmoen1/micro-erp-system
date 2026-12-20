@@ -28,6 +28,8 @@ class RegisterStoreRequest extends FormRequest
         return [
             'store_name' => ['required', 'string', 'max:255'],
             'owner_name' => ['required', 'string', 'max:255'],
+            // What the shop sells (2.0); older apps send nothing and get a grocery.
+            'business_type' => ['nullable', Rule::in(\App\Models\Store::BUSINESS_TYPES)],
             'owner_phone' => SignInPhone::rules(),
             'phone' => ['nullable', 'string', 'max:10'],
             'address' => ['nullable', 'string', 'max:255'],

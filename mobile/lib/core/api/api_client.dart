@@ -47,11 +47,22 @@ class ApiClient {
     auth,
   );
 
-  Future<Map<String, dynamic>> post(String path, {Object? body, bool auth = true, String? idempotencyKey}) => _send(
+  /// [receiveTimeout] overrides the default wait for a slow answer (the assistant thinks for a while).
+  Future<Map<String, dynamic>> post(
+    String path, {
+    Object? body,
+    bool auth = true,
+    String? idempotencyKey,
+    Duration? receiveTimeout,
+  }) => _send(
     () => dio.post<dynamic>(
       path,
       data: body ?? const <String, dynamic>{},
-      options: Options(extra: {'auth': auth}, headers: {'Idempotency-Key': ?idempotencyKey}),
+      options: Options(
+        extra: {'auth': auth},
+        headers: {'Idempotency-Key': ?idempotencyKey},
+        receiveTimeout: receiveTimeout,
+      ),
     ),
     auth,
   );

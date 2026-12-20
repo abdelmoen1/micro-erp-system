@@ -9330,6 +9330,1062 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا طعم تاني لصنف موجود؟'**
   String get goodsAttachFlavour;
+
+  /// No description provided for @bizTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع المحل'**
+  String get bizTitle;
+
+  /// No description provided for @bizHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنجهّز التطبيق حسب شغلك، وبتقدر تغيّره بعدين من إعدادات المتجر.'**
+  String get bizHint;
+
+  /// No description provided for @bizGrocery.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقالة وسوبرماركت'**
+  String get bizGrocery;
+
+  /// No description provided for @bizPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيدلية'**
+  String get bizPharmacy;
+
+  /// No description provided for @bizClothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملابس وأحذية'**
+  String get bizClothing;
+
+  /// No description provided for @bizCosmetics.
+  ///
+  /// In ar, this message translates to:
+  /// **'عطور ومستحضرات تجميل'**
+  String get bizCosmetics;
+
+  /// No description provided for @bizElectronics.
+  ///
+  /// In ar, this message translates to:
+  /// **'جوالات وإلكترونيات'**
+  String get bizElectronics;
+
+  /// No description provided for @bizStationery.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتبة وقرطاسية'**
+  String get bizStationery;
+
+  /// No description provided for @bizProduce.
+  ///
+  /// In ar, this message translates to:
+  /// **'خضار وفواكه'**
+  String get bizProduce;
+
+  /// No description provided for @bizOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير ذلك'**
+  String get bizOther;
+
+  /// No description provided for @bizPharmacyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواريخ انتهاء ومادة فعالة'**
+  String get bizPharmacyNote;
+
+  /// No description provided for @bizClothingNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاسات وألوان'**
+  String get bizClothingNote;
+
+  /// No description provided for @bizCosmeticsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواريخ انتهاء'**
+  String get bizCosmeticsNote;
+
+  /// No description provided for @bizSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'صار نوع المحل: {type}'**
+  String bizSaved(String type);
+
+  /// No description provided for @prodGenericName.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة الفعالة'**
+  String get prodGenericName;
+
+  /// No description provided for @prodGenericHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل: باراسيتامول'**
+  String get prodGenericHint;
+
+  /// No description provided for @prodSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاس'**
+  String get prodSize;
+
+  /// No description provided for @prodColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللون'**
+  String get prodColor;
+
+  /// No description provided for @varTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاسات والألوان'**
+  String get varTitle;
+
+  /// No description provided for @varAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مقاسات وألوان'**
+  String get varAdd;
+
+  /// No description provided for @varSizes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاسات'**
+  String get varSizes;
+
+  /// No description provided for @varColors.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألوان'**
+  String get varColors;
+
+  /// No description provided for @varCustomHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاس أو لون غير موجود؟ اكتبه هون'**
+  String get varCustomHint;
+
+  /// No description provided for @varAddChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get varAddChip;
+
+  /// No description provided for @varCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّز الأصناف ({count})'**
+  String varCreate(int count);
+
+  /// No description provided for @varEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الصنف ما إله مقاسات أو ألوان لسا.'**
+  String get varEmpty;
+
+  /// No description provided for @varNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل مقاس ولون بيصير صنف إله باركود ومخزون. الجديدة بتبدأ بمخزون صفر وبنفس السعر.'**
+  String get varNote;
+
+  /// No description provided for @varNeedOne.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مقاساً أو لوناً واحداً على الأقل'**
+  String get varNeedOne;
+
+  /// No description provided for @varDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجهيز المقاسات والألوان'**
+  String get varDone;
+
+  /// No description provided for @varPieces.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطعة'**
+  String varPieces(String count);
+
+  /// No description provided for @expTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواريخ الانتهاء'**
+  String get expTitle;
+
+  /// No description provided for @expAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف تاريخ انتهاء'**
+  String get expAdd;
+
+  /// No description provided for @expDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الانتهاء'**
+  String get expDate;
+
+  /// No description provided for @expPickDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get expPickDate;
+
+  /// No description provided for @expQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية اللي بتنتهي بهذا التاريخ'**
+  String get expQuantity;
+
+  /// No description provided for @expEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في تواريخ انتهاء مسجلة لهذا الصنف.'**
+  String get expEmpty;
+
+  /// No description provided for @expLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {left} من {total}'**
+  String expLeft(String left, String total);
+
+  /// No description provided for @expDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {days} يوم'**
+  String expDaysLeft(int days);
+
+  /// No description provided for @expExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهي'**
+  String get expExpired;
+
+  /// No description provided for @expToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي اليوم'**
+  String get expToday;
+
+  /// No description provided for @expSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ تاريخ الانتهاء'**
+  String get expSaved;
+
+  /// No description provided for @expRemoveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف تاريخ الانتهاء؟'**
+  String get expRemoveTitle;
+
+  /// No description provided for @expListTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرب تنتهي صلاحيتها'**
+  String get expListTitle;
+
+  /// No description provided for @expListEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في أصناف بتنتهي خلال {days} يوم.'**
+  String expListEmpty(int days);
+
+  /// No description provided for @expWithin.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال {days} يوم'**
+  String expWithin(int days);
+
+  /// No description provided for @expNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيع بيحسب من الأقرب انتهاءً أول.'**
+  String get expNote;
+
+  /// No description provided for @goodsExpiry.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الانتهاء (اختياري)'**
+  String get goodsExpiry;
+
+  /// No description provided for @asTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعد الذكي'**
+  String get asTitle;
+
+  /// No description provided for @asHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أو احكي طلبك…'**
+  String get asHint;
+
+  /// No description provided for @asWelcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً! أنا مساعد حسبة. اسألني عن المخزون والمبيعات والديون، أو اطلب مني: «بيع ٢ بيبسي»، «خلي سعر السكر ٥»، «سجل على أبو أحمد ٢٠ شيكل». أي تغيير بجهّزه وإنت بتأكده.'**
+  String get asWelcome;
+
+  /// No description provided for @asSuggestLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'شو الناقص عندي؟'**
+  String get asSuggestLow;
+
+  /// No description provided for @asSuggestToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'قديش بعنا اليوم؟'**
+  String get asSuggestToday;
+
+  /// No description provided for @asSuggestDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين عليه ديون؟'**
+  String get asSuggestDebts;
+
+  /// No description provided for @asSuggestExpiring.
+  ///
+  /// In ar, this message translates to:
+  /// **'شو قرب ينتهي؟'**
+  String get asSuggestExpiring;
+
+  /// No description provided for @asConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get asConfirm;
+
+  /// No description provided for @asCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get asCancel;
+
+  /// No description provided for @asDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get asDone;
+
+  /// No description provided for @asCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get asCancelled;
+
+  /// No description provided for @asFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما زبطت: {reason}'**
+  String asFailed(String reason);
+
+  /// No description provided for @asNewChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'محادثة جديدة'**
+  String get asNewChat;
+
+  /// No description provided for @asListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'عم بسمع… احكي'**
+  String get asListening;
+
+  /// No description provided for @asMic.
+  ///
+  /// In ar, this message translates to:
+  /// **'احكي'**
+  String get asMic;
+
+  /// No description provided for @asStopMic.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف'**
+  String get asStopMic;
+
+  /// No description provided for @asSpeakOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الردود بصوت: شغالة'**
+  String get asSpeakOn;
+
+  /// No description provided for @asSpeakOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الردود بصوت: متوقفة'**
+  String get asSpeakOff;
+
+  /// No description provided for @asNoSpeech.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعرّف على الصوت مش متوفر بهذا الجهاز. اكتب طلبك أو استعمل مايك الكيبورد.'**
+  String get asNoSpeech;
+
+  /// No description provided for @asMicDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تسمح للتطبيق بالمايكروفون عشان تحكي معه.'**
+  String get asMicDenied;
+
+  /// No description provided for @asOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعد غير مفعّل حالياً.'**
+  String get asOff;
+
+  /// No description provided for @asRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {count} رسالة اليوم'**
+  String asRemaining(int count);
+
+  /// No description provided for @asSaleInCart.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخلت الأصناف السلة. كمّل الدفع.'**
+  String get asSaleInCart;
+
+  /// No description provided for @asThinking.
+  ///
+  /// In ar, this message translates to:
+  /// **'عم يفكّر…'**
+  String get asThinking;
+
+  /// No description provided for @asEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعد الذكي'**
+  String get asEntry;
+
+  /// No description provided for @asSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get asSend;
+
+  /// No description provided for @asSendA11y.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الرسالة'**
+  String get asSendA11y;
+
+  /// No description provided for @asMicA11y.
+  ///
+  /// In ar, this message translates to:
+  /// **'احكي طلبك بالصوت'**
+  String get asMicA11y;
+
+  /// No description provided for @asCustomerAtCheckout.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الزبون {name} في شاشة الدفع.'**
+  String asCustomerAtCheckout(String name);
+
+  /// No description provided for @goodsAddBarcodes.
+  ///
+  /// In ar, this message translates to:
+  /// **'في أصناف ناقصها باركود. اضغط على الصنف واكتب الباركود أو امسحه.'**
+  String get goodsAddBarcodes;
+
+  /// No description provided for @goodsLineNoBarcode.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص الباركود'**
+  String get goodsLineNoBarcode;
+
+  /// No description provided for @asGoodsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'انحفظت البضاعة على حساب المورد.'**
+  String get asGoodsSaved;
+
+  /// No description provided for @asSayConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو قول «أكّد» أو «إلغاء»'**
+  String get asSayConfirm;
+
+  /// No description provided for @asHandsFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'محادثة بالصوت'**
+  String get asHandsFree;
+
+  /// No description provided for @asHandsFreeOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'محادثة بالصوت شغالة: احكي طلبك، وللبطاقة قول «أكّد» أو «إلغاء».'**
+  String get asHandsFreeOn;
+
+  /// No description provided for @asHandsFreeStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get asHandsFreeStop;
+
+  /// No description provided for @asHandsFreeEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفت المحادثة بالصوت.'**
+  String get asHandsFreeEnded;
+
+  /// No description provided for @asVoiceDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم. {detail}'**
+  String asVoiceDone(String detail);
+
+  /// No description provided for @asVoiceCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'انلغت.'**
+  String get asVoiceCancelled;
+
+  /// No description provided for @asVoiceFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما زبطت. {reason}'**
+  String asVoiceFailed(String reason);
+
+  /// No description provided for @asNothingToConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في بطاقة تستنى تأكيد.'**
+  String get asNothingToConfirm;
+
+  /// No description provided for @haseebIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسيب جاهز'**
+  String get haseebIdle;
+
+  /// No description provided for @haseebBored.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسيب بستنّاك'**
+  String get haseebBored;
+
+  /// No description provided for @haseebThinking.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسيب عم يفكّر'**
+  String get haseebThinking;
+
+  /// No description provided for @haseebTalking.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسيب عم يحكي'**
+  String get haseebTalking;
+
+  /// No description provided for @cloPickSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار المقاس واللون'**
+  String get cloPickSize;
+
+  /// No description provided for @cloOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص'**
+  String get cloOut;
+
+  /// No description provided for @cloPiecesInShop.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قطعة بالمحل'**
+  String cloPiecesInShop(int count);
+
+  /// No description provided for @cloReceiveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام موديل'**
+  String get cloReceiveTitle;
+
+  /// No description provided for @cloNewModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'موديل جديد'**
+  String get cloNewModel;
+
+  /// No description provided for @cloExistingModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'موديل موجود'**
+  String get cloExistingModel;
+
+  /// No description provided for @cloNeedsInternet.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدها إنترنت. جرّب كمان شوي.'**
+  String get cloNeedsInternet;
+
+  /// No description provided for @cloNeedNamePrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم الموديل وسعر البيع'**
+  String get cloNeedNamePrice;
+
+  /// No description provided for @cloPickModelFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الموديل أول'**
+  String get cloPickModelFirst;
+
+  /// No description provided for @cloNeedQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كم قطعة إجت من مقاس واحد على الأقل'**
+  String get cloNeedQuantity;
+
+  /// No description provided for @cloAddToDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف {count} قطعة للبضاعة'**
+  String cloAddToDelivery(int count);
+
+  /// No description provided for @cloModelName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الموديل'**
+  String get cloModelName;
+
+  /// No description provided for @cloModelNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: بنطلون جينز سليم'**
+  String get cloModelNameHint;
+
+  /// No description provided for @cloSellPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر البيع'**
+  String get cloSellPrice;
+
+  /// No description provided for @cloCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم'**
+  String get cloCategory;
+
+  /// No description provided for @cloSeason.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموسم'**
+  String get cloSeason;
+
+  /// No description provided for @cloCostPerPiece.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الشراء للقطعة'**
+  String get cloCostPerPiece;
+
+  /// No description provided for @cloChangeModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الموديل'**
+  String get cloChangeModel;
+
+  /// No description provided for @cloHowMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم قطعة إجت من كل مقاس؟'**
+  String get cloHowMany;
+
+  /// No description provided for @cloHowManyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترك الخانة فاضية إذا ما إجا منه'**
+  String get cloHowManyNote;
+
+  /// No description provided for @cloTotalPieces.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع: {count} قطعة'**
+  String cloTotalPieces(int count);
+
+  /// No description provided for @cloReceiveButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'موديل بمقاسات'**
+  String get cloReceiveButton;
+
+  /// No description provided for @cloPrintLabelsForDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطبع ملصقات البضاعة'**
+  String get cloPrintLabelsForDelivery;
+
+  /// No description provided for @cloCatMen.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجالي'**
+  String get cloCatMen;
+
+  /// No description provided for @cloCatWomen.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسائي'**
+  String get cloCatWomen;
+
+  /// No description provided for @cloCatKids.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطفال'**
+  String get cloCatKids;
+
+  /// No description provided for @cloCatShoes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحذية'**
+  String get cloCatShoes;
+
+  /// No description provided for @cloCatAccessories.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكسسوارات'**
+  String get cloCatAccessories;
+
+  /// No description provided for @cloSeasonSummer.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيفي'**
+  String get cloSeasonSummer;
+
+  /// No description provided for @cloSeasonWinter.
+  ///
+  /// In ar, this message translates to:
+  /// **'شتوي'**
+  String get cloSeasonWinter;
+
+  /// No description provided for @cloSeasonAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل المواسم'**
+  String get cloSeasonAll;
+
+  /// No description provided for @cloLabelsHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملصقات الأسعار'**
+  String get cloLabelsHeader;
+
+  /// No description provided for @cloLabelsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل قطعة ملصق. غيّر العدد إذا بدك.'**
+  String get cloLabelsNote;
+
+  /// No description provided for @cloLabelsPrint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطبع {count} ملصق'**
+  String cloLabelsPrint(int count);
+
+  /// No description provided for @cloLabelsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طباعة {count} ملصق'**
+  String cloLabelsTitle(int count);
+
+  /// No description provided for @cloLabelsJob.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملصقات'**
+  String get cloLabelsJob;
+
+  /// No description provided for @cloLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل'**
+  String get cloLess;
+
+  /// No description provided for @cloMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر'**
+  String get cloMore;
+
+  /// No description provided for @cloNoBarcodes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في باركود لمقاسات هالموديل'**
+  String get cloNoBarcodes;
+
+  /// No description provided for @cloModelSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'انحفظ الموديل بكل مقاساته'**
+  String get cloModelSaved;
+
+  /// No description provided for @cloPrintLabels.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطبع ملصقات'**
+  String get cloPrintLabels;
+
+  /// No description provided for @cloEditModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل الموديل'**
+  String get cloEditModel;
+
+  /// No description provided for @cloEditModelNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعديل بيمشي على كل المقاسات والألوان'**
+  String get cloEditModelNote;
+
+  /// No description provided for @cloOnSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه تصفية'**
+  String get cloOnSale;
+
+  /// No description provided for @cloMarkdown.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية'**
+  String get cloMarkdown;
+
+  /// No description provided for @cloSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get cloSave;
+
+  /// No description provided for @cloPriceLockedOnSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه تصفية. أوقفها أول لتغيّر السعر.'**
+  String get cloPriceLockedOnSale;
+
+  /// No description provided for @cloMarkdownTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية'**
+  String get cloMarkdownTitle;
+
+  /// No description provided for @cloMarkdownNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزّل السعر بنسبة. السعر الأصلي بيضل محفوظ وبترجعه بكبسة.'**
+  String get cloMarkdownNote;
+
+  /// No description provided for @cloMarkdownApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'طبّق التصفية'**
+  String get cloMarkdownApply;
+
+  /// No description provided for @cloMarkdownEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقف التصفية ورجّع السعر'**
+  String get cloMarkdownEnd;
+
+  /// No description provided for @cloMarkdownOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصفية على'**
+  String get cloMarkdownOn;
+
+  /// No description provided for @cloThisModel.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالموديل'**
+  String get cloThisModel;
+
+  /// No description provided for @cloPercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة الخصم %'**
+  String get cloPercent;
+
+  /// No description provided for @cloPercentRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسبة من 1 لـ 90'**
+  String get cloPercentRange;
+
+  /// No description provided for @cloNewPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر الجديد'**
+  String get cloNewPrice;
+
+  /// No description provided for @cloMarkdownDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'نزل السعر على {count} قطعة'**
+  String cloMarkdownDone(int count);
+
+  /// No description provided for @cloMarkdownEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجع السعر على {count} قطعة'**
+  String cloMarkdownEnded(int count);
+
+  /// No description provided for @cloReportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير الملابس'**
+  String get cloReportTitle;
+
+  /// No description provided for @cloReportSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الراكد، المقاسات الخالصة، والأكثر مبيعاً'**
+  String get cloReportSub;
+
+  /// No description provided for @cloSlowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بضاعة راكدة'**
+  String get cloSlowTitle;
+
+  /// No description provided for @cloSlowNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'موديلات بالمحل ما انباع منها شي من فترة. مرشحة للتصفية.'**
+  String get cloSlowNote;
+
+  /// No description provided for @cloDaysNoSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم'**
+  String cloDaysNoSale(int days);
+
+  /// No description provided for @cloSlowEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في موديل واقف أكثر من {days} يوم'**
+  String cloSlowEmpty(int days);
+
+  /// No description provided for @cloSlowTied.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} موديل راكد، بسعر الشراء'**
+  String cloSlowTied(int count);
+
+  /// No description provided for @cloSlowRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pieces} قطعة · بلا بيع من {days} يوم'**
+  String cloSlowRow(int pieces, int days);
+
+  /// No description provided for @cloBrokenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاسات خلصت'**
+  String get cloBrokenTitle;
+
+  /// No description provided for @cloBrokenNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'موديلات بتنباع وخلص منها مقاس. اطلبها قبل ما يروح الزبون.'**
+  String get cloBrokenNote;
+
+  /// No description provided for @cloBrokenEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في موديل بيتباع وناقصه مقاس'**
+  String get cloBrokenEmpty;
+
+  /// No description provided for @cloOutLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label} خلص'**
+  String cloOutLabel(String label);
+
+  /// No description provided for @cloSoldIn30.
+  ///
+  /// In ar, this message translates to:
+  /// **'انباع {count} قطعة بآخر 30 يوم'**
+  String cloSoldIn30(int count);
+
+  /// No description provided for @cloTopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر مبيعاً (30 يوم)'**
+  String get cloTopTitle;
+
+  /// No description provided for @cloTopEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما انباع شي بآخر 30 يوم'**
+  String get cloTopEmpty;
+
+  /// No description provided for @cloExchange.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدال'**
+  String get cloExchange;
+
+  /// No description provided for @cloExchangeCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدال من فاتورة {id}: للزبون {amount}'**
+  String cloExchangeCredit(int id, String amount);
+
+  /// No description provided for @cloExchangePick.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف القطعة الجديدة للفاتورة'**
+  String get cloExchangePick;
+
+  /// No description provided for @cloExchangeTake.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق: خذ من الزبون {amount}'**
+  String cloExchangeTake(String amount);
+
+  /// No description provided for @cloExchangeGiveBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق: رجّع للزبون {amount}'**
+  String cloExchangeGiveBack(String amount);
+
+  /// No description provided for @cloExchangeHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتطبيق: المرتجع انسجل، وسجّل دفع الفاتورة الجديدة كاملة. بالإيد: خذ أو رجّع الفرق بس.'**
+  String get cloExchangeHow;
+
+  /// No description provided for @cloExchangeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص الاستبدال'**
+  String get cloExchangeDone;
+
+  /// No description provided for @haseebDockOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح حسيب'**
+  String get haseebDockOpen;
+
+  /// No description provided for @haseebDockHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدك مساعدة بهالخطوة؟'**
+  String get haseebDockHelp;
+
+  /// No description provided for @haseebDockHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get haseebDockHide;
+
+  /// No description provided for @cloAllSections.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأقسام'**
+  String get cloAllSections;
 }
 
 class _AppLocalizationsDelegate

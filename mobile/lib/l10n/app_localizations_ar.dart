@@ -5335,4 +5335,598 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goodsAttachFlavour => 'هذا طعم تاني لصنف موجود؟';
+
+  @override
+  String get bizTitle => 'نوع المحل';
+
+  @override
+  String get bizHint =>
+      'بنجهّز التطبيق حسب شغلك، وبتقدر تغيّره بعدين من إعدادات المتجر.';
+
+  @override
+  String get bizGrocery => 'بقالة وسوبرماركت';
+
+  @override
+  String get bizPharmacy => 'صيدلية';
+
+  @override
+  String get bizClothing => 'ملابس وأحذية';
+
+  @override
+  String get bizCosmetics => 'عطور ومستحضرات تجميل';
+
+  @override
+  String get bizElectronics => 'جوالات وإلكترونيات';
+
+  @override
+  String get bizStationery => 'مكتبة وقرطاسية';
+
+  @override
+  String get bizProduce => 'خضار وفواكه';
+
+  @override
+  String get bizOther => 'غير ذلك';
+
+  @override
+  String get bizPharmacyNote => 'تواريخ انتهاء ومادة فعالة';
+
+  @override
+  String get bizClothingNote => 'مقاسات وألوان';
+
+  @override
+  String get bizCosmeticsNote => 'تواريخ انتهاء';
+
+  @override
+  String bizSaved(String type) {
+    return 'صار نوع المحل: $type';
+  }
+
+  @override
+  String get prodGenericName => 'المادة الفعالة';
+
+  @override
+  String get prodGenericHint => 'مثل: باراسيتامول';
+
+  @override
+  String get prodSize => 'المقاس';
+
+  @override
+  String get prodColor => 'اللون';
+
+  @override
+  String get varTitle => 'المقاسات والألوان';
+
+  @override
+  String get varAdd => 'أضف مقاسات وألوان';
+
+  @override
+  String get varSizes => 'المقاسات';
+
+  @override
+  String get varColors => 'الألوان';
+
+  @override
+  String get varCustomHint => 'مقاس أو لون غير موجود؟ اكتبه هون';
+
+  @override
+  String get varAddChip => 'إضافة';
+
+  @override
+  String varCreate(int count) {
+    return 'جهّز الأصناف ($count)';
+  }
+
+  @override
+  String get varEmpty => 'هذا الصنف ما إله مقاسات أو ألوان لسا.';
+
+  @override
+  String get varNote =>
+      'كل مقاس ولون بيصير صنف إله باركود ومخزون. الجديدة بتبدأ بمخزون صفر وبنفس السعر.';
+
+  @override
+  String get varNeedOne => 'اختر مقاساً أو لوناً واحداً على الأقل';
+
+  @override
+  String get varDone => 'تم تجهيز المقاسات والألوان';
+
+  @override
+  String varPieces(String count) {
+    return '$count قطعة';
+  }
+
+  @override
+  String get expTitle => 'تواريخ الانتهاء';
+
+  @override
+  String get expAdd => 'أضف تاريخ انتهاء';
+
+  @override
+  String get expDate => 'تاريخ الانتهاء';
+
+  @override
+  String get expPickDate => 'اختر التاريخ';
+
+  @override
+  String get expQuantity => 'الكمية اللي بتنتهي بهذا التاريخ';
+
+  @override
+  String get expEmpty => 'ما في تواريخ انتهاء مسجلة لهذا الصنف.';
+
+  @override
+  String expLeft(String left, String total) {
+    return 'باقي $left من $total';
+  }
+
+  @override
+  String expDaysLeft(int days) {
+    return 'بعد $days يوم';
+  }
+
+  @override
+  String get expExpired => 'منتهي';
+
+  @override
+  String get expToday => 'ينتهي اليوم';
+
+  @override
+  String get expSaved => 'تم حفظ تاريخ الانتهاء';
+
+  @override
+  String get expRemoveTitle => 'حذف تاريخ الانتهاء؟';
+
+  @override
+  String get expListTitle => 'قرب تنتهي صلاحيتها';
+
+  @override
+  String expListEmpty(int days) {
+    return 'ما في أصناف بتنتهي خلال $days يوم.';
+  }
+
+  @override
+  String expWithin(int days) {
+    return 'خلال $days يوم';
+  }
+
+  @override
+  String get expNote => 'البيع بيحسب من الأقرب انتهاءً أول.';
+
+  @override
+  String get goodsExpiry => 'تاريخ الانتهاء (اختياري)';
+
+  @override
+  String get asTitle => 'المساعد الذكي';
+
+  @override
+  String get asHint => 'اكتب أو احكي طلبك…';
+
+  @override
+  String get asWelcome =>
+      'أهلاً! أنا مساعد حسبة. اسألني عن المخزون والمبيعات والديون، أو اطلب مني: «بيع ٢ بيبسي»، «خلي سعر السكر ٥»، «سجل على أبو أحمد ٢٠ شيكل». أي تغيير بجهّزه وإنت بتأكده.';
+
+  @override
+  String get asSuggestLow => 'شو الناقص عندي؟';
+
+  @override
+  String get asSuggestToday => 'قديش بعنا اليوم؟';
+
+  @override
+  String get asSuggestDebts => 'مين عليه ديون؟';
+
+  @override
+  String get asSuggestExpiring => 'شو قرب ينتهي؟';
+
+  @override
+  String get asConfirm => 'تأكيد';
+
+  @override
+  String get asCancel => 'إلغاء';
+
+  @override
+  String get asDone => 'تم';
+
+  @override
+  String get asCancelled => 'ملغاة';
+
+  @override
+  String asFailed(String reason) {
+    return 'ما زبطت: $reason';
+  }
+
+  @override
+  String get asNewChat => 'محادثة جديدة';
+
+  @override
+  String get asListening => 'عم بسمع… احكي';
+
+  @override
+  String get asMic => 'احكي';
+
+  @override
+  String get asStopMic => 'وقّف';
+
+  @override
+  String get asSpeakOn => 'قراءة الردود بصوت: شغالة';
+
+  @override
+  String get asSpeakOff => 'قراءة الردود بصوت: متوقفة';
+
+  @override
+  String get asNoSpeech =>
+      'التعرّف على الصوت مش متوفر بهذا الجهاز. اكتب طلبك أو استعمل مايك الكيبورد.';
+
+  @override
+  String get asMicDenied => 'لازم تسمح للتطبيق بالمايكروفون عشان تحكي معه.';
+
+  @override
+  String get asOff => 'المساعد غير مفعّل حالياً.';
+
+  @override
+  String asRemaining(int count) {
+    return 'باقي $count رسالة اليوم';
+  }
+
+  @override
+  String get asSaleInCart => 'دخلت الأصناف السلة. كمّل الدفع.';
+
+  @override
+  String get asThinking => 'عم يفكّر…';
+
+  @override
+  String get asEntry => 'المساعد الذكي';
+
+  @override
+  String get asSend => 'إرسال';
+
+  @override
+  String get asSendA11y => 'إرسال الرسالة';
+
+  @override
+  String get asMicA11y => 'احكي طلبك بالصوت';
+
+  @override
+  String asCustomerAtCheckout(String name) {
+    return 'اختر الزبون $name في شاشة الدفع.';
+  }
+
+  @override
+  String get goodsAddBarcodes =>
+      'في أصناف ناقصها باركود. اضغط على الصنف واكتب الباركود أو امسحه.';
+
+  @override
+  String get goodsLineNoBarcode => 'ناقص الباركود';
+
+  @override
+  String get asGoodsSaved => 'انحفظت البضاعة على حساب المورد.';
+
+  @override
+  String get asSayConfirm => 'أو قول «أكّد» أو «إلغاء»';
+
+  @override
+  String get asHandsFree => 'محادثة بالصوت';
+
+  @override
+  String get asHandsFreeOn =>
+      'محادثة بالصوت شغالة: احكي طلبك، وللبطاقة قول «أكّد» أو «إلغاء».';
+
+  @override
+  String get asHandsFreeStop => 'إيقاف';
+
+  @override
+  String get asHandsFreeEnded => 'وقفت المحادثة بالصوت.';
+
+  @override
+  String asVoiceDone(String detail) {
+    return 'تم. $detail';
+  }
+
+  @override
+  String get asVoiceCancelled => 'انلغت.';
+
+  @override
+  String asVoiceFailed(String reason) {
+    return 'ما زبطت. $reason';
+  }
+
+  @override
+  String get asNothingToConfirm => 'ما في بطاقة تستنى تأكيد.';
+
+  @override
+  String get haseebIdle => 'حسيب جاهز';
+
+  @override
+  String get haseebBored => 'حسيب بستنّاك';
+
+  @override
+  String get haseebThinking => 'حسيب عم يفكّر';
+
+  @override
+  String get haseebTalking => 'حسيب عم يحكي';
+
+  @override
+  String get cloPickSize => 'اختار المقاس واللون';
+
+  @override
+  String get cloOut => 'خلص';
+
+  @override
+  String cloPiecesInShop(int count) {
+    return '$count قطعة بالمحل';
+  }
+
+  @override
+  String get cloReceiveTitle => 'استلام موديل';
+
+  @override
+  String get cloNewModel => 'موديل جديد';
+
+  @override
+  String get cloExistingModel => 'موديل موجود';
+
+  @override
+  String get cloNeedsInternet => 'بدها إنترنت. جرّب كمان شوي.';
+
+  @override
+  String get cloNeedNamePrice => 'اكتب اسم الموديل وسعر البيع';
+
+  @override
+  String get cloPickModelFirst => 'اختار الموديل أول';
+
+  @override
+  String get cloNeedQuantity => 'اكتب كم قطعة إجت من مقاس واحد على الأقل';
+
+  @override
+  String cloAddToDelivery(int count) {
+    return 'أضف $count قطعة للبضاعة';
+  }
+
+  @override
+  String get cloModelName => 'اسم الموديل';
+
+  @override
+  String get cloModelNameHint => 'مثلاً: بنطلون جينز سليم';
+
+  @override
+  String get cloSellPrice => 'سعر البيع';
+
+  @override
+  String get cloCategory => 'القسم';
+
+  @override
+  String get cloSeason => 'الموسم';
+
+  @override
+  String get cloCostPerPiece => 'سعر الشراء للقطعة';
+
+  @override
+  String get cloChangeModel => 'غيّر الموديل';
+
+  @override
+  String get cloHowMany => 'كم قطعة إجت من كل مقاس؟';
+
+  @override
+  String get cloHowManyNote => 'اترك الخانة فاضية إذا ما إجا منه';
+
+  @override
+  String cloTotalPieces(int count) {
+    return 'المجموع: $count قطعة';
+  }
+
+  @override
+  String get cloReceiveButton => 'موديل بمقاسات';
+
+  @override
+  String get cloPrintLabelsForDelivery => 'اطبع ملصقات البضاعة';
+
+  @override
+  String get cloCatMen => 'رجالي';
+
+  @override
+  String get cloCatWomen => 'نسائي';
+
+  @override
+  String get cloCatKids => 'أطفال';
+
+  @override
+  String get cloCatShoes => 'أحذية';
+
+  @override
+  String get cloCatAccessories => 'إكسسوارات';
+
+  @override
+  String get cloSeasonSummer => 'صيفي';
+
+  @override
+  String get cloSeasonWinter => 'شتوي';
+
+  @override
+  String get cloSeasonAll => 'كل المواسم';
+
+  @override
+  String get cloLabelsHeader => 'ملصقات الأسعار';
+
+  @override
+  String get cloLabelsNote => 'كل قطعة ملصق. غيّر العدد إذا بدك.';
+
+  @override
+  String cloLabelsPrint(int count) {
+    return 'اطبع $count ملصق';
+  }
+
+  @override
+  String cloLabelsTitle(int count) {
+    return 'طباعة $count ملصق';
+  }
+
+  @override
+  String get cloLabelsJob => 'ملصقات';
+
+  @override
+  String get cloLess => 'أقل';
+
+  @override
+  String get cloMore => 'أكثر';
+
+  @override
+  String get cloNoBarcodes => 'ما في باركود لمقاسات هالموديل';
+
+  @override
+  String get cloModelSaved => 'انحفظ الموديل بكل مقاساته';
+
+  @override
+  String get cloPrintLabels => 'اطبع ملصقات';
+
+  @override
+  String get cloEditModel => 'عدّل الموديل';
+
+  @override
+  String get cloEditModelNote => 'التعديل بيمشي على كل المقاسات والألوان';
+
+  @override
+  String get cloOnSale => 'عليه تصفية';
+
+  @override
+  String get cloMarkdown => 'تصفية';
+
+  @override
+  String get cloSave => 'احفظ';
+
+  @override
+  String get cloPriceLockedOnSale => 'عليه تصفية. أوقفها أول لتغيّر السعر.';
+
+  @override
+  String get cloMarkdownTitle => 'تصفية';
+
+  @override
+  String get cloMarkdownNote =>
+      'نزّل السعر بنسبة. السعر الأصلي بيضل محفوظ وبترجعه بكبسة.';
+
+  @override
+  String get cloMarkdownApply => 'طبّق التصفية';
+
+  @override
+  String get cloMarkdownEnd => 'أوقف التصفية ورجّع السعر';
+
+  @override
+  String get cloMarkdownOn => 'التصفية على';
+
+  @override
+  String get cloThisModel => 'هالموديل';
+
+  @override
+  String get cloPercent => 'نسبة الخصم %';
+
+  @override
+  String get cloPercentRange => 'النسبة من 1 لـ 90';
+
+  @override
+  String get cloNewPrice => 'السعر الجديد';
+
+  @override
+  String cloMarkdownDone(int count) {
+    return 'نزل السعر على $count قطعة';
+  }
+
+  @override
+  String cloMarkdownEnded(int count) {
+    return 'رجع السعر على $count قطعة';
+  }
+
+  @override
+  String get cloReportTitle => 'تقرير الملابس';
+
+  @override
+  String get cloReportSub => 'الراكد، المقاسات الخالصة، والأكثر مبيعاً';
+
+  @override
+  String get cloSlowTitle => 'بضاعة راكدة';
+
+  @override
+  String get cloSlowNote =>
+      'موديلات بالمحل ما انباع منها شي من فترة. مرشحة للتصفية.';
+
+  @override
+  String cloDaysNoSale(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String cloSlowEmpty(int days) {
+    return 'ما في موديل واقف أكثر من $days يوم';
+  }
+
+  @override
+  String cloSlowTied(int count) {
+    return '$count موديل راكد، بسعر الشراء';
+  }
+
+  @override
+  String cloSlowRow(int pieces, int days) {
+    return '$pieces قطعة · بلا بيع من $days يوم';
+  }
+
+  @override
+  String get cloBrokenTitle => 'مقاسات خلصت';
+
+  @override
+  String get cloBrokenNote =>
+      'موديلات بتنباع وخلص منها مقاس. اطلبها قبل ما يروح الزبون.';
+
+  @override
+  String get cloBrokenEmpty => 'ما في موديل بيتباع وناقصه مقاس';
+
+  @override
+  String cloOutLabel(String label) {
+    return '$label خلص';
+  }
+
+  @override
+  String cloSoldIn30(int count) {
+    return 'انباع $count قطعة بآخر 30 يوم';
+  }
+
+  @override
+  String get cloTopTitle => 'الأكثر مبيعاً (30 يوم)';
+
+  @override
+  String get cloTopEmpty => 'ما انباع شي بآخر 30 يوم';
+
+  @override
+  String get cloExchange => 'استبدال';
+
+  @override
+  String cloExchangeCredit(int id, String amount) {
+    return 'استبدال من فاتورة $id: للزبون $amount';
+  }
+
+  @override
+  String get cloExchangePick => 'ضيف القطعة الجديدة للفاتورة';
+
+  @override
+  String cloExchangeTake(String amount) {
+    return 'الفرق: خذ من الزبون $amount';
+  }
+
+  @override
+  String cloExchangeGiveBack(String amount) {
+    return 'الفرق: رجّع للزبون $amount';
+  }
+
+  @override
+  String get cloExchangeHow =>
+      'بالتطبيق: المرتجع انسجل، وسجّل دفع الفاتورة الجديدة كاملة. بالإيد: خذ أو رجّع الفرق بس.';
+
+  @override
+  String get cloExchangeDone => 'خلص الاستبدال';
+
+  @override
+  String get haseebDockOpen => 'افتح حسيب';
+
+  @override
+  String get haseebDockHelp => 'بدك مساعدة بهالخطوة؟';
+
+  @override
+  String get haseebDockHide => 'إخفاء';
+
+  @override
+  String get cloAllSections => 'كل الأقسام';
 }

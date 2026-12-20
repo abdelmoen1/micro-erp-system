@@ -38,7 +38,16 @@ final _amountPattern = RegExp(r'^\d{1,8}(\.\d{1,2})?$');
 /// customer's credit and pays their next debt; a customer who owes nothing may leave money too. One Idempotency-Key per payment, kept until the server answers, so a
 /// retry after a timeout or a restart never records it twice (AC3).
 class RecordPaymentScreen extends ConsumerStatefulWidget {
-  const RecordPaymentScreen({super.key, required this.customer, required this.remaining, this.credit = Money.zero});
+  const RecordPaymentScreen({
+    super.key,
+    required this.customer,
+    required this.remaining,
+    this.credit = Money.zero,
+    this.initialAmount,
+  });
+
+  /// 2.0: the amount the assistant heard; the cashier still checks it and picks the account.
+  final Money? initialAmount;
 
   final Customer customer;
   final Money remaining;
@@ -53,9 +62,9 @@ class RecordPaymentScreen extends ConsumerStatefulWidget {
 enum _Phase { form, busy, uncertain, done }
 
 class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
-  final _amount = TextEditingController();
+  late final _amount = TextEditingController(text: widget.initialAmount?.toApi() ?? '');
   late final _fullAmount = TextEditingController(text: widget.remaining.toApi());
-  late bool _full = widget.remaining.isPositive;
+  late bool _full = widget.initialAmount == null ? widget.remaining.isPositive : widget.initialAmount == widget.remaining;
   String _method = paymentMethods.first;
 
   /// The store's account a transfer arrived on, picked like at checkout. Required for a transfer.

@@ -41,6 +41,8 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.hisbah.smartshop"
+        // The launcher name; test builds say so (see buildTypes.profile).
+        manifestPlaceholders["appLabel"] = "حسبة"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -85,6 +87,12 @@ android {
     buildTypes {
         release {
             if (keystorePropertiesFile.exists()) signingConfig = signingConfigs.getByName("release")
+        }
+        // Test builds (flutter build apk --profile) install beside the shop's real app from Play
+        // instead of replacing it, so a trial never touches the shop's data.
+        getByName("profile") {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appLabel"] = "حسبة تجربة"
         }
     }
 }

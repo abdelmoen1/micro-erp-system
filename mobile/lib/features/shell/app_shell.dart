@@ -7,6 +7,7 @@ import '../../core/providers.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/hisbah_tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../assistant/presentation/haseeb_dock.dart';
 import '../guest/guest_mode.dart';
 import '../notifications/presentation/notice_host.dart';
 import '../sync/application/sync_engine.dart';
@@ -69,7 +70,11 @@ class AppShell extends ConsumerWidget {
               Expanded(
                 // The body's own context: its MediaQuery bottom padding includes the bar height
                 // (extendBody), so the end of every tab can scroll clear of the bar.
-                child: Builder(
+                // 2.0: Â«Ø­Ø³ÙØ¨Â» floats over every tab but the till, one tap from the assistant.
+                child: HaseebDock(
+                  screen: shell.currentIndex,
+                  hidden: shell.currentIndex == AppTab.pos.index,
+                  child: Builder(
                   builder: (body) => MediaQuery.removePadding(
                     context: body,
                     removeTop: banner || guest,
@@ -83,6 +88,7 @@ class AppShell extends ConsumerWidget {
                       child: _TabFade(index: shell.currentIndex, child: shell),
                     ),
                   ),
+                ),
                 ),
               ),
             ],

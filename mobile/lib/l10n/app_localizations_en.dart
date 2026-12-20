@@ -5377,4 +5377,601 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goodsAttachFlavour => 'Another flavour of a product you have?';
+
+  @override
+  String get bizTitle => 'Type of shop';
+
+  @override
+  String get bizHint =>
+      'We set the app up for your trade. You can change it later in the store settings.';
+
+  @override
+  String get bizGrocery => 'Grocery & supermarket';
+
+  @override
+  String get bizPharmacy => 'Pharmacy';
+
+  @override
+  String get bizClothing => 'Clothes & shoes';
+
+  @override
+  String get bizCosmetics => 'Perfume & cosmetics';
+
+  @override
+  String get bizElectronics => 'Phones & electronics';
+
+  @override
+  String get bizStationery => 'Books & stationery';
+
+  @override
+  String get bizProduce => 'Fruit & vegetables';
+
+  @override
+  String get bizOther => 'Other';
+
+  @override
+  String get bizPharmacyNote => 'Expiry dates & active ingredient';
+
+  @override
+  String get bizClothingNote => 'Sizes & colours';
+
+  @override
+  String get bizCosmeticsNote => 'Expiry dates';
+
+  @override
+  String bizSaved(String type) {
+    return 'Shop type is now: $type';
+  }
+
+  @override
+  String get prodGenericName => 'Active ingredient';
+
+  @override
+  String get prodGenericHint => 'e.g. paracetamol';
+
+  @override
+  String get prodSize => 'Size';
+
+  @override
+  String get prodColor => 'Colour';
+
+  @override
+  String get varTitle => 'Sizes & colours';
+
+  @override
+  String get varAdd => 'Add sizes & colours';
+
+  @override
+  String get varSizes => 'Sizes';
+
+  @override
+  String get varColors => 'Colours';
+
+  @override
+  String get varCustomHint => 'Not in the list? Type it here';
+
+  @override
+  String get varAddChip => 'Add';
+
+  @override
+  String varCreate(int count) {
+    return 'Create items ($count)';
+  }
+
+  @override
+  String get varEmpty => 'This item has no sizes or colours yet.';
+
+  @override
+  String get varNote =>
+      'Each size and colour becomes its own item with its own barcode and stock. New ones start at zero stock and the same price.';
+
+  @override
+  String get varNeedOne => 'Pick at least one size or colour';
+
+  @override
+  String get varDone => 'Sizes and colours are ready';
+
+  @override
+  String varPieces(String count) {
+    return '$count pcs';
+  }
+
+  @override
+  String get expTitle => 'Expiry dates';
+
+  @override
+  String get expAdd => 'Add an expiry date';
+
+  @override
+  String get expDate => 'Expiry date';
+
+  @override
+  String get expPickDate => 'Pick the date';
+
+  @override
+  String get expQuantity => 'Quantity with this date';
+
+  @override
+  String get expEmpty => 'No expiry dates recorded for this item.';
+
+  @override
+  String expLeft(String left, String total) {
+    return '$left of $total left';
+  }
+
+  @override
+  String expDaysLeft(int days) {
+    return 'in $days days';
+  }
+
+  @override
+  String get expExpired => 'Expired';
+
+  @override
+  String get expToday => 'Expires today';
+
+  @override
+  String get expSaved => 'Expiry date saved';
+
+  @override
+  String get expRemoveTitle => 'Remove this expiry date?';
+
+  @override
+  String get expListTitle => 'Expiring soon';
+
+  @override
+  String expListEmpty(int days) {
+    return 'Nothing expires within $days days.';
+  }
+
+  @override
+  String expWithin(int days) {
+    return 'Within $days days';
+  }
+
+  @override
+  String get expNote => 'Sales count from the earliest expiry first.';
+
+  @override
+  String get goodsExpiry => 'Expiry date (optional)';
+
+  @override
+  String get asTitle => 'Smart assistant';
+
+  @override
+  String get asHint => 'Type or say what you need…';
+
+  @override
+  String get asWelcome =>
+      'Hi! I am the Hisbah assistant. Ask me about stock, sales and debts, or tell me: \"sell 2 Pepsi\", \"set sugar to 5\", \"add 20 to Abu Ahmad\'s debt\". I prepare every change and you confirm it.';
+
+  @override
+  String get asSuggestLow => 'What is running low?';
+
+  @override
+  String get asSuggestToday => 'How much did we sell today?';
+
+  @override
+  String get asSuggestDebts => 'Who owes money?';
+
+  @override
+  String get asSuggestExpiring => 'What expires soon?';
+
+  @override
+  String get asConfirm => 'Confirm';
+
+  @override
+  String get asCancel => 'Cancel';
+
+  @override
+  String get asDone => 'Done';
+
+  @override
+  String get asCancelled => 'Cancelled';
+
+  @override
+  String asFailed(String reason) {
+    return 'Failed: $reason';
+  }
+
+  @override
+  String get asNewChat => 'New chat';
+
+  @override
+  String get asListening => 'Listening… speak';
+
+  @override
+  String get asMic => 'Speak';
+
+  @override
+  String get asStopMic => 'Stop';
+
+  @override
+  String get asSpeakOn => 'Read replies aloud: on';
+
+  @override
+  String get asSpeakOff => 'Read replies aloud: off';
+
+  @override
+  String get asNoSpeech =>
+      'Speech recognition is not available on this phone. Type, or use the keyboard microphone.';
+
+  @override
+  String get asMicDenied => 'Allow the microphone to talk to the assistant.';
+
+  @override
+  String get asOff => 'The assistant is not switched on yet.';
+
+  @override
+  String asRemaining(int count) {
+    return '$count messages left today';
+  }
+
+  @override
+  String get asSaleInCart => 'The items are in the cart. Finish the payment.';
+
+  @override
+  String get asThinking => 'Thinking…';
+
+  @override
+  String get asEntry => 'Smart assistant';
+
+  @override
+  String get asSend => 'Send';
+
+  @override
+  String get asSendA11y => 'Send the message';
+
+  @override
+  String get asMicA11y => 'Say your request';
+
+  @override
+  String asCustomerAtCheckout(String name) {
+    return 'Pick the customer $name on the payment screen.';
+  }
+
+  @override
+  String get goodsAddBarcodes =>
+      'Some items have no barcode. Tap an item to type or scan it.';
+
+  @override
+  String get goodsLineNoBarcode => 'Barcode missing';
+
+  @override
+  String get asGoodsSaved => 'The delivery is saved on the supplier’s account.';
+
+  @override
+  String get asSayConfirm => 'Or say “confirm” or “cancel”';
+
+  @override
+  String get asHandsFree => 'Voice conversation';
+
+  @override
+  String get asHandsFreeOn =>
+      'Voice conversation is on: say your request, and “confirm” or “cancel” for a card.';
+
+  @override
+  String get asHandsFreeStop => 'Stop';
+
+  @override
+  String get asHandsFreeEnded => 'Voice conversation stopped.';
+
+  @override
+  String asVoiceDone(String detail) {
+    return 'Done. $detail';
+  }
+
+  @override
+  String get asVoiceCancelled => 'Cancelled.';
+
+  @override
+  String asVoiceFailed(String reason) {
+    return 'It didn’t work. $reason';
+  }
+
+  @override
+  String get asNothingToConfirm => 'No card is waiting for confirmation.';
+
+  @override
+  String get haseebIdle => 'Haseeb is ready';
+
+  @override
+  String get haseebBored => 'Haseeb is waiting for you';
+
+  @override
+  String get haseebThinking => 'Haseeb is thinking';
+
+  @override
+  String get haseebTalking => 'Haseeb is talking';
+
+  @override
+  String get cloPickSize => 'Pick the size and colour';
+
+  @override
+  String get cloOut => 'Out';
+
+  @override
+  String cloPiecesInShop(int count) {
+    return '$count pieces in the shop';
+  }
+
+  @override
+  String get cloReceiveTitle => 'Receive a model';
+
+  @override
+  String get cloNewModel => 'New model';
+
+  @override
+  String get cloExistingModel => 'Existing model';
+
+  @override
+  String get cloNeedsInternet =>
+      'This needs the internet. Try again in a moment.';
+
+  @override
+  String get cloNeedNamePrice => 'Enter the model name and selling price';
+
+  @override
+  String get cloPickModelFirst => 'Pick the model first';
+
+  @override
+  String get cloNeedQuantity => 'Enter how many came in for at least one size';
+
+  @override
+  String cloAddToDelivery(int count) {
+    return 'Add $count pieces to the delivery';
+  }
+
+  @override
+  String get cloModelName => 'Model name';
+
+  @override
+  String get cloModelNameHint => 'e.g. Slim jeans';
+
+  @override
+  String get cloSellPrice => 'Selling price';
+
+  @override
+  String get cloCategory => 'Section';
+
+  @override
+  String get cloSeason => 'Season';
+
+  @override
+  String get cloCostPerPiece => 'Cost per piece';
+
+  @override
+  String get cloChangeModel => 'Change model';
+
+  @override
+  String get cloHowMany => 'How many came in of each size?';
+
+  @override
+  String get cloHowManyNote => 'Leave a box empty if none came';
+
+  @override
+  String cloTotalPieces(int count) {
+    return 'Total: $count pieces';
+  }
+
+  @override
+  String get cloReceiveButton => 'Model with sizes';
+
+  @override
+  String get cloPrintLabelsForDelivery => 'Print tags for this delivery';
+
+  @override
+  String get cloCatMen => 'Men';
+
+  @override
+  String get cloCatWomen => 'Women';
+
+  @override
+  String get cloCatKids => 'Kids';
+
+  @override
+  String get cloCatShoes => 'Shoes';
+
+  @override
+  String get cloCatAccessories => 'Accessories';
+
+  @override
+  String get cloSeasonSummer => 'Summer';
+
+  @override
+  String get cloSeasonWinter => 'Winter';
+
+  @override
+  String get cloSeasonAll => 'All seasons';
+
+  @override
+  String get cloLabelsHeader => 'Price tags';
+
+  @override
+  String get cloLabelsNote =>
+      'One tag per piece. Change the counts if you like.';
+
+  @override
+  String cloLabelsPrint(int count) {
+    return 'Print $count tags';
+  }
+
+  @override
+  String cloLabelsTitle(int count) {
+    return 'Printing $count tags';
+  }
+
+  @override
+  String get cloLabelsJob => 'Tags';
+
+  @override
+  String get cloLess => 'Fewer';
+
+  @override
+  String get cloMore => 'More';
+
+  @override
+  String get cloNoBarcodes => 'This model\'s sizes have no barcode';
+
+  @override
+  String get cloModelSaved => 'Model saved for every size';
+
+  @override
+  String get cloPrintLabels => 'Print tags';
+
+  @override
+  String get cloEditModel => 'Edit model';
+
+  @override
+  String get cloEditModelNote => 'Changes apply to every size and colour';
+
+  @override
+  String get cloOnSale => 'On sale';
+
+  @override
+  String get cloMarkdown => 'Sale';
+
+  @override
+  String get cloSave => 'Save';
+
+  @override
+  String get cloPriceLockedOnSale =>
+      'On sale. End the sale first to change the price.';
+
+  @override
+  String get cloMarkdownTitle => 'Sale';
+
+  @override
+  String get cloMarkdownNote =>
+      'Lower the price by a percentage. The regular price is kept and comes back in one tap.';
+
+  @override
+  String get cloMarkdownApply => 'Apply the sale';
+
+  @override
+  String get cloMarkdownEnd => 'End the sale, restore the price';
+
+  @override
+  String get cloMarkdownOn => 'Sale on';
+
+  @override
+  String get cloThisModel => 'This model';
+
+  @override
+  String get cloPercent => 'Discount %';
+
+  @override
+  String get cloPercentRange => 'Between 1 and 90';
+
+  @override
+  String get cloNewPrice => 'New price';
+
+  @override
+  String cloMarkdownDone(int count) {
+    return 'Price lowered on $count items';
+  }
+
+  @override
+  String cloMarkdownEnded(int count) {
+    return 'Price restored on $count items';
+  }
+
+  @override
+  String get cloReportTitle => 'Clothing report';
+
+  @override
+  String get cloReportSub => 'Slow stock, sold-out sizes, best sellers';
+
+  @override
+  String get cloSlowTitle => 'Slow stock';
+
+  @override
+  String get cloSlowNote =>
+      'Models in the shop that haven\'t sold for a while. Candidates for a sale.';
+
+  @override
+  String cloDaysNoSale(int days) {
+    return '$days days';
+  }
+
+  @override
+  String cloSlowEmpty(int days) {
+    return 'No model has stood still for more than $days days';
+  }
+
+  @override
+  String cloSlowTied(int count) {
+    return '$count slow models, at cost';
+  }
+
+  @override
+  String cloSlowRow(int pieces, int days) {
+    return '$pieces pieces · no sale for $days days';
+  }
+
+  @override
+  String get cloBrokenTitle => 'Sizes sold out';
+
+  @override
+  String get cloBrokenNote =>
+      'Models that sell but ran out of a size. Re-order before the customer walks.';
+
+  @override
+  String get cloBrokenEmpty => 'No selling model is missing a size';
+
+  @override
+  String cloOutLabel(String label) {
+    return '$label out';
+  }
+
+  @override
+  String cloSoldIn30(int count) {
+    return '$count sold in the last 30 days';
+  }
+
+  @override
+  String get cloTopTitle => 'Best sellers (30 days)';
+
+  @override
+  String get cloTopEmpty => 'Nothing sold in the last 30 days';
+
+  @override
+  String get cloExchange => 'Exchange';
+
+  @override
+  String cloExchangeCredit(int id, String amount) {
+    return 'Exchange from invoice $id: customer is owed $amount';
+  }
+
+  @override
+  String get cloExchangePick => 'Add the new item to the bill';
+
+  @override
+  String cloExchangeTake(String amount) {
+    return 'Difference: take $amount from the customer';
+  }
+
+  @override
+  String cloExchangeGiveBack(String amount) {
+    return 'Difference: give the customer $amount';
+  }
+
+  @override
+  String get cloExchangeHow =>
+      'In the app: the return is recorded, so record the new bill as paid in full. In hand: take or give back only the difference.';
+
+  @override
+  String get cloExchangeDone => 'Exchange done';
+
+  @override
+  String get haseebDockOpen => 'Open Haseeb';
+
+  @override
+  String get haseebDockHelp => 'Need help with this step?';
+
+  @override
+  String get haseebDockHide => 'Hide';
+
+  @override
+  String get cloAllSections => 'All sections';
 }

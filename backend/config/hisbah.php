@@ -67,4 +67,19 @@ return [
         'max_products' => 'أقصى عدد للأصناف النشطة',
     ],
 
+    /*
+    | 2.0 in-app assistant (chat and voice). Google Gemini through its free API key; with no key the
+    | assistant answers 503 ASSISTANT_OFF and the app hides it. The model is an env setting so a
+    | renamed or retired model needs no release. daily_limit: messages per store per day.
+    */
+    'assistant' => [
+        'gemini_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-lite-latest'),
+        // Tried in order when the main model is overloaded or out of free quota (comma separated).
+        'fallback_models' => array_values(array_filter(array_map('trim', explode(',', (string) env('GEMINI_FALLBACK_MODELS', 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-flash-latest'))))),
+        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'daily_limit' => (int) env('ASSISTANT_DAILY_LIMIT', 80),
+        'timeout' => (int) env('ASSISTANT_TIMEOUT', 20),
+    ],
+
 ];
