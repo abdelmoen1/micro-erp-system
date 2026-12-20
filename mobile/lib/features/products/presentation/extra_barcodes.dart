@@ -21,7 +21,10 @@ import '../domain/product_code_payload.dart';
 enum UnknownCodeChoice { newProduct, flavour }
 
 /// «باركود جديد»: a new product (goods received), or another flavour of a product the shop has.
-Future<UnknownCodeChoice?> askUnknownCode(BuildContext context, String code) => showSaleSheet<UnknownCodeChoice>(
+/// A clothing shop ([clothing]) reads it as its own trade does: the factory barcode of a new model
+/// (received in its sizes, the code on one of them), or of a size of a model it already has.
+Future<UnknownCodeChoice?> askUnknownCode(BuildContext context, String code, {bool clothing = false}) =>
+    showSaleSheet<UnknownCodeChoice>(
   context,
   builder: (sheetContext) {
     final t = AppLocalizations.of(sheetContext);
@@ -39,17 +42,17 @@ Future<UnknownCodeChoice?> askUnknownCode(BuildContext context, String code) => 
           const SizedBox(height: 14),
           _ChoiceTile(
             key: const Key('unknownCode.new'),
-            icon: Icons.inventory_2_outlined,
-            title: t.flavourChoiceNew,
-            body: t.flavourChoiceNewBody,
+            icon: clothing ? Icons.checkroom_outlined : Icons.inventory_2_outlined,
+            title: clothing ? t.cloNewModel : t.flavourChoiceNew,
+            body: clothing ? t.cloCodeNewBody : t.flavourChoiceNewBody,
             onTap: () => Navigator.of(sheetContext).pop(UnknownCodeChoice.newProduct),
           ),
           const SizedBox(height: 10),
           _ChoiceTile(
             key: const Key('unknownCode.flavour'),
-            icon: Icons.layers_outlined,
-            title: t.flavourChoiceAttach,
-            body: t.flavourChoiceAttachBody,
+            icon: clothing ? Icons.straighten_rounded : Icons.layers_outlined,
+            title: clothing ? t.cloCodeExisting : t.flavourChoiceAttach,
+            body: clothing ? t.cloCodeExistingBody : t.flavourChoiceAttachBody,
             onTap: () => Navigator.of(sheetContext).pop(UnknownCodeChoice.flavour),
           ),
         ],
@@ -59,10 +62,15 @@ Future<UnknownCodeChoice?> askUnknownCode(BuildContext context, String code) => 
 );
 
 /// Picks the product [code] is a flavour of and links them. The product, or null when the owner
-/// backed out or the server refused (the reason is shown).
-Future<Product?> attachAsFlavour(BuildContext context, WidgetRef ref, String code) async {
+/// backed out or the server refused (the reason is shown). A clothing shop ([clothing]) picks the
+/// model, then the size and colour the factory barcode is on (sold out or not).
+Future<Product?> attachAsFlavour(BuildContext context, WidgetRef ref, String code, {bool clothing = false}) async {
   final t = AppLocalizations.of(context);
-  final picked = await showProductSearch(context, title: t.flavourPickTitle);
+  final picked = await showProductSearch(
+    context,
+    title: clothing ? t.cloCodeWhichModel : t.flavourPickTitle,
+    anySize: clothing,
+  );
   if (picked == null || !context.mounted) return null;
   try {
     final product = await ref.read(productRepositoryProvider).addBarcode(picked.id, code);

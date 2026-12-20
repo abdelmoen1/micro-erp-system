@@ -8,30 +8,41 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/money/fixed_point.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
+import '../../../core/widgets/ltr_value.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../goods/domain/goods.dart';
 import '../../more/presentation/more_widgets.dart';
 import '../../products/domain/product.dart';
 import '../../products/presentation/product_extras.dart' show presetColors, presetSizes;
 import '../../sale/presentation/sale_widgets.dart';
+import '../../scanner/presentation/scanner_screen.dart' show scanBarcode;
 import '../data/clothing_repository.dart';
 import '../domain/clothing.dart';
 import 'clothing_fields.dart';
 import 'model_search_row.dart';
 import 'size_grid.dart';
 
-/// One delivery line from the grid, with the buying price per piece typed there (if any).
-typedef ReceivedLine = ({GoodsLine line, Money? buy});
+/// One delivery line from the grid, with the buying price per piece typed there (if any) and the
+/// factory barcode its pieces came with (if one was scanned).
+typedef ReceivedLine = ({GoodsLine line, Money? buy, String? factoryCode});
 
 /// Goods come in as a model: pick it (or start a new one), tick its sizes and colours, type how
 /// many of each arrived. Every size and colour becomes a line of the delivery with its own barcode
 /// (the server gives one to those without), so the supplier step and the stock work as for any
 /// other goods. Needs the internet: new sizes are created on the server first.
-Future<List<ReceivedLine>?> openReceiveModel(BuildContext context) => Navigator.of(context, rootNavigator: true)
-    .push<List<ReceivedLine>>(MaterialPageRoute(builder: (_) => const ReceiveModelScreen()));
+///
+/// Factory barcodes (2026-12-20): pieces that come with a barcode get it scanned per size, and the
+/// code is linked to that size as an extra barcode (the shop's own code stays, so a label already
+/// printed keeps working). [code] is one scanned before (an unknown code at the till): it goes on
+/// the size the owner picks, or on the only size received.
+Future<List<ReceivedLine>?> openReceiveModel(BuildContext context, {String? code}) => Navigator.of(context, rootNavigator: true)
+    .push<List<ReceivedLine>>(MaterialPageRoute(builder: (_) => ReceiveModelScreen(code: code)));
 
 class ReceiveModelScreen extends ConsumerStatefulWidget {
-  const ReceiveModelScreen({super.key});
+  const ReceiveModelScreen({super.key, this.code});
+
+  /// A factory barcode scanned before this screen opened, still to be put on a size.
+  final String? code;
 
   @override
   ConsumerState<ReceiveModelScreen> createState() => _ReceiveModelScreenState();
@@ -60,6 +71,15 @@ class _ReceiveModelScreenState extends ConsumerState<ReceiveModelScreen> {
   Set<String> _sizes = {};
   Set<String> _colors = {};
   final _qty = <String, TextEditingController>{};
+
+  // Factory barcodes: by cell ('size|colour'). [_pending] is the code scanned before, not yet on a
+  // size; [_attached] are the codes already linked (kept across a retry after a failure).
+  final _codes = <String, String>{};
+  late String? _pending = widget.code?.trim().isEmpty ?? true ? null : widget.code!.trim();
+  final _attached = <String>{};
+
+  /// The new model, once created: a retry after a failed barcode must not create it twice.
+  Product? _created;
 
   bool _saving = false;
   String? _banner;
@@ -111,6 +131,47 @@ class _ReceiveModelScreenState extends ConsumerState<ReceiveModelScreen> {
       }
     }
     return sum;
+  }
+
+  /// The grid's cells, colour by colour, as ('size|colour', size, colour).
+  Iterable<(String, String, String)> get _cells sync* {
+    for (final c in _gridColors) {
+      for (final s in _gridSizes) {
+        yield ('$s|$c', s, c);
+      }
+    }
+  }
+
+  /// «32 أزرق»: a cell as the shop says it; the model's name when it has no size or colour.
+  String _cellLabel(String size, String color) {
+    final label = [size, color].where((s) => s.isNotEmpty).join(' ');
+    return label.isEmpty ? (_isNew ? _name.text.trim() : _model?.name ?? '') : label;
+  }
+
+  /// One cell's factory barcode, scanned. Refused when another size has it, or the shop already
+  /// sells something under it (that would ring up the wrong item).
+  Future<void> _scanFor(String key) async {
+    final t = AppLocalizations.of(context);
+    final raw = await scanBarcode(context);
+    final code = raw?.trim() ?? '';
+    if (code.isEmpty || !mounted) return;
+    if (_codes[key] == code) return;
+    if (_codes.containsValue(code) || _pending == code) return setState(() => _banner = t.cloFactoryTwice);
+    Product? owner;
+    try {
+      owner = await ref.read(productRepositoryProvider).lookupByBarcode(code);
+    } on ApiFailure {
+      owner = null; // The server checks again when the code is linked.
+    }
+    if (!mounted) return;
+    setState(() {
+      if (owner != null) {
+        _banner = t.cloFactoryTaken(owner.name);
+      } else {
+        _banner = null;
+        _codes[key] = code;
+      }
+    });
   }
 
   void _onSearch(String _) {
@@ -178,6 +239,19 @@ class _ReceiveModelScreenState extends ConsumerState<ReceiveModelScreen> {
     }
     if (!_isNew && _model == null) return setState(() => _banner = t.cloPickModelFirst);
     if (_total <= 0) return setState(() => _banner = t.cloNeedQuantity);
+    // The code scanned before goes on the only size received without one; with more, ask which.
+    final pending = _pending;
+    if (pending != null) {
+      final open = [
+        for (final (key, size, color) in _cells)
+          if (_count(size, color) > 0 && !_codes.containsKey(key)) key,
+      ];
+      if (open.length != 1) return setState(() => _banner = t.cloFactoryPickPending);
+      setState(() {
+        _codes[open.single] = pending;
+        _pending = null;
+      });
+    }
 
     setState(() {
       _saving = true;
@@ -188,7 +262,7 @@ class _ReceiveModelScreenState extends ConsumerState<ReceiveModelScreen> {
     try {
       var root = _model?.first;
       if (_isNew) {
-        root = await repo.createModel(
+        root = _created ??= await repo.createModel(
           name: _name.text,
           sellingPrice: price!.toApi(),
           costPrice: cost?.toApi(),
@@ -202,6 +276,28 @@ class _ReceiveModelScreenState extends ConsumerState<ReceiveModelScreen> {
       // New rows have no barcode only if the server could not give one; ask once more.
       final ready = rows.any((p) => p.barcode == null || p.barcode!.isEmpty) ? await repo.ensureBarcodes(root.id) : rows;
       final model = ClothingModel.of(ready);
+
+      // Factory barcodes onto their sizes. One that fails (taken meanwhile, no internet) keeps the
+      // screen open with the reason; the others stay linked and are not sent again.
+      final failed = <String>[];
+      for (final (key, size, color) in _cells) {
+        final code = _codes[key];
+        final item = model.at(size, color);
+        if (code == null || item == null || _attached.contains(code)) continue;
+        try {
+          await ref.read(productRepositoryProvider).addBarcode(item.id, code);
+          _attached.add(code);
+        } on ApiFailure catch (failure) {
+          failed.add(t.cloFactoryFailed(_cellLabel(size, color), _reason(t, failure)));
+        }
+      }
+      if (failed.isNotEmpty) {
+        if (!mounted) return;
+        return setState(() {
+          _saving = false;
+          _banner = failed.join('\n');
+        });
+      }
 
       final lines = <ReceivedLine>[];
       for (final color in _gridColors) {
@@ -220,6 +316,7 @@ class _ReceiveModelScreenState extends ConsumerState<ReceiveModelScreen> {
               packSize: 1,
             ),
             buy: cost ?? (item.costPrice == null ? null : Money.parse(item.costPrice!)),
+            factoryCode: _codes['$size|$color'],
           ));
         }
       }
@@ -228,14 +325,16 @@ class _ReceiveModelScreenState extends ConsumerState<ReceiveModelScreen> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _banner = switch (failure) {
-          NetworkFailure() => t.cloNeedsInternet,
-          ValidationFailed(:final fieldErrors) => fieldErrors.values.expand((e) => e).firstOrNull ?? failure.message ?? t.formFailed,
-          _ => failure.message ?? t.formFailed,
-        };
+        _banner = _reason(t, failure);
       });
     }
   }
+
+  String _reason(AppLocalizations t, ApiFailure failure) => switch (failure) {
+    NetworkFailure() => t.cloNeedsInternet,
+    ValidationFailed(:final fieldErrors) => fieldErrors.values.expand((e) => e).firstOrNull ?? failure.message ?? t.formFailed,
+    _ => failure.message ?? t.formFailed,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -443,5 +542,96 @@ class _ReceiveModelScreenState extends ConsumerState<ReceiveModelScreen> {
     ),
     const SizedBox(height: 8),
     Text(t.cloTotalPieces(_total), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+    ..._factoryFields(t),
   ];
+
+  /// «باركود المصنع»: one row per size received, to scan the barcode its pieces came with. The code
+  /// scanned before this screen (at the till) waits on top until the owner says which size it is.
+  List<Widget> _factoryFields(AppLocalizations t) {
+    final rows = [
+      for (final (key, size, color) in _cells)
+        if (_count(size, color) > 0 || _codes.containsKey(key)) (key, size, color),
+    ];
+    final pending = _pending;
+    return [
+      const SizedBox(height: 24),
+      GroupLabel(t.cloFactoryTitle),
+      const SizedBox(height: 4),
+      Text(t.cloFactoryNote, style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted)),
+      const SizedBox(height: 10),
+      if (pending != null) ...[
+        ToneCard(
+          key: const Key('clothingReceive.pending'),
+          tone: StatusTone.info,
+          icon: Icons.qr_code_scanner_rounded,
+          title: t.cloFactoryPending,
+          children: [LtrValue(formatBarcode(pending), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))],
+        ),
+        const SizedBox(height: 10),
+      ],
+      if (rows.isEmpty)
+        Text(t.cloFactoryNeedQty, style: const TextStyle(fontSize: 14, color: HisbahColors.inkSubtle))
+      else
+        LineCard(
+          color: HisbahColors.raised,
+          radius: 16,
+          child: Column(
+            children: [
+              for (final (i, (key, size, color)) in rows.indexed) ...[
+                if (i > 0) const Divider(height: 1),
+                _codeRow(t, key, size, color, pending),
+              ],
+            ],
+          ),
+        ),
+    ];
+  }
+
+  Widget _codeRow(AppLocalizations t, String key, String size, String color, String? pending) {
+    final code = _codes[key];
+    return Padding(
+      key: Key('clothingReceive.code.$size.$color'),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+      child: Row(
+        children: [
+          if (color.isNotEmpty) ...[ColorDot(name: color), const SizedBox(width: 8)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_cellLabel(size, color), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                if (code != null)
+                  LtrValue(formatBarcode(code), style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted)),
+              ],
+            ),
+          ),
+          if (code != null)
+            IconButton(
+              tooltip: t.cloFactoryRemove,
+              onPressed: _saving || _attached.contains(code) ? null : () => setState(() => _codes.remove(key)),
+              icon: const Icon(Icons.close_rounded),
+            )
+          else if (pending != null)
+            TextButton(
+              key: Key('clothingReceive.assign.$size.$color'),
+              onPressed: _saving
+                  ? null
+                  : () => setState(() {
+                      _codes[key] = pending;
+                      _pending = null;
+                      _banner = null;
+                    }),
+              child: Text(t.cloFactoryThis),
+            )
+          else
+            TextButton.icon(
+              key: Key('clothingReceive.scan.$size.$color'),
+              onPressed: _saving ? null : () => _scanFor(key),
+              icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+              label: Text(t.cloFactoryScan),
+            ),
+        ],
+      ),
+    );
+  }
 }

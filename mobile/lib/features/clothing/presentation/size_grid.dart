@@ -116,14 +116,23 @@ class ColorDot extends StatelessWidget {
   }
 }
 
-/// A cell at the till: the pieces on the shelf; sold out shows «خلص» and cannot be picked.
+/// A cell at the till: the pieces on the shelf; sold out shows «خلص» and cannot be picked, unless
+/// [pickOut] (a factory barcode is being linked to a size, and a sold-out size still has one).
 class StockCell extends StatelessWidget {
-  const StockCell({super.key, required this.product, required this.outLabel, required this.onTap, this.selected = false});
+  const StockCell({
+    super.key,
+    required this.product,
+    required this.outLabel,
+    required this.onTap,
+    this.selected = false,
+    this.pickOut = false,
+  });
 
   final Product? product;
   final String outLabel;
   final VoidCallback? onTap;
   final bool selected;
+  final bool pickOut;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +155,7 @@ class StockCell extends StatelessWidget {
       child: InkWell(
         key: Key('sizeGrid.${p.id}'),
         borderRadius: BorderRadius.circular(HisbahRadius.chip),
-        onTap: out ? null : onTap,
+        onTap: out && !pickOut ? null : onTap,
         child: Center(
           child: Text(
             out ? outLabel : '$pieces',

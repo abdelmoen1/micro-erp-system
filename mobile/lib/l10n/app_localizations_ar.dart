@@ -5977,4 +5977,57 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cloAllSections => 'كل الأقسام';
+
+  @override
+  String get cloCodeNewBody => 'استلام موديل بمقاساته، وهالباركود لمقاس منه';
+
+  @override
+  String get cloCodeExisting => 'مقاس من موديل موجود';
+
+  @override
+  String get cloCodeExistingBody => 'اختار الموديل والمقاس، وبصير ينطق فيه';
+
+  @override
+  String get cloCodeWhichModel => 'هالباركود لأي موديل؟';
+
+  @override
+  String get cloCodeWhichSize => 'اختار مقاس ولون هالباركود';
+
+  @override
+  String get cloFactoryTitle => 'باركود المصنع';
+
+  @override
+  String get cloFactoryNote =>
+      'القطع عليها باركود؟ امسحه لكل مقاس وبينطق فيه على الكاشير. اللي بلا باركود بنطبعله ملصق.';
+
+  @override
+  String get cloFactoryScan => 'امسح';
+
+  @override
+  String get cloFactoryPending => 'الباركود اللي مسحته لأي مقاس؟';
+
+  @override
+  String get cloFactoryThis => 'هاد';
+
+  @override
+  String get cloFactoryPickPending => 'اختار مقاس الباركود اللي مسحته';
+
+  @override
+  String cloFactoryTaken(String name) {
+    return 'هالباركود لـ «$name» بالمحل';
+  }
+
+  @override
+  String get cloFactoryTwice => 'هالباركود ممسوح لمقاس تاني';
+
+  @override
+  String get cloFactoryNeedQty => 'اكتب الكميات أول، وبعدين امسح الباركود';
+
+  @override
+  String get cloFactoryRemove => 'شيل الباركود';
+
+  @override
+  String cloFactoryFailed(String label, String reason) {
+    return 'ما انحفظ باركود $label: $reason';
+  }
 }
