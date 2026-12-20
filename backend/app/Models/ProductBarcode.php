@@ -14,6 +14,9 @@ class ProductBarcode extends Model
     protected $fillable = [
         'store_id',
         'product_id',
+        // Set when the shared catalog gave this barcode (a flavour of the product's catalog group);
+        // null when the shop added it. Ungrouping in the catalog takes back only the first kind.
+        'catalog_product_id',
         'barcode',
     ];
 

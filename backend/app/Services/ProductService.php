@@ -32,7 +32,10 @@ class ProductService
         'supplier_payments' => 'product_id',
     ];
 
-    public function __construct(private readonly AuditService $audit) {}
+    public function __construct(
+        private readonly AuditService $audit,
+        private readonly CatalogFlavourService $flavours,
+    ) {}
 
     /**
      * Can the product be removed for good? Only a product added by mistake: no sale, purchase,
@@ -116,6 +119,9 @@ class ProductService
                 'status' => Product::STATUS_ACTIVE,
             ]);
 
+            // A flavour in a catalog group: the group's other barcodes ring this product up too.
+            $this->flavours->fill($product);
+
             StockMovement::create([
                 'store_id' => $user->store_id,
                 'product_id' => $product->id,
@@ -137,13 +143,20 @@ class ProductService
     public function update(User $user, Product $product, array $data): Product
     {
         return $this->guardDuplicate(fn() => DB::transaction(function () use ($user, $product, $data) {
-            if (array_key_exists('barcode', $data) && $data['barcode'] !== $product->barcode) {
-                $data['catalog_product_id'] = $this->catalogFor($data['barcode'], $data + $product->only('name', 'unit'), $user)?->id;
+            $relinked = array_key_exists('barcode', $data) && $data['barcode'] !== $product->barcode;
+            if ($relinked) {
+                $data['catalog_product_id'] = $this->catalogFor($data['barcode'], $data + $product->only('name', 'unit'), $user, $product->id)?->id;
                 // One of its extra barcodes became the main one: it is not kept twice.
                 $product->barcodes()->where('barcode', $data['barcode'])->delete();
             }
 
             $product->update($data);
+
+            if ($relinked) {
+                // Flavours the old catalog group gave go; the new group's come.
+                $product->barcodes()->whereNotNull('catalog_product_id')->delete();
+                $this->flavours->fill($product);
+            }
 
             return $product;
         }));
@@ -182,20 +195,24 @@ class ProductService
     }
 
     /**
-     * The catalog item for a global barcode, inserted race-safely: concurrent first saves of the
+     * The catalog item for a global barcode (a flavour's group main item), inserted race-safely: concurrent first saves of the
      * same barcode from two stores both end up on the one row the unique index lets through.
      */
-    private function catalogFor(?string $barcode, array $details, User $user): ?CatalogProduct
+    private function catalogFor(?string $barcode, array $details, User $user, ?int $productId = null): ?CatalogProduct
     {
         if (!Barcode::isGlobal($barcode)) {
             return null;
         }
 
         $existing = CatalogProduct::query()->where('barcode', $barcode)->first();
+        // A flavour is sold as its group's main item (see CatalogFlavourService::sellAs).
+        if ($existing) {
+            return $this->flavours->sellAs($existing, $user->store_id, $productId);
+        }
         // A guest's sample store links to the catalog but never adds to it: names typed while
         // trying the app must not become the shared name every real shop sees.
-        if ($existing || $user->store?->isDemo()) {
-            return $existing;
+        if ($user->store?->isDemo()) {
+            return null;
         }
 
         CatalogProduct::query()->insertOrIgnore([

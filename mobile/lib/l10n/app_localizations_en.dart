@@ -816,7 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saleModeLabel => 'Sale type';
 
   @override
-  String get modeCash => 'Full cash';
+  String get modeCash => 'Paid in full';
 
   @override
   String get modePartial => 'Partial';
@@ -1415,7 +1415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get custStatementSmsHint =>
-      'Opens your messages app with the text ready; you press Send. The link stays the same: every new debt or payment shows on it, and you can send it again if it gets lost.';
+      'Opens your messages app with the text ready; you press Send.';
 
   @override
   String get custStatementSmsNoPhone =>
@@ -1471,7 +1471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String payRemainingNote(String amount) {
-    return 'Owed $amount · up to 2 decimals';
+    return 'Owed $amount';
   }
 
   @override
@@ -1793,7 +1793,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerTitle => 'Create a new store';
 
   @override
-  String get registerHelper => 'Three steps, then a free 7-day trial.';
+  String get registerHelper => 'Three steps, then a free 30-day trial.';
 
   @override
   String registerStepOf(int current, int total) {
@@ -1968,7 +1968,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String methodRecordOnly(String method) {
-    return 'This only records that the customer paid by $method. Hisbah is not connected to this service and does not check that the money arrived, so confirm it before completing the sale.';
+    return 'Check the money reached $method before confirming; Hisbah only records the payment and does not verify it.';
   }
 
   @override
@@ -2361,7 +2361,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storePhone => 'Store phone';
 
   @override
-  String get storePhoneHint => 'Shop phone on the receipt, e.g. 0599123456';
+  String get storePhoneHint => 'Shown on the receipt, e.g. 0599123456';
 
   @override
   String get storeAddress => 'Address';
@@ -2666,6 +2666,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legacyAction => 'Record an old debt';
+
+  @override
+  String get custFilterAll => 'All';
+
+  @override
+  String get custFilterOwing => 'Owe money';
+
+  @override
+  String get custFilterOverdue => 'Overdue';
+
+  @override
+  String get custFilterNone => 'Nobody here right now.';
 
   @override
   String get legacyActionSub =>
@@ -3488,6 +3500,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnsEmpty => 'No returns in this period.';
+
+  @override
+  String get returnsEmptySalesHow =>
+      'To take goods back from a customer, open their invoice in Sales and tap Return.';
+
+  @override
+  String get returnsEmptyPurchasesHow =>
+      'To send goods back, open the invoice in Purchases and tap Return to supplier.';
 
   @override
   String get purchasesTitle => 'Purchases';

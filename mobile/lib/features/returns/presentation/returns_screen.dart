@@ -71,6 +71,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                     initial: widget.period,
                     emptyIcon: Icons.assignment_return_outlined,
                     emptyTitle: t.returnsEmpty,
+                    emptyBody: t.returnsEmptyPurchasesHow,
                     load: (from, to, page) => ref.read(goodsRepositoryProvider).purchaseReturns(from: from, to: to, page: page),
                     row: (row, reload) => ReturnRow(
                       key: Key('returns.purchase.${row.id}'),
@@ -86,6 +87,7 @@ class _ReturnsScreenState extends ConsumerState<ReturnsScreen> {
                     initial: widget.period,
                     emptyIcon: Icons.assignment_return_outlined,
                     emptyTitle: t.returnsEmpty,
+                    emptyBody: t.returnsEmptySalesHow,
                     load: (from, to, page) => ref.read(saleRepositoryProvider).saleReturns(from: from, to: to, page: page),
                     row: (row, reload) => ReturnRow(
                       key: Key('returns.sale.${row.id}'),

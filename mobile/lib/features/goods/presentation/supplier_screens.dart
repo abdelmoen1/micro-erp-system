@@ -61,6 +61,9 @@ class _Row extends StatelessWidget {
             ),
           ),
           trailing,
+          const SizedBox(width: 4),
+          // The signifier every other opening row carries: this one opens too.
+          const Icon(Icons.chevron_left_rounded, color: HisbahColors.inkMuted),
         ],
       ),
     ),

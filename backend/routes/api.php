@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Api\Admin\CatalogEditController;
+use App\Http\Controllers\Api\Admin\CatalogFlavourController;
 use App\Http\Controllers\Api\CatalogImageController;
 use App\Http\Controllers\Api\Admin\StoreController as AdminStoreController;
 use App\Http\Controllers\Api\Admin\SupplierController as AdminSupplierController;
@@ -89,10 +90,14 @@ Route::middleware(['auth:sanctum', 'active', 'platform.admin', 'throttle:api'])-
     Route::delete('stores/{store}', [AdminStoreController::class, 'destroy']);
     Route::get('products', [AdminProductController::class, 'index']);
     Route::get('catalog-products', [AdminProductController::class, 'catalogIndex']);
+    Route::post('catalog-products', [CatalogEditController::class, 'store']);
     Route::get('catalog-products/{catalogProduct}', [AdminProductController::class, 'catalog']);
     Route::patch('catalog-products/{catalogProduct}', [CatalogEditController::class, 'update']);
     Route::post('catalog-products/{catalogProduct}/image', [CatalogEditController::class, 'storeImage']);
     Route::delete('catalog-products/{catalogProduct}/image', [CatalogEditController::class, 'destroyImage']);
+    // Flavours: other barcodes sold as this item in every shop.
+    Route::post('catalog-products/{catalogProduct}/flavours', [CatalogFlavourController::class, 'store']);
+    Route::delete('catalog-products/{catalogProduct}/flavours/{flavour}', [CatalogFlavourController::class, 'destroy'])->whereNumber('flavour');
     Route::get('suppliers', [AdminSupplierController::class, 'index']);
     Route::get('suppliers/{supplier}', [AdminSupplierController::class, 'show'])->whereNumber('supplier');
     Route::get('support-tickets', [AdminSupportTicketController::class, 'index']);

@@ -5,7 +5,7 @@ import { AccessBadge } from "../components/platform";
 import { Crumbs, DataTable, Dialog, EmptyState, ErrorBanner, ErrorState, Field, MoneyText, PageHeader, Pager, QtyText, StatusBadge } from "../components/ui";
 import { dateOnly } from "../lib/format";
 import { stockState } from "../lib/domain";
-import { useAdminCatalog, useAdminProducts, useCatalogImage, useCatalogItem, useRenameCatalogItem } from "../services/admin";
+import { useAddFlavour, useAdminCatalog, useAdminProducts, useCatalogImage, useCatalogItem, useRemoveFlavour, useRenameCatalogItem } from "../services/admin";
 import { shrinkImage } from "../lib/image";
 
 // Each row is one store's own product: its name, price, cost and stock. Rows are never added
@@ -175,6 +175,7 @@ export function AdminCatalog() {
                     {c.name}
                   </Link>
                   <span className="cell-sub m">{c.barcode}</span>
+                  {c.flavours_count > 0 ? <span className="cell-sub">ومعه {flavoursLabel(c.flavours_count)}</span> : null}
                 </span>
               </span>
             ),
@@ -273,6 +274,117 @@ function CatalogIdentity({ item }) {
   );
 }
 
+const flavoursLabel = (n) => (n === 1 ? "طعم واحد" : n === 2 ? "طعمين" : n <= 10 ? `${n} أطعم` : `${n} طعم`);
+
+/**
+ * Flavours: the other barcodes every shop sells as this same product (one price, one stock), e.g.
+ * Pringles onion and paprika, or Zahiman dark and classic. A shop that already sells a flavour as a
+ * product of its own keeps it; nothing a shop set up is merged.
+ */
+function CatalogFlavours({ item }) {
+  const [barcode, setBarcode] = useState("");
+  const [done, setDone] = useState(null);
+  const add = useAddFlavour();
+  const remove = useRemoveFlavour();
+  const main = item.flavour_of;
+
+  if (main) {
+    return (
+      <section className="card panel" aria-label="الطعم ومجموعته" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+        <span style={{ flex: "1 1 260px" }}>
+          هذا طعم من{" "}
+          <Link className="row-link" to={`/admin/catalog/${main.id}`}>
+            {main.name}
+          </Link>
+          ، وبيتسجّل معه كصنف واحد بكل المتاجر.
+        </span>
+        <button type="button" className="btn btn-t danger btn-sm" disabled={remove.isPending} onClick={() => remove.mutate({ id: main.id, flavourId: item.id })}>
+          {remove.isPending ? "جارٍ الفصل…" : "افصله عن المجموعة"}
+        </button>
+        <ErrorBanner error={remove.error} />
+      </section>
+    );
+  }
+
+  const flavours = item.flavours ?? [];
+  const code = barcode.trim();
+  const submit = (event) => {
+    event.preventDefault();
+    if (!code) return;
+    setDone(null);
+    add.mutate(
+      { id: item.id, barcode: code },
+      {
+        onSuccess: (r) => {
+          setBarcode("");
+          setDone(r.message);
+        },
+      },
+    );
+  };
+
+  return (
+    <section className="card panel" aria-labelledby="flavours-title" style={{ display: "grid", gap: 12 }}>
+      <div style={{ display: "grid", gap: 4 }}>
+        <b id="flavours-title" style={{ fontSize: 16 }}>
+          الأطعم {flavours.length > 0 ? `(${flavours.length})` : null}
+        </b>
+        <span className="field-hint">
+          باركودات تانية بتتسجّل كنفس هذا الصنف بكل المتاجر: سعر واحد ومخزون واحد. المتجر اللي بيبيع طعم كصنف لحاله بيضل زي ما هو.
+        </span>
+      </div>
+      {flavours.length > 0 ? (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+          {flavours.map((f) => (
+            <li key={f.id} style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+              <ProductPhoto url={f.image_url} size={40} />
+              <span style={{ flex: "1 1 200px" }}>
+                <Link className="row-link" to={`/admin/catalog/${f.id}`}>
+                  {f.name}
+                </Link>
+                <span className="cell-sub m">{f.barcode}</span>
+                {f.stores_count > 0 ? <span className="cell-sub">{storesLabel(f.stores_count)} بتبيعه كصنف لحاله</span> : null}
+              </span>
+              <button
+                type="button"
+                className="btn btn-t danger btn-sm"
+                disabled={remove.isPending}
+                onClick={() => remove.mutate({ id: item.id, flavourId: f.id })}
+                aria-label={`افصل ${f.barcode} عن المجموعة`}
+              >
+                افصل
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <form onSubmit={submit} style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
+        <Field id="flavour-barcode" label="باركود طعم تاني" error={add.error?.fieldError?.("barcode")}>
+          <input
+            id="flavour-barcode"
+            className="fld m"
+            inputMode="numeric"
+            autoComplete="off"
+            value={barcode}
+            maxLength={64}
+            onChange={(e) => setBarcode(e.target.value)}
+          />
+        </Field>
+        <button type="submit" className="btn btn-p btn-sm" disabled={add.isPending || !code}>
+          {add.isPending ? "جارٍ الإضافة…" : "أضف الطعم"}
+        </button>
+      </form>
+      {done ? (
+        <p role="status" className="field-hint" style={{ margin: 0 }}>
+          {done}
+        </p>
+      ) : null}
+      {add.error && !add.error.fieldError?.("barcode") ? <ErrorBanner error={add.error} /> : null}
+      <ErrorBanner error={remove.error} />
+    </section>
+  );
+}
+
 function RenameDialog({ item, onClose }) {
   const [name, setName] = useState(item.name);
   const [apply, setApply] = useState(true);
@@ -348,6 +460,7 @@ export function AdminCatalogItem() {
         sub={c ? `الباركود ${c.barcode}، في ${storesLabel(c.stores_count)}، أول تسجيل ${dateOnly(c.created_at)}` : " "}
       />
       {c ? <CatalogIdentity item={c} /> : null}
+      {c ? <CatalogFlavours item={c} /> : null}
       {cmp && cmp.active_stores_count > 1 ? (
         <p className="price-compare" role="note">
           {spread ? (

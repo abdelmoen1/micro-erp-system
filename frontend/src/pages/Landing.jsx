@@ -66,8 +66,8 @@ const TABS = [
       src: "/screens/pay-crop.webp",
       width: 600,
       height: 489,
-      caption: "شاشة الدفع: كاش كامل أو جزئي أو دين، ونقداً أو بال باي أو جوال باي أو بنك فلسطين.",
-      alt: "شاشة الدفع: طريقة البيع كاش كامل أو جزئي أو دين، ووسيلة الدفع نقداً أو بال باي أو جوال باي أو بنك فلسطين",
+      caption: "شاشة الدفع: مدفوع كامل أو جزئي أو دين، ونقداً أو بال باي أو جوال باي أو بنك فلسطين.",
+      alt: "شاشة الدفع: طريقة البيع مدفوع كامل أو جزئي أو دين، ووسيلة الدفع نقداً أو بال باي أو جوال باي أو بنك فلسطين",
     },
   },
   {
@@ -465,7 +465,7 @@ export default function Landing() {
                     </span>
                   </Link>
                 ) : (
-                  <AppDownloadButton className="l-btn l-primary l-big" />
+                  <AppDownloadButton />
                 )}
                 <a href="#tour" className="l-btn l-outline l-big">
                   شوف التطبيق من جوّا

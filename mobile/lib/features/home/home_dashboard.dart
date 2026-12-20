@@ -591,28 +591,32 @@ class _StatTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Icon and label share one line, so the figure sits higher and the tile is
+                // shorter: more of the day in sight without scrolling (UX pass 2026-12).
                 Row(
                   children: [
                     Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-                      child: Icon(icon, size: 20, color: fg),
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(icon, size: 18, color: fg),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted, fontWeight: FontWeight.w600),
+                      ),
+                    ),
                     const Icon(Icons.chevron_left_rounded, size: 20, color: HisbahColors.inkSubtle),
                   ],
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  label,
-                  style: const TextStyle(fontSize: 13, color: HisbahColors.inkMuted, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 8),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,

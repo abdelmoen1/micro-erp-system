@@ -362,7 +362,7 @@
   "hideItems": "إخفاء الأصناف",
   "editCart": "تعديل السلة",
   "saleModeLabel": "طريقة البيع",
-  "modeCash": "كاش كامل",
+  "modeCash": "مدفوع كامل",
   "modePartial": "جزئي",
   "modeCredit": "دين",
   "paidNowLabel": "المبلغ المدفوع الآن",
@@ -375,7 +375,7 @@
     }
   },
   "paidErrorInvalid": "أدخل مبلغاً أكبر من صفر، بخانتين عشريتين كحد أقصى.",
-  "paidErrorNotBelowTotal": "المدفوع يساوي الإجمالي أو يزيد عليه. اختر «كاش كامل» بدلاً من «جزئي».",
+  "paidErrorNotBelowTotal": "المدفوع يساوي الإجمالي أو يزيد عليه. اختر «مدفوع كامل» بدلاً من «جزئي».",
   "paymentMethodLabel": "وسيلة الدفع",
   "methodCash": "نقداً",
   "methodCredit": "من رصيده",
@@ -740,7 +740,7 @@
       }
     }
   },
-  "custStatementSmsHint": "يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.",
+  "custStatementSmsHint": "يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال».",
   "custStatementSmsNoPhone": "رقم الزبون لا يصلح للرسائل، فاكتب الرقم في تطبيق الرسائل.",
   "custStatementSmsFailed": "تعذّر فتح تطبيق الرسائل على هذا الجوال.",
   "notebookTitle": "دفتر الديون مفتوح مجاناً",
@@ -774,7 +774,7 @@
   "payAmount": "المبلغ",
   "payFull": "كل الباقي",
   "payOther": "مبلغ آخر",
-  "payRemainingNote": "المتبقي {amount} · حتى خانتين عشريتين",
+  "payRemainingNote": "المتبقي {amount}",
   "@payRemainingNote": {
     "placeholders": {
       "amount": {
@@ -982,7 +982,7 @@
   "loginCreateStore": "إنشاء متجر جديد",
   "storeSuspended": "حساب هذا المتجر موقوف. تواصل مع إدارة حسبة لإعادة تفعيله.",
   "registerTitle": "إنشاء متجر جديد",
-  "registerHelper": "ثلاث خطوات، وتبدأ بفترة تجريبية مجانية 7 أيام.",
+  "registerHelper": "ثلاث خطوات، وتبدأ بفترة تجريبية مجانية 30 يوماً.",
   "registerStepOf": "الخطوة {current} من {total}",
   "@registerStepOf": {
     "placeholders": {
@@ -1070,7 +1070,7 @@
   "cartPanelTitle": "السلة",
   "saleScanEmptyBody": "وجّه الكاميرا إلى باركود الصنف. تبقى الكاميرا مفتوحة لتضيف البضاعة واحداً تلو الآخر.",
   "completeSale": "إتمام البيع",
-  "methodRecordOnly": "يُسجَّل فقط أن الزبون دفع عبر {method}. حسبة لا تتصل بهذه الخدمة ولا تتحقق من وصول المبلغ، فتأكد منه قبل تأكيد البيع.",
+  "methodRecordOnly": "تأكد من وصول المبلغ إلى {method} قبل التأكيد؛ حسبة تسجّل الدفع فقط ولا تتحقق منه.",
   "@methodRecordOnly": {
     "placeholders": {
       "method": {
@@ -1352,7 +1352,7 @@
   "storeTitle": "بيانات المحل",
   "storeName": "اسم المحل",
   "storePhone": "هاتف المحل",
-  "storePhoneHint": "هاتف المحل على الإيصال، مثل 0599123456",
+  "storePhoneHint": "يظهر على الإيصال، مثل 0599123456",
   "storeAddress": "العنوان",
   "storeArea": "المنطقة أو المدينة",
   "storeReceiptNote": "تظهر هذه البيانات أعلى كل إيصال.",
@@ -1556,6 +1556,10 @@
   },
   "listLoadError": "تعذّر التحميل. تحقق من الاتصال ثم أعد المحاولة.",
   "legacyAction": "تسجيل دين قديم",
+  "custFilterAll": "الكل",
+  "custFilterOwing": "عليهم دين",
+  "custFilterOverdue": "متأخرين",
+  "custFilterNone": "لا أحد هنا الآن.",
   "legacyActionSub": "دين على زبون من قبل ما تستعمل حسبة، من دفترك القديم",
   "legacyTitle": "تسجيل دين قديم",
   "legacyIntro": "بيتسجّل كدين على الزبون بس: ما بينحسب بيع، وما بينقص من البضاعة، وما بيدخل الصندوق.",
@@ -2020,6 +2024,8 @@
   "returnsSales": "من الزبائن",
   "returnsPurchases": "للموردين",
   "returnsEmpty": "لا مرتجعات في هذه الفترة.",
+  "returnsEmptySalesHow": "لإرجاع بضاعة من زبون: افتح فاتورته من «المبيعات» واضغط «مرتجع».",
+  "returnsEmptyPurchasesHow": "لإرجاع بضاعة للمورد: افتح فاتورته من «المشتريات» واضغط «إرجاع للمورد».",
   "purchasesTitle": "المشتريات",
   "purchasesSub": "فواتير الموردين",
   "purchasesEmpty": "لا مشتريات في هذه الفترة.",

@@ -23,7 +23,7 @@ class Product extends Model
     public const STATUS_INACTIVE = 'inactive';
 
     /** What a product card in the app shows besides the row: its flavours and its catalog photo. */
-    public const CARD = ['barcodes', 'catalogProduct:id,image_updated_at'];
+    public const CARD = ['barcodes', 'catalogProduct:id,flavour_of_id,image_updated_at', 'catalogProduct.flavourOf:id,image_updated_at'];
 
     protected $fillable = [
         'store_id',

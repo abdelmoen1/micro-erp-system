@@ -423,7 +423,7 @@ void main() {
     await pumpApp(tester);
     await tap(tester, find.byKey(const Key('nav.products')));
 
-    expect(find.text('قيمة البضاعة في المخزن'), findsOneWidget);
+    expect(find.textContaining('قيمة البضاعة في المخزن'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('products.stockValue.cost')), matching: find.text('₪ 12,480.50')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('products.stockValue.selling')), matching: find.text('₪ 15,930.00')), findsOneWidget);
     expect(find.byKey(const Key('products.stockValue.missing')), findsOneWidget);

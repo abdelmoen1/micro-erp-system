@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../core/motion/motion.dart';
 import '../../../core/providers.dart';
@@ -295,7 +295,7 @@ class _BalanceCard extends ConsumerWidget {
                   text: limit == null ? t.custNoLimit : t.custLimit(formatShekel(limit.toApi())),
                   tone: StatusTone.neutral,
                 ),
-                _Chip(text: customer.phoneDisplay, tone: StatusTone.neutral),
+                _Chip(text: customer.phoneDisplay, tone: StatusTone.neutral, ltr: true),
               ],
             ),
             const SizedBox(height: 12),
@@ -340,10 +340,13 @@ class _BalanceCard extends ConsumerWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.text, required this.tone});
+  const _Chip({required this.text, required this.tone, this.ltr = false});
 
   final String text;
   final StatusTone tone;
+
+  /// A phone number: its digit groups read left to right, «059 567 8956», not reversed.
+  final bool ltr;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -351,6 +354,7 @@ class _Chip extends StatelessWidget {
     decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(999)),
     child: Text(
       text,
+      textDirection: ltr ? TextDirection.ltr : null,
       style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tone.fg),
     ),
   );

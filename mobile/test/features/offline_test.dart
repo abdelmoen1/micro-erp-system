@@ -468,7 +468,9 @@ void main() {
 
     testWidgets('synced, synchronizing, pending (n), offline and needs review', (tester) async {
       await pumpHeader(tester, const SyncStatus(available: true));
-      expect(pill(tester), 'متزامن');
+      // All synced: a quiet tick that still says it to a screen reader.
+      expect(find.byKey(const Key('header.connection')), findsNothing);
+      expect(tester.getSemantics(find.byKey(const Key('header.connection.ok'))).label, 'متزامن');
 
       await pumpHeader(tester, const SyncStatus(available: true, pending: 3, syncing: true));
       expect(pill(tester), 'جارٍ المزامنة…');
@@ -485,7 +487,8 @@ void main() {
 
     testWidgets('without a local store the pill stays online / offline as before R2', (tester) async {
       await pumpHeader(tester, const SyncStatus());
-      expect(pill(tester), 'متصل');
+      expect(find.byKey(const Key('header.connection')), findsNothing);
+      expect(tester.getSemantics(find.byKey(const Key('header.connection.ok'))).label, 'متصل');
     });
   });
 

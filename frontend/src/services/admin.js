@@ -120,3 +120,24 @@ export function useCatalogImage() {
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.admin.all }),
   });
 }
+
+/**
+ * Platform owner: puts another barcode under a shared item as one of its flavours ({ id, barcode }),
+ * so every shop sells it as the same product. A barcode already in the catalog joins with its group.
+ */
+export function useAddFlavour() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, barcode }) => apiSend("POST", `/admin/catalog-products/${id}/flavours`, { barcode }),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.admin.all }),
+  });
+}
+
+/** Platform owner: takes a flavour out of its group ({ id, flavourId }); it becomes an item of its own. */
+export function useRemoveFlavour() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, flavourId }) => apiSend("DELETE", `/admin/catalog-products/${id}/flavours/${flavourId}`),
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.admin.all }),
+  });
+}
