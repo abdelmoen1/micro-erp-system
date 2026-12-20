@@ -2,13 +2,13 @@
 // «[بانتظار صاحب الخدمة]» until it is filled. Do not publish to Google Play before all are filled
 // (docs/release-readiness/LEGAL_INFORMATION_REQUIRED.md). Never invent these values.
 export const LEGAL = {
-  effectiveDate: "2026-12-05", // e.g. "2026-12-01"
+  effectiveDate: "2026-12-20", // e.g. "2026-12-01"
   operatorName: "Abdelmoen Al-Barbari", // legal name of the person or company that runs Hisbah
   operatorAddress: "غزة، فلسطين",
   contactEmail: "aboodbarbari543@gmail.com",
   contactWhatsApp: "+970 59 228 8354",
   minimumAge: "18 سنة", // proposed: 18
-  serverRegion: "ألمانيا (فرانكفورت)", // Render + Aiven regions
+  serverRegion: "ألمانيا (فرانكفورت)", // Render + TiDB Cloud regions
   retentionSubscriptionRecords: "تشغيل الخدمة", // how long Hisbah keeps its own subscription/payment records
   retentionTrialHash: "تشغيل الخدمة", // how long the one-trial-per-number hash is kept
   retentionDeletionRequests: "تشغيل الخدمة",
