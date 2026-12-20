@@ -81,10 +81,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    Future<void> shot(String name) async {
+    // [settle] false for screens with a looping animation (the guide's pulse never settles).
+    Future<void> shot(String name, {bool settle = true}) async {
       // The fake API answers only what a test sets up; the shots show a shop that is online.
       ProviderScope.containerOf(tester.element(find.byType(SmartShopApp))).read(serverReachableProvider.notifier).report(true);
-      await tester.pumpAndSettle();
+      if (settle) {
+        await tester.pumpAndSettle();
+      } else {
+        await tester.pump(const Duration(milliseconds: 900));
+      }
       await tester.runAsync(() async {
         final image = await tester.renderObject<RenderRepaintBoundary>(find.byKey(boundary)).toImage(pixelRatio: 3);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -166,6 +171,18 @@ void main() {
     }
 
     await tab('home');
+    // The guide over Home: its first two steps.
+    container.read(guideTourProvider.notifier).start(GuideChapter.home);
+    await tester.pump(const Duration(milliseconds: 900));
+    await shot('tour-1', settle: false);
+    final guideNext = find.byKey(const Key('guide.next'));
+    if (guideNext.evaluate().isNotEmpty) {
+      await tester.tap(guideNext);
+      await tester.pump(const Duration(milliseconds: 900));
+      await shot('tour-2', settle: false);
+    }
+    await container.read(guideTourProvider.notifier).finish();
+    await tester.pumpAndSettle();
     await tab('customers');
     await tab('products');
     await tab('more');
@@ -454,6 +471,11 @@ void main() {
       });
     }
 
+    for (var i = 1; i <= 4; i++) {
+      await shot('welcome-$i');
+      await tester.tap(find.byKey(const Key('welcome.next')));
+      await tester.pumpAndSettle();
+    }
     await shot('login');
     final register = find.byKey(const Key('login.register'));
     if (register.evaluate().isNotEmpty) {

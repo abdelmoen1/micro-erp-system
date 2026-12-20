@@ -101,7 +101,7 @@ class GuestBanner extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     return ColoredBox(
       key: const Key('banner.guest'),
-      color: HisbahColors.primary,
+      color: HisbahColors.navy,
       child: SafeArea(
         bottom: false,
         child: Padding(

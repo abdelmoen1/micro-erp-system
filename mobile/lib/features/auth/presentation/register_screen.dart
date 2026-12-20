@@ -433,9 +433,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final (heading, sub) = coding ? (t.otpTitle, t.otpSentTo(maskPhone(_codeSentTo!))) : headings[_step];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: HisbahColors.primary,
+        backgroundColor: HisbahColors.ground,
         body: SafeArea(
           bottom: false,
           child: LayoutBuilder(
@@ -450,13 +450,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     children: [
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Center(child: HisbahLogo(markSize: 40, color: HisbahColors.surface)),
+                        child: Center(child: HisbahLogo(markSize: 40, color: HisbahColors.primary)),
                       ),
                       Expanded(
                         child: DecoratedBox(
                           decoration: const BoxDecoration(
                             color: HisbahColors.surface,
                             borderRadius: BorderRadius.vertical(top: Radius.circular(HisbahRadius.sheet)),
+                            boxShadow: [BoxShadow(color: HisbahColors.shadow, blurRadius: 24, offset: Offset(0, -4))],
                           ),
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom),

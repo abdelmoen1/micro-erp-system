@@ -277,8 +277,7 @@ class _Offer extends StatelessWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        // Copper after the Ivory palette (#95) lands here; the warning tone until then.
-                        decoration: BoxDecoration(color: StatusTone.warning.fg, shape: BoxShape.circle),
+                        decoration: const BoxDecoration(color: HisbahColors.copper, shape: BoxShape.circle),
                       ),
                       const SizedBox(width: 10),
                       Flexible(

@@ -25,7 +25,7 @@ class StockValueCard extends ConsumerWidget {
         key: const Key('products.stockValue'),
         margin: const EdgeInsets.only(top: 12),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        decoration: BoxDecoration(color: HisbahColors.primary, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: HisbahColors.navy, borderRadius: BorderRadius.circular(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

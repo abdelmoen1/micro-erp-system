@@ -95,7 +95,7 @@ class _BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     key: const Key('supplier.balance'),
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: HisbahColors.primary, borderRadius: BorderRadius.circular(HisbahRadius.card)),
+    decoration: BoxDecoration(color: HisbahColors.navy, borderRadius: BorderRadius.circular(HisbahRadius.card)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

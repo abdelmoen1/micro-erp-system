@@ -9331,6 +9331,90 @@ abstract class AppLocalizations {
   /// **'هذا طعم تاني لصنف موجود؟'**
   String get goodsAttachFlavour;
 
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي'**
+  String get welcomeSkip;
+
+  /// No description provided for @welcomeNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get welcomeNext;
+
+  /// No description provided for @welcomeStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get welcomeStart;
+
+  /// No description provided for @welcomeProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {current} من {total}'**
+  String welcomeProgress(int current, int total);
+
+  /// No description provided for @welcome1Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيع أسرع على الكاشير'**
+  String get welcome1Title;
+
+  /// No description provided for @welcome1Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الباركود بكاميرا الجوال، والفاتورة جاهزة بثوانٍ: نقداً أو تطبيقاً أو ديناً.'**
+  String get welcome1Body;
+
+  /// No description provided for @welcome2Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر الديون على جوالك'**
+  String get welcome2Title;
+
+  /// No description provided for @welcome2Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل زبون وحسابه، مين متأخر، وكشف الحساب بيوصله برسالة.'**
+  String get welcome2Body;
+
+  /// No description provided for @welcome3Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن تحت عينك'**
+  String get welcome3Title;
+
+  /// No description provided for @welcome3Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'البضاعة اللي وصلت، اللي قرّبت تخلص، وقيمة المخزن بسعر الشراء.'**
+  String get welcome3Body;
+
+  /// No description provided for @welcome4Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكمّل لو قطع النت'**
+  String get welcome4Title;
+
+  /// No description provided for @welcome4Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتضل تبيع وقت ما يقطع النت، وحسبة بتزامن كل شي لما يرجع.'**
+  String get welcome4Body;
+
+  /// No description provided for @guidePrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get guidePrevious;
+
+  /// No description provided for @guideEndShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء'**
+  String get guideEndShort;
+
   /// No description provided for @bizTitle.
   ///
   /// In ar, this message translates to:

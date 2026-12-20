@@ -5,6 +5,7 @@ import 'package:smartshop/app.dart';
 import 'package:smartshop/core/providers.dart';
 import 'package:smartshop/core/storage/key_value_store.dart';
 import 'package:smartshop/features/auth/data/auth_repository.dart';
+import 'package:smartshop/features/auth/presentation/welcome_flow.dart';
 
 import '../support/fake_api.dart';
 
@@ -39,7 +40,7 @@ void main() {
     api = FakeApi()
       ..on('GET /dashboard', dashboardOk())
       ..on('GET /subscription', subscriptionOk(state: 'trial', hasAccess: true));
-    disk = MemoryKeyValueStore();
+    disk = MemoryKeyValueStore({welcomeSeenKey: '1'});
   });
 
   testWidgets('a visitor opens the sample shop from sign-in, without an account', (tester) async {
@@ -73,7 +74,7 @@ void main() {
   });
 
   testWidgets('in the sample shop «المزيد» hides the real-shop settings; «أنشئ متجري» ends it and opens sign-up', (tester) async {
-    disk = MemoryKeyValueStore({AuthRepository.tokenKey: '9|guest'});
+    disk = MemoryKeyValueStore({AuthRepository.tokenKey: '9|guest', welcomeSeenKey: '1'});
     api
       ..on('GET /me', meOk(guest: true))
       ..on('POST /logout', const FakeResponse(200, {'message': 'انتهت التجربة'}));

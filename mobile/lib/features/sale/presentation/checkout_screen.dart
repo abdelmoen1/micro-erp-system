@@ -44,7 +44,7 @@ String paymentMethodLabel(AppLocalizations t, String? method) =>
   'palpay' => (Icons.account_balance_wallet_outlined, const Color(0xFF1E5A8A)),
   'bank_of_palestine' => (
     Icons.account_balance_outlined,
-    const Color(0xFF14262E),
+    const Color(0xFF15233B),
   ),
   _ => (Icons.help_outline_rounded, HisbahColors.inkMuted),
 };

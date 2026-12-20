@@ -249,38 +249,12 @@ class _TodayCard extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(HisbahRadius.card + 4),
-          gradient: const LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            // Secondary into brand teal: the same identity, lighter than the old pressed-teal end.
-            colors: [HisbahColors.secondary, HisbahColors.primary],
-          ),
-          boxShadow: const [BoxShadow(color: Color(0x29176D73), blurRadius: 16, offset: Offset(0, 6))],
+          // Flat navy (the 2026-12-19 palette): structure is navy, turquoise is kept for what you press.
+          color: HisbahColors.navy,
+          boxShadow: const [BoxShadow(color: Color(0x2915233B), blurRadius: 16, offset: Offset(0, 6))],
         ),
         child: Stack(
           children: [
-            // Decorative rings in the top corner.
-            PositionedDirectional(
-              top: -40,
-              end: -30,
-              child: Container(
-                width: 150,
-                height: 150,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0x1FFFFFFF), width: 22),
-                ),
-              ),
-            ),
-            PositionedDirectional(
-              bottom: -24,
-              end: 70,
-              child: Container(
-                width: 60,
-                height: 60,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x14FFFFFF)),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
               child: Column(

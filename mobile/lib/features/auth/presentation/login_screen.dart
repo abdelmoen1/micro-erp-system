@@ -18,6 +18,7 @@ import '../../guest/guest_mode.dart';
 import '../application/session_controller.dart';
 import '../domain/phone_number.dart';
 import 'forgot_password_screen.dart';
+import 'welcome_flow.dart';
 
 /// SCR-M-01 (US-0205), hi-fi board US-1507 P2: the logo on the ivory ground, the form on a
 /// surface rising from the bottom. States follow docs/design/ia.md §4.1.
@@ -191,6 +192,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    // A phone's first visit: the welcome steps come before the form, once.
+    // Blank ivory while the flag is read, so the form never flashes before the steps.
+    final welcome = ref.watch(welcomeSeenProvider);
+    if (welcome.isLoading && !welcome.hasValue) return const ColoredBox(color: HisbahColors.ground, child: SizedBox.expand());
+    if (welcome.value == false) return const WelcomeFlow();
     final theme = Theme.of(context);
     final session = ref.watch(sessionProvider);
     final banner = _banner(t, session);
@@ -198,11 +204,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final scaled = MediaQuery.textScalerOf(context).scale(16) > 18;
     final label = theme.textTheme.labelMedium;
 
-    // Reversed brand: the ivory mark on deep teal; the form keeps its ivory panel for legibility.
+    // Light mode (2026-12-19): the turquoise mark on ivory, the form on a white panel above it.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: HisbahColors.primary,
+        backgroundColor: HisbahColors.ground,
         body: SafeArea(
           bottom: false,
           // At least one screen tall: the logo is centred above the panel, the panel sits at the
@@ -220,13 +226,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       // A smaller mark leaves «جرّب التطبيق بمحل تجريبي» above the fold on a 360 × 760 phone.
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Center(
-                        child: HisbahLogo(markSize: scaled ? 56 : 72, color: HisbahColors.surface),
+                        child: HisbahLogo(markSize: scaled ? 56 : 72, color: HisbahColors.primary),
                       ),
                     ),
                     DecoratedBox(
                       decoration: const BoxDecoration(
                         color: HisbahColors.surface,
                         borderRadius: BorderRadius.vertical(top: Radius.circular(HisbahRadius.sheet)),
+                        boxShadow: [BoxShadow(color: HisbahColors.shadow, blurRadius: 24, offset: Offset(0, -4))],
                       ),
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(24, 24, 24, 32 + MediaQuery.paddingOf(context).bottom),

@@ -135,7 +135,7 @@ class _LocalSink implements NoticeSink {
         t.noticeChannelName,
         channelDescription: t.noticeChannelDescription,
         icon: NoticeService.icon,
-        color: const Color(0xFF10565B),
+        color: const Color(0xFF0E7C83),
         styleInformation: BigTextStyleInformation(notice.body, contentTitle: notice.title),
         category: AndroidNotificationCategory.reminder,
       ),
