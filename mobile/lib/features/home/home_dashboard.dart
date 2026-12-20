@@ -22,6 +22,7 @@ import '../sale/presentation/sales_history_screen.dart';
 import '../shell/app_shell.dart';
 import '../stock_count/presentation/catch_up_screen.dart' show CountHomeCard;
 import 'accounts_screen.dart';
+import '../assistant/presentation/assistant_screen.dart' show AssistantHomeCard;
 import 'dashboard.dart';
 import 'drilldown_screens.dart';
 import 'net_profit_screen.dart';
@@ -76,6 +77,8 @@ class _Dashboard extends StatelessWidget {
       children: [
         // A store back after a time without the app (or mid-count) is pointed to the count first.
         const CountHomeCard(),
+        // 2.0: ask the assistant (shown only when the server has it on).
+        const AssistantHomeCard(),
         _step(0, _TodayCard(today: today)),
         const SizedBox(height: 14),
         _step(

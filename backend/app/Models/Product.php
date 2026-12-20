@@ -28,10 +28,17 @@ class Product extends Model
     protected $fillable = [
         'store_id',
         'catalog_product_id',
+        'variant_of',
         'name',
+        'generic_name',
+        'size',
+        'color',
+        'category',
+        'season',
         'barcode',
         'unit',
         'selling_price',
+        'regular_price',
         'cost_price',
         'pack_size',
         'pack_price',
@@ -45,6 +52,7 @@ class Product extends Model
     {
         return [
             'selling_price' => 'decimal:2',
+            'regular_price' => 'decimal:2',
             'cost_price' => 'decimal:2',
             'pack_size' => 'integer',
             'pack_price' => 'decimal:2',
@@ -75,6 +83,32 @@ class Product extends Model
     public function barcodes(): HasMany
     {
         return $this->hasMany(ProductBarcode::class)->orderBy('id');
+    }
+
+    /** Batches that arrived with an expiry date, soonest first. */
+    public function batches(): HasMany
+    {
+        return $this->hasMany(ProductBatch::class)->orderBy('expiry_date')->orderBy('id');
+    }
+
+    /** The other sizes and colours of the same clothing model (on the model's first row). */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(Product::class, 'variant_of')->orderBy('id');
+    }
+
+    /** The id every size and colour of one model shares: the first row's own id. */
+    public function groupId(): int
+    {
+        return (int) ($this->variant_of ?? $this->id);
+    }
+
+    /** Search on the name, the active ingredient (medicines) and the barcodes. */
+    public function scopeSearch(Builder $query, string $search): Builder
+    {
+        return $query->where(fn(Builder $q) => $q->where('products.name', 'like', '%' . $search . '%')
+            ->orWhere('products.generic_name', 'like', '%' . $search . '%')
+            ->orWhereBarcode(\App\Support\Barcode::normalize($search) ?? $search));
     }
 
     public function scopeActive(Builder $query): Builder

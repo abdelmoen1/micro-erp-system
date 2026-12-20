@@ -726,10 +726,18 @@
   "custStatementSmsText": "مرحباً {customer}، كشف حسابك من {store}: المستحق {total} شيكل. التفاصيل: {link}",
   "@custStatementSmsText": {
     "placeholders": {
-      "customer": {"type": "String"},
-      "store": {"type": "String"},
-      "total": {"type": "String"},
-      "link": {"type": "String"}
+      "customer": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
     }
   },
   "custStatementSmsHint": "يفتح تطبيق الرسائل والرسالة جاهزة، وأنت من يضغط «إرسال». الرابط ثابت للزبون: كل دين أو تسديد جديد يظهر فيه، وإذا ضاع منه أرسله مرة ثانية.",
@@ -742,13 +750,17 @@
   "trialDaysLeft": "{days, plural, =1{باقي يوم واحد من الفترة التجريبية} =2{باقي يومان من الفترة التجريبية} few{باقي {days} أيام من الفترة التجريبية} other{باقي {days} يوماً من الفترة التجريبية}}",
   "@trialDaysLeft": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "trialEndsOn": "تنتهي في {date}، وبعدها يبقى دفتر الديون مجانياً.",
   "@trialEndsOn": {
     "placeholders": {
-      "date": {"type": "String"}
+      "date": {
+        "type": "String"
+      }
     }
   },
   "payTitle": "دفعة من {name}",
@@ -2431,9 +2443,21 @@
   "movePurchaseReturnVoid": "إلغاء مرتجع مشتريات",
   "moveAdjustmentReversal": "تراجع عن تعديل",
   "stockOutTitle": "نفد مخزون {name}",
-  "@stockOutTitle": {"placeholders":{"name":{"type":"String"}}},
+  "@stockOutTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stockOutLeft": "المتوفر {quantity} فقط — لا يُباع أكثر من المخزون.",
-  "@stockOutLeft": {"placeholders":{"quantity":{"type":"String"}}},
+  "@stockOutLeft": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "stockOutEmpty": "لا يُباع بالسالب. إذا عندك منه على الرف، اجرده الآن وكمّل البيع.",
   "stockOutEmployee": "لا يُباع بالسالب. اطلب من المالك أو المدير جرده.",
   "stockCountAction": "جرد",
@@ -2443,7 +2467,13 @@
   "quickAddShelfInvalid": "اكتب كمية أكبر من صفر حتى تبيعه",
   "quickAddSave": "أضِف وبِع",
   "quickAddDone": "أُضيف {name} للمخزون والفاتورة",
-  "@quickAddDone": {"placeholders":{"name":{"type":"String"}}},
+  "@quickAddDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "holdCart": "علّق",
   "holdTitle": "تعليق فاتورة الزبون",
   "holdBody": "تبقى محفوظة على هذا الجوال حتى ترجع لها، حتى لو أُغلق التطبيق. لا يُسجَّل بيع ولا يُخصم مخزون قبل الدفع.",
@@ -2451,23 +2481,59 @@
   "holdLabelHint": "مثلاً: أبو أحمد",
   "holdConfirm": "علّق وابدأ زبوناً جديداً",
   "holdDone": "عُلّقت فاتورة {label}",
-  "@holdDone": {"placeholders":{"label":{"type":"String"}}},
+  "@holdDone": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "heldTitle": "فواتير معلّقة",
   "heldUnnamed": "زبون {count}",
-  "@heldUnnamed": {"placeholders":{"count":{"type":"int"}}},
+  "@heldUnnamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "heldSwapTitle": "فاتورة الزبون الحالي مفتوحة",
   "heldSwapBody": "تُعلَّق الفاتورة المفتوحة الآن، وتُفتح فاتورة {label} لتكمّلها.",
-  "@heldSwapBody": {"placeholders":{"label":{"type":"String"}}},
+  "@heldSwapBody": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "heldSwapConfirm": "علّق الحالية وافتح",
   "heldOpened": "فُتحت فاتورة {label}",
-  "@heldOpened": {"placeholders":{"label":{"type":"String"}}},
+  "@heldOpened": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "heldDiscard": "حذف",
   "heldDiscardTitle": "حذف فاتورة {label} المعلّقة؟",
-  "@heldDiscardTitle": {"placeholders":{"label":{"type":"String"}}},
+  "@heldDiscardTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "heldDiscardBody": "لم يُبَع منها شيء، فلا يتغير مخزون ولا دين.",
   "heldStockChanged": "تغيّر المخزون منذ التعليق — راجع الأسطر المعلَّمة قبل الدفع.",
   "transfersPending": "بانتظار حوالة · {count}",
-  "@transfersPending": {"placeholders":{"count":{"type":"int"}}},
+  "@transfersPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "homeHideAmounts": "إخفاء المبالغ",
   "homeShowAmounts": "إظهار المبالغ",
   "salesThisWeek": "هذا الأسبوع",
@@ -2480,18 +2546,36 @@
   "rxLabel": "حساب استقبال الحوالة",
   "rxPick": "اختر الحساب الذي وصلته الحوالة",
   "rxTitle": "حساب {provider}",
-  "@rxTitle": {"placeholders":{"provider":{"type":"String"}}},
+  "@rxTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "rxAdd": "إضافة حساب جديد",
   "rxName": "اسم الحساب",
   "rxNameHint": "مثلاً: محفظة المحل",
   "rxIdentifier": "رقم الحساب أو الجوال",
   "rxIdentifierHint": "الرقم الذي يحوّل إليه الزبون",
   "rxSave": "احفظ واختره",
-  "rxRequired": "اكتب اسم الحساب ورقمه.",
+  "rxRequired": "اختر الحساب الذي حُوّل إليه المبلغ قبل إتمام البيع.",
   "rxEmpty": "لا يوجد حساب {provider} بعد. أضِفه هنا مرة واحدة ويبقى للمرات القادمة.",
-  "@rxEmpty": {"placeholders":{"provider":{"type":"String"}}},
+  "@rxEmpty": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "rxEmptyEmployee": "لا يوجد حساب {provider} بعد. اطلب من المالك أو المدير إضافته.",
-  "@rxEmptyEmployee": {"placeholders":{"provider":{"type":"String"}}},
+  "@rxEmptyEmployee": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "rxManage": "تعديل الحسابات وأرشفتها",
   "rxLoadError": "تعذّر تحميل الحسابات. تحقّق من الاتصال وأعد المحاولة.",
   "rxSaveError": "تعذّر حفظ الحساب. أعد المحاولة.",
@@ -2507,7 +2591,13 @@
   "profitObligations": "حصة اليوم من الالتزامات",
   "profitNet": "الصافي",
   "profitUncosted": "{count, plural, =1{صنف واحد بيع اليوم ليس له سعر شراء، فلم يدخل في الحساب.} =2{صنفان بيعا اليوم ليس لهما سعر شراء، فلم يدخلا في الحساب.} few{{count} أصناف بيعت اليوم ليس لها سعر شراء، فلم تدخل في الحساب.} other{{count} صنفًا بيع اليوم ليس لها سعر شراء، فلم تدخل في الحساب.}}",
-  "@profitUncosted": {"placeholders":{"count":{"type":"int"}}},
+  "@profitUncosted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profitUncostedHint": "أضف سعر الشراء من صفحة المنتج ليدخل في الربح.",
   "profitManageObligations": "الالتزامات",
   "profitNoObligations": "لم تُضف التزامات بعد، مثل الإيجار والكهرباء والرواتب.",
@@ -2527,13 +2617,25 @@
   "obMonthly": "شهريًا",
   "obYearly": "سنويًا",
   "obPerDay": "حصة اليوم {amount}",
-  "@obPerDay": {"placeholders":{"amount":{"type":"String"}}},
+  "@obPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "obDailyTotal": "يُخصم من ربح كل يوم",
   "obPaused": "متوقف",
   "obActive": "يُخصم من الربح",
   "obDelete": "حذف الالتزام",
   "obDeleteBody": "حذف «{name}»؟ لن يُخصم من الربح بعد الآن.",
-  "@obDeleteBody": {"placeholders":{"name":{"type":"String"}}},
+  "@obDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "obDeleteAction": "حذف",
   "obSave": "حفظ الالتزام",
   "obSaved": "حُفظ الالتزام",
@@ -2545,71 +2647,232 @@
   "payAccount": "الحساب الذي وصل عليه التحويل",
   "payAccountPick": "اختر الحساب (اختياري)",
   "payAccountChange": "تغيير",
-  "rxRequired": "اختر الحساب الذي حُوّل إليه المبلغ قبل إتمام البيع.",
   "payAccountRequired": "اختر الحساب (مطلوب)",
   "payAccountMissing": "اختر الحساب الذي وصل عليه التحويل قبل التأكيد.",
   "homeByAccount": "التحصيل حسب الحساب",
   "homeByAccountNote": "مبيعات {sales} · ديون {debts}",
-  "@homeByAccountNote": {"placeholders":{"sales":{"type":"String"},"debts":{"type":"String"}}},
+  "@homeByAccountNote": {
+    "placeholders": {
+      "sales": {
+        "type": "String"
+      },
+      "debts": {
+        "type": "String"
+      }
+    }
+  },
   "homeByAccountNone": "لم يُحصَّل شيء اليوم بعد.",
   "homeAccountUnknown": "بدون حساب محدد",
   "noticeChannelName": "تنبيهات المتجر",
   "noticeChannelDescription": "ملخص الصباح والديون والموردين والمخزون",
   "noticeMorningTitle": "ملخص الصباح",
   "noticeMorningDebts": "ديون الزبائن: {total} · الزبائن: {count}",
-  "@noticeMorningDebts": {"placeholders":{"total":{"type":"String"},"count":{"type":"int"}}},
+  "@noticeMorningDebts": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noticeMorningDebtsChange": "تغيّر الديون أمس: {change}",
-  "@noticeMorningDebtsChange": {"placeholders":{"change":{"type":"String"}}},
+  "@noticeMorningDebtsChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
   "noticeMorningSales": "مبيعات أمس: {total} · الفواتير: {count}",
-  "@noticeMorningSales": {"placeholders":{"total":{"type":"String"},"count":{"type":"int"}}},
+  "@noticeMorningSales": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noticeMorningSuppliers": "عليك للموردين: {amount}",
-  "@noticeMorningSuppliers": {"placeholders":{"amount":{"type":"String"}}},
+  "@noticeMorningSuppliers": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "noticeDebtsTitle": "ديون مستحقة",
   "noticeDebtsDueToday": "مستحق اليوم: {count} · {amount}",
-  "@noticeDebtsDueToday": {"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}},
+  "@noticeDebtsDueToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "noticeDebtsOverdue": "زبائن متأخرون: {customers} · {amount}",
-  "@noticeDebtsOverdue": {"placeholders":{"customers":{"type":"int"},"amount":{"type":"String"}}},
+  "@noticeDebtsOverdue": {
+    "placeholders": {
+      "customers": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "noticeSuppliersTitle": "فواتير موردين لم تُسدَّد",
   "noticeSupplierLine": "{name}: {amount} · منذ {days} يوم",
-  "@noticeSupplierLine": {"placeholders":{"name":{"type":"String"},"amount":{"type":"String"},"days":{"type":"int"}}},
+  "@noticeSupplierLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "noticeSuppliersMore": "وموردون آخرون: {count}",
-  "@noticeSuppliersMore": {"placeholders":{"count":{"type":"int"}}},
+  "@noticeSuppliersMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noticeLowStockTitle": "بضاعة قاربت على النفاد",
   "noticeLowStockNew": "أصناف نزلت تحت الحد الأدنى: {count}",
-  "@noticeLowStockNew": {"placeholders":{"count":{"type":"int"}}},
+  "@noticeLowStockNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noticeLowStockTotals": "تحت الحد الآن: {low} · نفد: {out}",
-  "@noticeLowStockTotals": {"placeholders":{"low":{"type":"int"},"out":{"type":"int"}}},
+  "@noticeLowStockTotals": {
+    "placeholders": {
+      "low": {
+        "type": "int"
+      },
+      "out": {
+        "type": "int"
+      }
+    }
+  },
   "noticeSubscriptionTitle": "الاشتراك ينتهي قريبًا",
   "noticeSubscriptionBody": "الأيام الباقية في اشتراك المتجر: {days}. جدّده ليبقى المتجر يعمل بلا توقف.",
-  "@noticeSubscriptionBody": {"placeholders":{"days":{"type":"int"}}},
+  "@noticeSubscriptionBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "noticeUnsyncedTitle": "مبيعات لم تُرسل بعد",
   "noticeUnsyncedBody": "عمليات محفوظة على الهاتف: {count}، أقدمها منذ {hours} ساعة. افتح التطبيق وهو متصل بالإنترنت لإرسالها.",
-  "@noticeUnsyncedBody": {"placeholders":{"count":{"type":"int"},"hours":{"type":"int"}}},
+  "@noticeUnsyncedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "noticeHeldTitle": "سلات معلقة",
   "noticeHeldBody": "سلات ما زالت معلقة على الصندوق: {count}. أكملها أو احذفها قبل الإغلاق.",
-  "@noticeHeldBody": {"placeholders":{"count":{"type":"int"}}},
+  "@noticeHeldBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noticeEveningTitle": "ملخص اليوم",
   "noticeEveningSales": "مبيعات اليوم: {total} · الفواتير: {count}",
-  "@noticeEveningSales": {"placeholders":{"total":{"type":"String"},"count":{"type":"int"}}},
+  "@noticeEveningSales": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noticeEveningProfit": "صافي الربح: {amount}",
-  "@noticeEveningProfit": {"placeholders":{"amount":{"type":"String"}}},
+  "@noticeEveningProfit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "noticeEveningCollected": "المحصَّل اليوم: {amount}",
-  "@noticeEveningCollected": {"placeholders":{"amount":{"type":"String"}}},
+  "@noticeEveningCollected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "alertsTitle": "التنبيهات",
   "alertsDebtsTotal": "ديون الزبائن",
   "alertsOwedSuppliers": "عليك للموردين",
   "alertsSuppliersSection": "موردون لم تُسدَّد فواتيرهم",
   "alertsSupplierSince": "أقدم فاتورة منذ {days} يوم",
-  "@alertsSupplierSince": {"placeholders":{"days":{"type":"int"}}},
+  "@alertsSupplierSince": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "alertsNeedsAttention": "يحتاج انتباهك",
   "alertsOutOfStock": "نفد من المخزون: {count}",
-  "@alertsOutOfStock": {"placeholders":{"count":{"type":"int"}}},
+  "@alertsOutOfStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "alertsSubscription": "الأيام الباقية في الاشتراك: {days}",
-  "@alertsSubscription": {"placeholders":{"days":{"type":"int"}}},
+  "@alertsSubscription": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "alertsUnsynced": "عمليات لم تُرسل: {count}",
-  "@alertsUnsynced": {"placeholders":{"count":{"type":"int"}}},
+  "@alertsUnsynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "alertsHeld": "سلات معلقة: {count}",
-  "@alertsHeld": {"placeholders":{"count":{"type":"int"}}},
+  "@alertsHeld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "alertsLoadError": "تعذّر تحميل التنبيهات.",
   "alertsPermissionOff": "الإشعارات متوقفة على هذا الهاتف، فلن تصلك التنبيهات.",
   "alertsPermissionAllow": "السماح بالإشعارات",
@@ -3014,11 +3277,23 @@
   "accEmpty": "لا توجد حسابات تحويل بعد. أضِفها من «المزيد ← حسابات الاستقبال».",
   "accNoMovements": "لا حركات على هذا الحساب في هذه الفترة.",
   "accSale": "بيع · فاتورة #{id}",
-  "@accSale": {"placeholders":{"id":{"type":"int"}}},
+  "@accSale": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
   "accRepayment": "تسديد دين",
   "accSupplierPayment": "دفعة للمورد",
   "accOpening": "رصيد البداية {amount}",
-  "@accOpening": {"placeholders":{"amount":{"type":"String"}}},
+  "@accOpening": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "accHint": "الرصيد = رصيد البداية + ما دخل من بيع وتسديد − ما دُفع للموردين.",
   "accPickOut": "اختر الحساب الذي خرجت منه الدفعة",
   "payFromAccount": "الحساب المدفوع منه",
@@ -3034,7 +3309,13 @@
   "flavourChoiceAttachBody": "بينطق بنفس الاسم والسعر ومن نفس المخزون",
   "flavourPickTitle": "هذا الباركود طعم من أي صنف؟",
   "flavourAttached": "صار هذا الباركود يُسجَّل «{name}»",
-  "@flavourAttached": {"placeholders":{"name":{"type":"String"}}},
+  "@flavourAttached": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "flavourNeedsInternet": "ربط الباركود بصنف بيحتاج إنترنت. جرّب لما يرجع النت.",
   "flavourFailed": "ما قدرنا نربط الباركود. حاول مرة تانية.",
   "barcodesTitle": "أطعم وأشكال بنفس الصنف",
@@ -3042,7 +3323,292 @@
   "barcodesAdd": "إضافة طعم بالكاميرا",
   "barcodesRemove": "حذف الباركود",
   "barcodesRemoveTitle": "حذف الباركود {code}؟",
-  "@barcodesRemoveTitle": {"placeholders":{"code":{"type":"String"}}},
+  "@barcodesRemoveTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "barcodesRemoveBody": "بعدها ما رح ينطق هذا الباركود على الصنف. المبيعات والفواتير القديمة ما بتتغير.",
-  "goodsAttachFlavour": "هذا طعم تاني لصنف موجود؟"
+  "goodsAttachFlavour": "هذا طعم تاني لصنف موجود؟",
+  "bizTitle": "نوع المحل",
+  "bizHint": "بنجهّز التطبيق حسب شغلك، وبتقدر تغيّره بعدين من إعدادات المتجر.",
+  "bizGrocery": "بقالة وسوبرماركت",
+  "bizPharmacy": "صيدلية",
+  "bizClothing": "ملابس وأحذية",
+  "bizCosmetics": "عطور ومستحضرات تجميل",
+  "bizElectronics": "جوالات وإلكترونيات",
+  "bizStationery": "مكتبة وقرطاسية",
+  "bizProduce": "خضار وفواكه",
+  "bizOther": "غير ذلك",
+  "bizPharmacyNote": "تواريخ انتهاء ومادة فعالة",
+  "bizClothingNote": "مقاسات وألوان",
+  "bizCosmeticsNote": "تواريخ انتهاء",
+  "bizSaved": "صار نوع المحل: {type}",
+  "@bizSaved": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "prodGenericName": "المادة الفعالة",
+  "prodGenericHint": "مثل: باراسيتامول",
+  "prodSize": "المقاس",
+  "prodColor": "اللون",
+  "varTitle": "المقاسات والألوان",
+  "varAdd": "أضف مقاسات وألوان",
+  "varSizes": "المقاسات",
+  "varColors": "الألوان",
+  "varCustomHint": "مقاس أو لون غير موجود؟ اكتبه هون",
+  "varAddChip": "إضافة",
+  "varCreate": "جهّز الأصناف ({count})",
+  "@varCreate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "varEmpty": "هذا الصنف ما إله مقاسات أو ألوان لسا.",
+  "varNote": "كل مقاس ولون بيصير صنف إله باركود ومخزون. الجديدة بتبدأ بمخزون صفر وبنفس السعر.",
+  "varNeedOne": "اختر مقاساً أو لوناً واحداً على الأقل",
+  "varDone": "تم تجهيز المقاسات والألوان",
+  "varPieces": "{count} قطعة",
+  "@varPieces": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "expTitle": "تواريخ الانتهاء",
+  "expAdd": "أضف تاريخ انتهاء",
+  "expDate": "تاريخ الانتهاء",
+  "expPickDate": "اختر التاريخ",
+  "expQuantity": "الكمية اللي بتنتهي بهذا التاريخ",
+  "expEmpty": "ما في تواريخ انتهاء مسجلة لهذا الصنف.",
+  "expLeft": "باقي {left} من {total}",
+  "@expLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "expDaysLeft": "بعد {days} يوم",
+  "@expDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expExpired": "منتهي",
+  "expToday": "ينتهي اليوم",
+  "expSaved": "تم حفظ تاريخ الانتهاء",
+  "expRemoveTitle": "حذف تاريخ الانتهاء؟",
+  "expListTitle": "قرب تنتهي صلاحيتها",
+  "expListEmpty": "ما في أصناف بتنتهي خلال {days} يوم.",
+  "@expListEmpty": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expWithin": "خلال {days} يوم",
+  "@expWithin": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expNote": "البيع بيحسب من الأقرب انتهاءً أول.",
+  "goodsExpiry": "تاريخ الانتهاء (اختياري)",
+  "asTitle": "المساعد الذكي",
+  "asHint": "اكتب أو احكي طلبك…",
+  "asWelcome": "أهلاً! أنا مساعد حسبة. اسألني عن المخزون والمبيعات والديون، أو اطلب مني: «بيع ٢ بيبسي»، «خلي سعر السكر ٥»، «سجل على أبو أحمد ٢٠ شيكل». أي تغيير بجهّزه وإنت بتأكده.",
+  "asSuggestLow": "شو الناقص عندي؟",
+  "asSuggestToday": "قديش بعنا اليوم؟",
+  "asSuggestDebts": "مين عليه ديون؟",
+  "asSuggestExpiring": "شو قرب ينتهي؟",
+  "asConfirm": "تأكيد",
+  "asCancel": "إلغاء",
+  "asDone": "تم",
+  "asCancelled": "ملغاة",
+  "asFailed": "ما زبطت: {reason}",
+  "@asFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "asNewChat": "محادثة جديدة",
+  "asListening": "عم بسمع… احكي",
+  "asMic": "احكي",
+  "asStopMic": "وقّف",
+  "asSpeakOn": "قراءة الردود بصوت: شغالة",
+  "asSpeakOff": "قراءة الردود بصوت: متوقفة",
+  "asNoSpeech": "التعرّف على الصوت مش متوفر بهذا الجهاز. اكتب طلبك أو استعمل مايك الكيبورد.",
+  "asMicDenied": "لازم تسمح للتطبيق بالمايكروفون عشان تحكي معه.",
+  "asOff": "المساعد غير مفعّل حالياً.",
+  "asRemaining": "باقي {count} رسالة اليوم",
+  "@asRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "asSaleInCart": "دخلت الأصناف السلة. كمّل الدفع.",
+  "asThinking": "عم يفكّر…",
+  "asEntry": "المساعد الذكي",
+  "asSend": "إرسال",
+  "asSendA11y": "إرسال الرسالة",
+  "asMicA11y": "احكي طلبك بالصوت",
+  "asCustomerAtCheckout": "اختر الزبون {name} في شاشة الدفع.",
+  "@asCustomerAtCheckout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodsAddBarcodes": "في أصناف ناقصها باركود. اضغط على الصنف واكتب الباركود أو امسحه.",
+  "goodsLineNoBarcode": "ناقص الباركود",
+  "asGoodsSaved": "انحفظت البضاعة على حساب المورد.",
+  "asSayConfirm": "أو قول «أكّد» أو «إلغاء»",
+  "asHandsFree": "محادثة بالصوت",
+  "asHandsFreeOn": "محادثة بالصوت شغالة: احكي طلبك، وللبطاقة قول «أكّد» أو «إلغاء».",
+  "asHandsFreeStop": "إيقاف",
+  "asHandsFreeEnded": "وقفت المحادثة بالصوت.",
+  "asVoiceDone": "تم. {detail}",
+  "@asVoiceDone": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "asVoiceCancelled": "انلغت.",
+  "asVoiceFailed": "ما زبطت. {reason}",
+  "@asVoiceFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "asNothingToConfirm": "ما في بطاقة تستنى تأكيد.",
+  "haseebIdle": "حسيب جاهز",
+  "haseebBored": "حسيب بستنّاك",
+  "haseebThinking": "حسيب عم يفكّر",
+  "haseebTalking": "حسيب عم يحكي",
+  "cloPickSize": "اختار المقاس واللون",
+  "cloOut": "خلص",
+  "cloPiecesInShop": "{count} قطعة بالمحل",
+  "@cloPiecesInShop": { "placeholders": { "count": { "type": "int" } } },
+  "cloReceiveTitle": "استلام موديل",
+  "cloNewModel": "موديل جديد",
+  "cloExistingModel": "موديل موجود",
+  "cloNeedsInternet": "بدها إنترنت. جرّب كمان شوي.",
+  "cloNeedNamePrice": "اكتب اسم الموديل وسعر البيع",
+  "cloPickModelFirst": "اختار الموديل أول",
+  "cloNeedQuantity": "اكتب كم قطعة إجت من مقاس واحد على الأقل",
+  "cloAddToDelivery": "أضف {count} قطعة للبضاعة",
+  "@cloAddToDelivery": { "placeholders": { "count": { "type": "int" } } },
+  "cloModelName": "اسم الموديل",
+  "cloModelNameHint": "مثلاً: بنطلون جينز سليم",
+  "cloSellPrice": "سعر البيع",
+  "cloCategory": "القسم",
+  "cloSeason": "الموسم",
+  "cloCostPerPiece": "سعر الشراء للقطعة",
+  "cloChangeModel": "غيّر الموديل",
+  "cloHowMany": "كم قطعة إجت من كل مقاس؟",
+  "cloHowManyNote": "اترك الخانة فاضية إذا ما إجا منه",
+  "cloTotalPieces": "المجموع: {count} قطعة",
+  "@cloTotalPieces": { "placeholders": { "count": { "type": "int" } } },
+  "cloReceiveButton": "موديل بمقاسات",
+  "cloPrintLabelsForDelivery": "اطبع ملصقات البضاعة",
+  "cloCatMen": "رجالي",
+  "cloCatWomen": "نسائي",
+  "cloCatKids": "أطفال",
+  "cloCatShoes": "أحذية",
+  "cloCatAccessories": "إكسسوارات",
+  "cloSeasonSummer": "صيفي",
+  "cloSeasonWinter": "شتوي",
+  "cloSeasonAll": "كل المواسم",
+  "cloLabelsHeader": "ملصقات الأسعار",
+  "cloLabelsNote": "كل قطعة ملصق. غيّر العدد إذا بدك.",
+  "cloLabelsPrint": "اطبع {count} ملصق",
+  "@cloLabelsPrint": { "placeholders": { "count": { "type": "int" } } },
+  "cloLabelsTitle": "طباعة {count} ملصق",
+  "@cloLabelsTitle": { "placeholders": { "count": { "type": "int" } } },
+  "cloLabelsJob": "ملصقات",
+  "cloLess": "أقل",
+  "cloMore": "أكثر",
+  "cloNoBarcodes": "ما في باركود لمقاسات هالموديل",
+  "cloModelSaved": "انحفظ الموديل بكل مقاساته",
+  "cloPrintLabels": "اطبع ملصقات",
+  "cloEditModel": "عدّل الموديل",
+  "cloEditModelNote": "التعديل بيمشي على كل المقاسات والألوان",
+  "cloOnSale": "عليه تصفية",
+  "cloMarkdown": "تصفية",
+  "cloSave": "احفظ",
+  "cloPriceLockedOnSale": "عليه تصفية. أوقفها أول لتغيّر السعر.",
+  "cloMarkdownTitle": "تصفية",
+  "cloMarkdownNote": "نزّل السعر بنسبة. السعر الأصلي بيضل محفوظ وبترجعه بكبسة.",
+  "cloMarkdownApply": "طبّق التصفية",
+  "cloMarkdownEnd": "أوقف التصفية ورجّع السعر",
+  "cloMarkdownOn": "التصفية على",
+  "cloThisModel": "هالموديل",
+  "cloPercent": "نسبة الخصم %",
+  "cloPercentRange": "النسبة من 1 لـ 90",
+  "cloNewPrice": "السعر الجديد",
+  "cloMarkdownDone": "نزل السعر على {count} قطعة",
+  "@cloMarkdownDone": { "placeholders": { "count": { "type": "int" } } },
+  "cloMarkdownEnded": "رجع السعر على {count} قطعة",
+  "@cloMarkdownEnded": { "placeholders": { "count": { "type": "int" } } },
+  "cloReportTitle": "تقرير الملابس",
+  "cloReportSub": "الراكد، المقاسات الخالصة، والأكثر مبيعاً",
+  "cloSlowTitle": "بضاعة راكدة",
+  "cloSlowNote": "موديلات بالمحل ما انباع منها شي من فترة. مرشحة للتصفية.",
+  "cloDaysNoSale": "{days} يوم",
+  "@cloDaysNoSale": { "placeholders": { "days": { "type": "int" } } },
+  "cloSlowEmpty": "ما في موديل واقف أكثر من {days} يوم",
+  "@cloSlowEmpty": { "placeholders": { "days": { "type": "int" } } },
+  "cloSlowTied": "{count} موديل راكد، بسعر الشراء",
+  "@cloSlowTied": { "placeholders": { "count": { "type": "int" } } },
+  "cloSlowRow": "{pieces} قطعة · بلا بيع من {days} يوم",
+  "@cloSlowRow": { "placeholders": { "pieces": { "type": "int" }, "days": { "type": "int" } } },
+  "cloBrokenTitle": "مقاسات خلصت",
+  "cloBrokenNote": "موديلات بتنباع وخلص منها مقاس. اطلبها قبل ما يروح الزبون.",
+  "cloBrokenEmpty": "ما في موديل بيتباع وناقصه مقاس",
+  "cloOutLabel": "{label} خلص",
+  "@cloOutLabel": { "placeholders": { "label": { "type": "String" } } },
+  "cloSoldIn30": "انباع {count} قطعة بآخر 30 يوم",
+  "@cloSoldIn30": { "placeholders": { "count": { "type": "int" } } },
+  "cloTopTitle": "الأكثر مبيعاً (30 يوم)",
+  "cloTopEmpty": "ما انباع شي بآخر 30 يوم",
+  "cloExchange": "استبدال",
+  "cloExchangeCredit": "استبدال من فاتورة {id}: للزبون {amount}",
+  "@cloExchangeCredit": { "placeholders": { "id": { "type": "int" }, "amount": { "type": "String" } } },
+  "cloExchangePick": "ضيف القطعة الجديدة للفاتورة",
+  "cloExchangeTake": "الفرق: خذ من الزبون {amount}",
+  "@cloExchangeTake": { "placeholders": { "amount": { "type": "String" } } },
+  "cloExchangeGiveBack": "الفرق: رجّع للزبون {amount}",
+  "@cloExchangeGiveBack": { "placeholders": { "amount": { "type": "String" } } },
+  "cloExchangeHow": "بالتطبيق: المرتجع انسجل، وسجّل دفع الفاتورة الجديدة كاملة. بالإيد: خذ أو رجّع الفرق بس.",
+  "cloExchangeDone": "خلص الاستبدال",
+  "haseebDockOpen": "افتح حسيب",
+  "haseebDockHelp": "بدك مساعدة بهالخطوة؟",
+  "haseebDockHide": "إخفاء",
+  "cloAllSections": "كل الأقسام"
 }

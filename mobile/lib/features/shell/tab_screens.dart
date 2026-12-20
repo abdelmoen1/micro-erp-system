@@ -8,6 +8,8 @@ import '../../core/theme/hisbah_tokens.dart';
 import '../../core/widgets/dashed_card.dart';
 import '../../core/widgets/hisbah_logo.dart';
 import '../../l10n/app_localizations.dart';
+import '../assistant/application/assistant_controller.dart' show assistantStatusProvider;
+import '../assistant/presentation/assistant_screen.dart' show openAssistant;
 import '../auth/application/session_controller.dart';
 import '../auth/domain/app_user.dart';
 import '../customers/presentation/customers_screen.dart';
@@ -31,7 +33,9 @@ import '../goods/presentation/purchases_screen.dart';
 import '../goods/presentation/supplier_screens.dart';
 import '../guest/guest_mode.dart';
 import '../guide/usage_guide.dart';
+import '../products/presentation/product_extras.dart' show ExpiringScreen;
 import '../products/presentation/stock_lists_screen.dart';
+import '../clothing/presentation/clothing_report_screen.dart';
 import '../returns/presentation/returns_screen.dart';
 import '../sale/presentation/sale_widgets.dart' show GroupLabel, LineCard;
 import '../sale/presentation/sales_history_screen.dart';
@@ -331,6 +335,19 @@ class _MoreTab extends ConsumerWidget {
             ],
           ),
         ),
+        // 2.0: the smart assistant, when the server has it switched on.
+        if (!user.notebookOnly && (ref.watch(assistantStatusProvider).value?.enabled ?? false)) ...[
+          const SizedBox(height: 12),
+          LineCard(
+            child: MoreTile(
+              key: const Key('more.assistant'),
+              icon: Icons.forum_outlined,
+              title: t.asEntry,
+              subtitle: t.asHint,
+              onTap: () => openAssistant(context),
+            ),
+          ),
+        ],
         // What the web back office offers, by role: the owner runs the store and its staff,
         // owners and managers watch the stock, everyone sees the sales and their own account.
         // After the trial only the free debt notebook is open: the shop's other sections wait.
@@ -367,6 +384,24 @@ class _MoreTab extends ConsumerWidget {
               subtitle: t.moreLowStockSub,
               onTap: () => pushScreen<void>(context, const LowStockScreen()),
             ),
+            if (user.businessType.tracksExpiry)
+              MoreTile(
+                key: const Key('more.expiring'),
+                icon: Icons.event_busy_outlined,
+                title: t.expListTitle,
+                subtitle: t.expNote,
+                onTap: () => pushScreen<void>(context, const ExpiringScreen()),
+              ),
+            // Clothing: models that stopped selling, sizes sold out, best sellers (cost figures, so
+            // owners and managers only).
+            if (user.businessType.sellsVariants && user.canOverride)
+              MoreTile(
+                key: const Key('more.clothingReport'),
+                icon: Icons.checkroom_outlined,
+                title: t.cloReportTitle,
+                subtitle: t.cloReportSub,
+                onTap: () => pushScreen<void>(context, const ClothingReportScreen()),
+              ),
             if (user.canOverride)
               MoreTile(
                 key: const Key('more.count'),

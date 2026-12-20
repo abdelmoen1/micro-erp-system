@@ -12,6 +12,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/application/session_controller.dart';
+import '../../clothing/presentation/exchange_banner.dart';
 import '../../more/presentation/more_widgets.dart' show MoreField, FormSheet, confirmDanger, showNote;
 import '../../products/domain/product.dart';
 import '../../shell/tab_screens.dart';
@@ -234,6 +235,8 @@ class _CartScreenState extends ConsumerState<CartScreen> with TillActions<CartSc
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
               child: TabHeader(title: t.tabPos, storeName: storeName),
             ),
+            // A swap in progress (clothing): what the customer is owed and the difference to take.
+            const ExchangeBanner(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Row(

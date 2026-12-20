@@ -3,6 +3,7 @@
 /// The owner signs in with the mobile number.
 library;
 
+import 'business_type.dart';
 import 'phone_number.dart';
 
 /// Cities offered on step 2 (same list as the web); the API stores them with the street in `address`.
@@ -55,6 +56,9 @@ class RegistrationDraft {
   String storeName = '';
   String ownerName = '';
 
+  /// What the shop sells (2.0, step 1): a grocery unless the owner picks another kind.
+  BusinessType businessType = BusinessType.grocery;
+
   /// The owner's mobile: the account signs in with it, and it is the store's phone too.
   String phone = '';
   String? city;
@@ -101,6 +105,7 @@ class RegistrationDraft {
   Map<String, String> toRequest() => {
     'store_name': storeName.trim(),
     'owner_name': ownerName.trim(),
+    'business_type': businessType.apiValue,
     'owner_phone': normalizedPhone,
     'phone': normalizedPhone,
     'address': '${street.trim()}، $city',

@@ -21,6 +21,8 @@ class UpdateStoreSettingsRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'phone' => ['sometimes', 'nullable', 'string', 'regex:/^0\d{8,9}$/'],
             'address' => ['sometimes', 'nullable', 'string', 'max:255'],
+            // What the shop sells: switches pharmacy / clothing screens on or off, nothing is lost.
+            'business_type' => ['sometimes', 'required', \Illuminate\Validation\Rule::in(\App\Models\Store::BUSINESS_TYPES)],
             ...StoreLocation::rules(),
         ];
     }
@@ -33,6 +35,7 @@ class UpdateStoreSettingsRequest extends FormRequest
             'name.required' => 'اكتب اسم المتجر.',
             'name.max' => 'اسم المتجر طويل جداً.',
             'phone.regex' => 'رقم الهاتف 9 أو 10 أرقام ويبدأ بـ 0، مثل 0599123456.',
+            'business_type.in' => 'اختر نوع المحل من القائمة.',
             ...StoreLocation::messages(),
         ];
     }

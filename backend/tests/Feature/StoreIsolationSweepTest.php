@@ -125,6 +125,11 @@ class StoreIsolationSweepTest extends TestCase
             'catalogProduct' => 999999,
             // Another store's flavour barcode (DELETE products/{product}/barcodes/{barcode}).
             'barcode' => $theirProduct->barcodes()->create(['store_id' => $theirs->id, 'barcode' => '5053990101597'])->barcode,
+            // 2.0: another store's expiry batch, and a chat that is not the user's (kept per user).
+            'batch' => \App\Models\ProductBatch::create([
+                'store_id' => $theirs->id, 'product_id' => $theirProduct->id, 'expiry_date' => '2027-01-01', 'quantity' => 1,
+            ])->id,
+            'conversation' => (string) Str::uuid(),
             'supplier' => $theirSupplier->id,
             'purchaseInvoice' => $theirSupplier->invoices()->create(['store_id' => $theirs->id, 'total' => '10.00'])->id,
             'conflict' => SyncConflict::create([

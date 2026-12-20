@@ -52,6 +52,7 @@ class UpdateProductRequest extends FormRequest
             // FR-16 activate / deactivate.
             'status' => ['sometimes', Rule::in([Product::STATUS_ACTIVE, Product::STATUS_INACTIVE])],
             'current_stock' => ['prohibited'],
+            ...ProductMessages::detailRules(),
             'pack_size' => ['sometimes', ...Pack::rules()['pack_size']],
             'pack_price' => ['sometimes', ...Pack::rules()['pack_price']],
         ];

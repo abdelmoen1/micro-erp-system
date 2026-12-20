@@ -179,6 +179,12 @@ class FakeApi implements HttpClientAdapter {
     'GET /stock-counts/current': [
       const FakeResponse(200, {'stock_count': null, 'summary': null, 'idle_days': 0, 'suggest_catch_up': false}),
     ],
+    // 2.0: Home and «المزيد» ask whether the assistant is on; off unless a test says so.
+    'GET /assistant': [
+      const FakeResponse(200, {
+        'data': {'enabled': false, 'daily_limit': 80},
+      }),
+    ],
   };
   final Set<String> _offline = {};
   final Set<String> _timeouts = {};

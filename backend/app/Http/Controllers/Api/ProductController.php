@@ -45,6 +45,9 @@ class ProductController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(['active', 'inactive', 'all'])],
             'stock' => ['nullable', Rule::in(['low', 'negative'])],
+            // 2.0 clothing shops: one section (رجالي، نسائي…) or season.
+            'category' => ['nullable', 'string', 'max:40'],
+            'season' => ['nullable', 'string', 'max:20'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
         $status = $filters['status'] ?? Product::STATUS_ACTIVE;
@@ -53,12 +56,12 @@ class ProductController extends Controller
             ->forStore($request->user()->store_id)
             ->when($status !== 'all', fn($query) => $query->where('status', $status))
             ->with(Product::CARD)
-            ->when($filters['search'] ?? null, function ($query, string $search) {
-                $query->where(fn($q) => $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhereBarcode(Barcode::normalize($search) ?? $search));
-            })
+            // Name, active ingredient (medicines) or barcode.
+            ->when($filters['search'] ?? null, fn($query, string $search) => $query->search($search))
             ->when(($filters['stock'] ?? null) === 'low', fn($query) => $query->whereColumn('current_stock', '<=', 'minimum_stock'))
             ->when(($filters['stock'] ?? null) === 'negative', fn($query) => $query->where('current_stock', '<', 0))
+            ->when($filters['category'] ?? null, fn($query, string $category) => $query->where('category', $category))
+            ->when($filters['season'] ?? null, fn($query, string $season) => $query->where('season', $season))
             ->orderBy('name')
             ->paginate($filters['per_page'] ?? 20);
 

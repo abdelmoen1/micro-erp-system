@@ -7,6 +7,8 @@ import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/domain/business_type.dart';
+import '../../auth/presentation/business_type_picker.dart';
 import '../../sale/presentation/sale_widgets.dart';
 import '../data/more_repository.dart';
 import 'more_widgets.dart';
@@ -46,6 +48,7 @@ class _StoreFormState extends ConsumerState<_StoreForm> {
   late final _phone = TextEditingController(text: widget.store.phone ?? '');
   late final _address = TextEditingController(text: widget.store.address ?? '');
   late final _area = TextEditingController(text: widget.store.area ?? '');
+  late BusinessType _type = widget.store.businessType;
   bool _saving = false;
   Map<String, String> _errors = const {};
   String? _banner;
@@ -72,7 +75,7 @@ class _StoreFormState extends ConsumerState<_StoreForm> {
     try {
       await ref
           .read(moreRepositoryProvider)
-          .updateStore(name: _name.text, phone: _phone.text, address: _address.text, area: _area.text);
+          .updateStore(name: _name.text, phone: _phone.text, address: _address.text, area: _area.text, businessType: _type == widget.store.businessType ? null : _type);
       // The receipt header reads the store from the signed-in user.
       await ref.read(sessionProvider.notifier).reloadUser();
       if (mounted) showNote(context, t.storeSaved);
@@ -146,6 +149,12 @@ class _StoreFormState extends ConsumerState<_StoreForm> {
                 action: TextInputAction.done,
                 onSubmitted: _save,
               ),
+              const SizedBox(height: 8),
+              Text(t.bizTitle, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(t.bizHint, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 8),
+              BusinessTypePicker(value: _type, enabled: !_saving, onChanged: (type) => setState(() => _type = type)),
             ],
           ),
         ),
