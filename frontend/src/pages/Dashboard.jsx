@@ -133,16 +133,10 @@ function AreaChart({ rows, values, max, hover, setHover }) {
   return (
     <div className="area" onMouseMove={pick} onMouseLeave={() => setHover(-1)} aria-hidden="true">
       <svg viewBox={`0 0 ${CW} ${CH}`} preserveAspectRatio="none" focusable="false">
-        <defs>
-          <linearGradient id="area-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent-600)" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="var(--accent-600)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
         {[0.25, 0.5, 0.75].map((f) => (
           <line key={f} x1="0" x2={CW} y1={CH * f} y2={CH * f} className="area-grid" vectorEffect="non-scaling-stroke" />
         ))}
-        <path d={area} fill="url(#area-fill)" className="area-fill" />
+        <path d={area} fill="var(--accent-600)" fillOpacity="0.1" className="area-fill" />
         <path d={line} className="area-line" vectorEffect="non-scaling-stroke" />
         {at ? <line x1={at[0]} x2={at[0]} y1="0" y2={CH} className="area-guide" vectorEffect="non-scaling-stroke" /> : null}
       </svg>

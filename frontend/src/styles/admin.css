@@ -126,7 +126,7 @@
 .ticket-reply small { font-size: 12px; font-weight: 600; color: var(--accent-600); }
 .ticket-reply p { margin: 4px 0 0; white-space: pre-line; line-height: 1.7; overflow-wrap: anywhere; }
 .ticket-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.nav-count { margin-inline-start: auto; min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--mint, #a7d7c5); color: #0b2a24; font-size: 12px; font-weight: 700; text-align: center; line-height: 20px; }
+.nav-count { margin-inline-start: auto; min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--mint, #8fd3cf); color: #0f2142; font-size: 12px; font-weight: 700; text-align: center; line-height: 20px; }
 
 /* Settings: a row that opens another back-office page. */
 .settings-link { flex-direction: row; align-items: center; gap: 14px; color: var(--ink); text-decoration: none; }
@@ -152,13 +152,13 @@
 .scrim {
   position: fixed; inset: 0; z-index: 100; overflow-y: auto; padding: 24px 16px;
   display: grid; place-items: center;
-  background: rgba(16, 36, 30, 0.5); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  background: rgba(21, 35, 59, 0.48); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
   animation: scrim-in 0.18s ease-out both;
 }
 .dlg {
   --tone: var(--deep); --tone-bg: var(--brand-tint);
   position: relative; width: 100%; max-width: 520px; background: var(--surface); border-radius: 22px; padding: 24px;
-  box-shadow: 0 0 0 1px rgba(30, 58, 50, 0.06), 0 28px 70px rgba(16, 36, 30, 0.32);
+  box-shadow: 0 0 0 1px rgba(23, 47, 87, 0.06), 0 28px 70px rgba(21, 35, 59, 0.32);
   display: flex; flex-direction: column; gap: 18px; outline: none;
   animation: dlg-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

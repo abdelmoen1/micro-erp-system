@@ -34,7 +34,7 @@
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 22px 20px 20px;
-  box-shadow: 0 1px 0 var(--border), 0 12px 28px -18px rgba(20, 38, 46, 0.35);
+  box-shadow: 0 1px 0 var(--border), 0 12px 28px -18px rgba(21, 35, 59, 0.35);
 }
 .stm-who { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
 .stm-label { font-size: 14px; color: var(--ink-muted); margin-top: 14px; }

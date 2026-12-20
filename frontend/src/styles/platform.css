@@ -6,9 +6,9 @@
 .shell.platform .side a:focus-visible, .shell.platform .side button:focus-visible { outline-color: var(--accent-300); }
 .shell.platform .menubtn { background: transparent; border-color: var(--on-deep-line); color: var(--on-deep); }
 .shell.platform .nav a { color: var(--on-deep-muted); }
-.shell.platform .nav a:hover { background: rgba(251, 249, 244, 0.08); color: var(--on-deep); }
+.shell.platform .nav a:hover { background: rgba(255, 254, 250, 0.08); color: var(--on-deep); }
 .shell.platform .nav a[aria-current="page"] { background: var(--on-deep); color: var(--deep); box-shadow: none; }
-.shell.platform .user-card { background: rgba(251, 249, 244, 0.06); border-color: var(--on-deep-line); }
+.shell.platform .user-card { background: rgba(255, 254, 250, 0.06); border-color: var(--on-deep-line); }
 .shell.platform .user-card .who span { color: var(--on-deep-faint); }
 .shell.platform .avatar { background: var(--accent-300); color: var(--deep); }
 .shell.platform .logout { color: var(--on-deep-muted); }
@@ -20,7 +20,7 @@
   display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 10px;
   font-size: 13px; font-weight: 600; color: var(--on-deep-muted);
 }
-.platform-back:hover { background: rgba(251, 249, 244, 0.08); color: var(--on-deep); text-decoration: none; }
+.platform-back:hover { background: rgba(255, 254, 250, 0.08); color: var(--on-deep); text-decoration: none; }
 .platform-back svg { transform: scaleX(-1); }
 
 .platform-denied { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--ground); }
@@ -75,7 +75,7 @@
 .switch.on { background: var(--success-fg); }
 .switch-knob {
   position: absolute; top: 3px; inset-inline-start: 3px; width: 24px; height: 24px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px rgba(20, 38, 46, 0.3); transition: inset-inline-start 0.2s var(--ease);
+  background: #fff; box-shadow: 0 1px 3px rgba(21, 35, 59, 0.3); transition: inset-inline-start 0.2s var(--ease);
 }
 .switch.on .switch-knob { inset-inline-start: 25px; }
 .switch:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--primary); }
