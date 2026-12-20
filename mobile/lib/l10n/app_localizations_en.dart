@@ -5974,4 +5974,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloAllSections => 'All sections';
+
+  @override
+  String get cloCodeNewBody =>
+      'Receive a model in its sizes; this barcode goes on one of them';
+
+  @override
+  String get cloCodeExisting => 'A size of a model you have';
+
+  @override
+  String get cloCodeExistingBody =>
+      'Pick the model and size; it rings up from now on';
+
+  @override
+  String get cloCodeWhichModel => 'Which model is this barcode?';
+
+  @override
+  String get cloCodeWhichSize => 'Pick the size and colour of this barcode';
+
+  @override
+  String get cloFactoryTitle => 'Factory barcodes';
+
+  @override
+  String get cloFactoryNote =>
+      'Do the pieces have barcodes? Scan one per size and it rings up at the till. Pieces without get a printed label.';
+
+  @override
+  String get cloFactoryScan => 'Scan';
+
+  @override
+  String get cloFactoryPending => 'Which size is the barcode you scanned?';
+
+  @override
+  String get cloFactoryThis => 'This one';
+
+  @override
+  String get cloFactoryPickPending =>
+      'Pick the size of the barcode you scanned';
+
+  @override
+  String cloFactoryTaken(String name) {
+    return 'This barcode is «$name» in your shop';
+  }
+
+  @override
+  String get cloFactoryTwice =>
+      'This barcode is already scanned for another size';
+
+  @override
+  String get cloFactoryNeedQty =>
+      'Type the quantities first, then scan the barcodes';
+
+  @override
+  String get cloFactoryRemove => 'Remove the barcode';
+
+  @override
+  String cloFactoryFailed(String label, String reason) {
+    return 'The barcode of $label was not saved: $reason';
+  }
 }

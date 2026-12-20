@@ -7,6 +7,7 @@ import 'package:smartshop/app.dart';
 import 'package:smartshop/core/providers.dart';
 import 'package:smartshop/core/storage/key_value_store.dart';
 import 'package:smartshop/features/auth/data/auth_repository.dart';
+import 'package:smartshop/features/clothing/presentation/receive_model_screen.dart';
 import 'package:smartshop/features/goods/presentation/goods_flow.dart';
 import 'package:smartshop/features/goods/presentation/goods_item_screen.dart';
 import 'package:smartshop/features/sale/presentation/checkout_screen.dart';
@@ -85,8 +86,17 @@ void main() {
   late CountingBeep beep;
   late ScanCue cue;
 
-  Future<void> pumpApp(WidgetTester tester, {String role = 'employee'}) async {
-    api.on('GET /me', meOk(role: role));
+  /// [businessType]: the kind of shop the signed-in store is (2.0), grocery when left out.
+  Future<void> pumpApp(WidgetTester tester, {String role = 'employee', String? businessType}) async {
+    if (businessType == null) {
+      api.on('GET /me', meOk(role: role));
+    } else {
+      final user = userJson(role: role);
+      api.on('GET /me', FakeResponse(200, {
+        'user': {...user, 'store': {...user['store'] as Map<String, dynamic>, 'business_type': businessType}},
+        'meta': {'currency': 'ILS'},
+      }));
+    }
     tester.view.physicalSize = const Size(1080, 2280);
     tester.view.devicePixelRatio = 3;
     tester.view.padding = const FakeViewPadding(top: 72, bottom: 144);
@@ -700,6 +710,126 @@ void main() {
       expect(find.text('أُلغيت الفاتورة'), findsOneWidget);
       expect(find.text('ملغاة'), findsOneWidget);
       expect(find.byKey(const Key('receipt.void')), findsNothing);
+    });
+  });
+  // 2026-12-20: a clothing shop's stock comes with factory barcodes. An unknown one at the till is
+  // a new model (received in its sizes, the code on one of them) or a size of a model it has.
+  group('clothing shop: factory barcodes', () {
+    const factoryCode = '8691234567890';
+
+    Map<String, dynamic> size(int id, String name, String size, {int group = 10, String? color = 'أزرق', String stock = '3', String price = '120.00'}) => {
+      ...productJson(id: id, name: [name, size, ?color].join(' '), barcode: '20${id.toString().padLeft(10, '0')}0', price: price, stock: stock),
+      'size': size,
+      'color': color,
+      'group_id': group,
+    };
+
+    Finder listOf(Type screen) => find.descendant(of: find.byType(screen), matching: find.byType(Scrollable)).first;
+
+    testWidgets('an owner links an unknown code to a size of a model, even a sold-out one', (tester) async {
+      final rows = [size(10, 'بنطلون جينز', '30'), size(11, 'بنطلون جينز', '32', stock: '0')];
+      api.on('GET /products/lookup', envelope(404, 'NOT_FOUND'));
+      api.on('GET /products', FakeResponse(200, {'data': rows}));
+      api.on('GET /products/10/variants', FakeResponse(200, {'data': rows}));
+      api.on('POST /products/11/barcodes', FakeResponse(201, {
+        'message': 'ok',
+        'product': {...rows[1], 'barcodes': [factoryCode]},
+      }));
+      await pumpApp(tester, role: 'owner', businessType: 'clothing');
+
+      await scan(tester, factoryCode);
+      expect(find.text('موديل جديد'), findsOneWidget, reason: 'the clothing trade’s words, not a flavour');
+      expect(find.text('مقاس من موديل موجود'), findsOneWidget);
+      expect(find.text('طعم أو شكل تاني لصنف موجود'), findsNothing);
+
+      await tap(tester, 'unknownCode.flavour');
+      expect(find.text('هالباركود لأي موديل؟'), findsOneWidget);
+      await tap(tester, 'productSearch.model.10');
+      expect(find.text('اختار مقاس ولون هالباركود'), findsOneWidget);
+      await tap(tester, 'sizeGrid.11');
+
+      expect(api.requestsTo('POST /products/11/barcodes').single.data, {'barcode': factoryCode});
+      expect(api.requestsTo('POST /purchases'), isEmpty);
+    });
+
+    testWidgets('a new model from the till: the code waits for its size, then goes on it alone', (tester) async {
+      final root = size(20, 'قميص كتان', 'S', group: 20, color: null, stock: '0', price: '90.00');
+      final rows = [root, size(21, 'قميص كتان', 'M', group: 20, color: null, stock: '0', price: '90.00')];
+      api.on('GET /products/lookup', envelope(404, 'NOT_FOUND'));
+      api.on('GET /suppliers', const FakeResponse(200, {'data': []}));
+      api.on('GET /clothing/labels', const FakeResponse(200, {'data': {'categories': [], 'seasons': []}}));
+      api.on('POST /products', FakeResponse(201, {'message': 'ok', 'data': {...root, 'size': null}}));
+      api.on('POST /products/20/variants', FakeResponse(200, {'data': rows}));
+      api.on('POST /products/21/barcodes', FakeResponse(201, {
+        'message': 'ok',
+        'product': {...rows[1], 'barcodes': [factoryCode]},
+      }));
+      await pumpApp(tester, role: 'owner', businessType: 'clothing');
+
+      await scan(tester, factoryCode);
+      await tap(tester, 'unknownCode.new');
+      expect(find.byType(ReceiveModelScreen), findsOneWidget, reason: 'a model in its sizes, not a single item');
+
+      await tester.enterText(find.byKey(const Key('clothingReceive.name')), 'قميص كتان');
+      await tester.enterText(find.byKey(const Key('clothingReceive.price')), '90');
+      for (final label in ['S', 'M']) {
+        final chip = find.widgetWithText(FilterChip, label);
+        await tester.scrollUntilVisible(chip, 200, scrollable: listOf(ReceiveModelScreen));
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+      }
+      for (final (label, n) in [('S', '2'), ('M', '3')]) {
+        final field = find.byKey(Key('clothingReceive.qty.$label.'));
+        await tester.scrollUntilVisible(field, 200, scrollable: listOf(ReceiveModelScreen));
+        await tester.enterText(field, n);
+        await tester.pumpAndSettle();
+      }
+      await tester.scrollUntilVisible(find.byKey(const Key('clothingReceive.pending')), 200, scrollable: listOf(ReceiveModelScreen));
+
+      // Two sizes came in: the app does not guess which one the code is on.
+      await tap(tester, 'clothingReceive.save');
+      expect(api.requestsTo('POST /products'), isEmpty, reason: 'nothing is made until the code has its size');
+      expect(find.byKey(const Key('clothingReceive.pending')), findsOneWidget);
+
+      await tap(tester, 'clothingReceive.assign.M.');
+      expect(find.byKey(const Key('clothingReceive.pending')), findsNothing);
+      await tap(tester, 'clothingReceive.save');
+
+      expect(api.requestsTo('POST /products/21/barcodes').single.data, {'barcode': factoryCode});
+      expect(api.requestsTo('POST /products/20/barcodes'), isEmpty);
+      expect(find.byType(GoodsFlowScreen), findsOneWidget);
+      expect(find.byKey(const Key('goods.line.0')), findsOneWidget);
+      expect(find.byKey(const Key('goods.line.1')), findsOneWidget);
+    });
+
+    testWidgets('a factory barcode another item has is refused with its name when scanned on receiving', (tester) async {
+      final socks = productJson(id: 5, name: 'جرابات قطن', barcode: '8690000000005');
+      api.on('GET /products/lookup', FakeResponse(200, {'data': socks}));
+      api.on('GET /suppliers', const FakeResponse(200, {'data': []}));
+      api.on('GET /clothing/labels', const FakeResponse(200, {'data': {'categories': [], 'seasons': []}}));
+      api.on('GET /products', const FakeResponse(200, {'data': []}));
+      await pumpApp(tester, role: 'owner', businessType: 'clothing');
+      await tap(tester, 'nav.products');
+      await tap(tester, 'products.add');
+      await tap(tester, 'goods.clothingModel');
+      expect(find.byType(ReceiveModelScreen), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('clothingReceive.name')), 'قميص');
+      final field = find.byKey(const Key('clothingReceive.qty..'));
+      await tester.scrollUntilVisible(field, 200, scrollable: listOf(ReceiveModelScreen));
+      await tester.enterText(field, '4');
+      await tester.pumpAndSettle();
+      final scanButton = find.byKey(const Key('clothingReceive.scan..'));
+      await tester.scrollUntilVisible(scanButton, 200, scrollable: listOf(ReceiveModelScreen));
+      await tester.tap(scanButton);
+      await tester.pumpAndSettle();
+      cameras.last.read('8690000000005');
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('هالباركود لـ «جرابات قطن» بالمحل'), -200, scrollable: listOf(ReceiveModelScreen));
+      expect(find.text('هالباركود لـ «جرابات قطن» بالمحل'), findsOneWidget);
+      await tester.scrollUntilVisible(scanButton, 200, scrollable: listOf(ReceiveModelScreen));
+      expect(scanButton, findsOneWidget, reason: 'the size still has no barcode');
     });
   });
 }

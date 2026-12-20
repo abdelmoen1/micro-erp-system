@@ -65,6 +65,10 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
   String? _banner;
   GoodsReceipt? _receipt;
 
+  /// Clothing: sizes whose pieces came with a factory barcode (scanned on receiving). They need no
+  /// printed label, so the delivery's labels leave them out.
+  final Set<int> _factoryCoded = {};
+
   @override
   void initState() {
     super.initState();
@@ -79,7 +83,13 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
     final barcode = widget.barcode;
     if (barcode != null && barcode.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _addCode(ProductCodeData(barcode: barcode));
+        // A clothing shop's unknown code is a factory barcode: a model comes in, the code on a size.
+        if (!mounted) return;
+        if (ref.read(businessTypeProvider).sellsVariants) {
+          _addModel(code: barcode);
+        } else {
+          _addCode(ProductCodeData(barcode: barcode));
+        }
       });
     }
   }
@@ -147,6 +157,11 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
       setState(() => _checking = false);
     }
 
+    // A clothing shop: a code it does not have is a new model's factory barcode.
+    if (product == null && barcode != null && ref.read(businessTypeProvider).sellsVariants) {
+      return _addModel(code: barcode);
+    }
+
     // An unknown code may be another flavour of a product the shop has: linked, it opens again as
     // that product (its stock, prices and carton).
     var linked = false;
@@ -183,11 +198,13 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
   }
 
   /// A clothing model's sizes and colours, one line each; a size already on the delivery adds up.
-  Future<void> _addModel() async {
-    final received = await openReceiveModel(context);
+  /// [code]: a factory barcode scanned before (at the till, or here), to be put on one of its sizes.
+  Future<void> _addModel({String? code}) async {
+    final received = await openReceiveModel(context, code: code);
     if (received == null || received.isEmpty || !mounted) return;
     setState(() {
-      for (final (:line, :buy) in received) {
+      for (final (:line, :buy, :factoryCode) in received) {
+        if (factoryCode != null && line.productId != null) _factoryCoded.add(line.productId!);
         final same = _lines.indexWhere((l) => l.productId != null && l.productId == line.productId);
         if (same < 0) {
           _addLine(line, buy: buy);
@@ -515,6 +532,9 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
   }
 
   /// The delivery as it was saved, for the supplier: every item, its prices and the total.
+  /// A line to print price labels for: it has a barcode of ours and no factory barcode.
+  bool _needsLabel(GoodsLine line) => !line.needsBarcode && !_factoryCoded.contains(line.productId);
+
   Widget _invoice(AppLocalizations t) {
     final receipt = _receipt!;
     final lines = _priced;
@@ -562,14 +582,15 @@ class _GoodsFlowScreenState extends ConsumerState<GoodsFlowScreen> {
                   ],
                 ),
               ),
-              // Clothing shops tag what came in before it goes on the rail.
-              if (ref.watch(businessTypeProvider).sellsVariants && lines.any((l) => !l.needsBarcode)) ...[
+              // Clothing shops tag what came in before it goes on the rail; pieces that came with
+              // their factory barcode are already tagged.
+              if (ref.watch(businessTypeProvider).sellsVariants && lines.any(_needsLabel)) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   key: const Key('goods.labels'),
                   onPressed: () => openLabelPrint(context, [
                     for (final l in lines)
-                      if (!l.needsBarcode)
+                      if (_needsLabel(l))
                         LabelItem(name: l.name, price: Money.parse(l.sellingPrice), barcode: l.barcode!, copies: l.pieces),
                   ]),
                   icon: const Icon(Icons.sell_outlined),

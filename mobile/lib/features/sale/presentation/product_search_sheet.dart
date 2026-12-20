@@ -19,14 +19,20 @@ import 'sale_widgets.dart';
 /// M-02 «بحث بالاسم»: find a product without its barcode (also offered after an unknown barcode).
 /// Same pattern as the customer picker (M-05): search field, rows, skeleton, empty and error states.
 /// [title] replaces «بحث بالاسم» when the pick has another purpose (a flavour's product).
-Future<Product?> showProductSearch(BuildContext context, {String initialQuery = '', String? title}) =>
-    showSaleSheet<Product>(context, builder: (_) => ProductSearchSheet(initialQuery: initialQuery, title: title));
+/// [anySize]: a clothing shop picks the size a factory barcode belongs to; models stay folded and
+/// any size can be picked, sold out or not.
+Future<Product?> showProductSearch(BuildContext context, {String initialQuery = '', String? title, bool anySize = false}) =>
+    showSaleSheet<Product>(
+      context,
+      builder: (_) => ProductSearchSheet(initialQuery: initialQuery, title: title, anySize: anySize),
+    );
 
 class ProductSearchSheet extends ConsumerStatefulWidget {
-  const ProductSearchSheet({super.key, this.initialQuery = '', this.title});
+  const ProductSearchSheet({super.key, this.initialQuery = '', this.title, this.anySize = false});
 
   final String initialQuery;
   final String? title;
+  final bool anySize;
 
   @override
   ConsumerState<ProductSearchSheet> createState() => _ProductSearchSheetState();
@@ -81,13 +87,15 @@ class _ProductSearchSheetState extends ConsumerState<ProductSearchSheet> {
   }
 
   /// A clothing shop sees each model once (its sizes and colours folded into one row); a tap opens
-  /// the size grid. Other shops, and picks for another purpose ([widget.title]), see every product.
-  List<Object> get _entries =>
-      widget.title == null && ref.watch(businessTypeProvider).sellsVariants ? foldModels(_results) : _results;
+  /// the size grid. Other shops, and picks for another purpose ([widget.title]), see every product,
+  /// except when a barcode is being linked to a size ([widget.anySize]).
+  List<Object> get _entries => (widget.title == null || widget.anySize) && ref.watch(businessTypeProvider).sellsVariants
+      ? foldModels(_results)
+      : _results;
 
   Future<void> _pickSize(ClothingModel model) async {
     final navigator = Navigator.of(context);
-    final picked = await pickModelSize(context, product: model.first, model: model);
+    final picked = await pickModelSize(context, product: model.first, model: model, anySize: widget.anySize);
     if (picked != null && mounted) navigator.pop(picked);
   }
 

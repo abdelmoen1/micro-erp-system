@@ -1950,5 +1950,21 @@
   "haseebDockOpen": "Open Haseeb",
   "haseebDockHelp": "Need help with this step?",
   "haseebDockHide": "Hide",
-  "cloAllSections": "All sections"
+  "cloAllSections": "All sections",
+  "cloCodeNewBody": "Receive a model in its sizes; this barcode goes on one of them",
+  "cloCodeExisting": "A size of a model you have",
+  "cloCodeExistingBody": "Pick the model and size; it rings up from now on",
+  "cloCodeWhichModel": "Which model is this barcode?",
+  "cloCodeWhichSize": "Pick the size and colour of this barcode",
+  "cloFactoryTitle": "Factory barcodes",
+  "cloFactoryNote": "Do the pieces have barcodes? Scan one per size and it rings up at the till. Pieces without get a printed label.",
+  "cloFactoryScan": "Scan",
+  "cloFactoryPending": "Which size is the barcode you scanned?",
+  "cloFactoryThis": "This one",
+  "cloFactoryPickPending": "Pick the size of the barcode you scanned",
+  "cloFactoryTaken": "This barcode is «{name}» in your shop",
+  "cloFactoryTwice": "This barcode is already scanned for another size",
+  "cloFactoryNeedQty": "Type the quantities first, then scan the barcodes",
+  "cloFactoryRemove": "Remove the barcode",
+  "cloFactoryFailed": "The barcode of {label} was not saved: {reason}"
 }

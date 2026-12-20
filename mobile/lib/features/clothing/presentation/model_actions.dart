@@ -48,7 +48,9 @@ class ClothingModelActions extends ConsumerWidget {
               price: p.price,
               regularPrice: p.regularPrice == null ? null : Money.parse(p.regularPrice!),
               barcode: p.barcode!,
-              copies: p.currentStock.milli > 0 ? p.currentStock.milli ~/ 1000 : 0,
+              // A size whose pieces came with a factory barcode is already tagged: none by default
+              // (still there to raise, for a markdown sticker or a lost tag).
+              copies: p.barcodes.isNotEmpty || p.currentStock.milli <= 0 ? 0 : p.currentStock.milli ~/ 1000,
             ),
       ];
       if (items.isEmpty) return showNote(context, t.cloNoBarcodes);
