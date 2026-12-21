@@ -6030,4 +6030,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String cloFactoryFailed(String label, String reason) {
     return 'ما انحفظ باركود $label: $reason';
   }
+
+  @override
+  String get iosStoreInactiveTitle => 'أقسام المتجر غير مفعّلة الآن';
+
+  @override
+  String get iosDataSafe =>
+      'بياناتك محفوظة كما هي: الزبائن والديون والمبيعات والمخزن.';
+
+  @override
+  String get iosHowTo => 'عندما يُفعَّل متجرك اضغط «تحقق من جديد» لتعود إليه.';
+
+  @override
+  String get iosStillInactive => 'لم يُفعَّل المتجر بعد.';
+
+  @override
+  String get iosNotebookBanner => 'دفتر الديون مفتوح لك مجاناً.';
+
+  @override
+  String get iosRegisterHelper => 'ثلاث خطوات، ويصبح متجرك جاهزاً.';
+
+  @override
+  String get iosSupportTypeAccount => 'الحساب';
+
+  @override
+  String get asConsentTitle => 'قبل أن تسأل المساعد';
+
+  @override
+  String get asConsentLead =>
+      'المساعد يعمل بخدمة Gemini من Google. عندما تستخدمه، ترسل حسبة إلى Google:';
+
+  @override
+  String get asConsentText =>
+      'ما تكتبه أو تقوله للمساعد (يُرسل نصاً، والصوت لا يُرسل).';
+
+  @override
+  String get asConsentShopData =>
+      'بيانات متجرك التي يحتاجها الجواب: أسماء الأصناف وأسعارها وكمياتها، ملخص المبيعات، أسماء الزبائن وأرقام جوالاتهم وديونهم، وأرصدة المورّدين.';
+
+  @override
+  String get asConsentGoogle =>
+      'تعالج Google هذه البيانات وفق شروط Gemini API، وقد تستخدمها لتحسين خدماتها. لا يُرسل شيء قبل موافقتك، ولا ينفّذ المساعد أي عملية إلا بعد تأكيدك، وبقية حسبة تعمل بدون المساعد.';
+
+  @override
+  String get asConsentPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get asConsentAgree => 'موافق، استخدم المساعد';
+
+  @override
+  String get asConsentDecline => 'لا، شكراً';
+
+  @override
+  String get asConsentWithdraw => 'سحب موافقتي على إرسال البيانات إلى Google';
+
+  @override
+  String get asConsentWithdrawn =>
+      'سُحبت الموافقة، ولن يُرسل شيء إلى Google. سنسألك من جديد إن فتحت المساعد.';
 }

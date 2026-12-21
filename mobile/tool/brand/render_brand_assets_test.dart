@@ -5,7 +5,12 @@
 //   flutter test tool/brand/render_brand_assets_test.dart
 //
 // Writes: Android legacy + adaptive launcher icons, web favicon / PWA icons, the Windows .ico,
-// and docs/design/assets/brand (SVG masters + PNG lockups).
+// the iOS app icon set, and docs/design/assets/brand (SVG masters + PNG lockups).
+//
+// Only the iOS icons (e.g. after `flutter create` reset them):
+//
+//   flutter test tool/brand/render_brand_assets_test.dart --plain-name "render iOS app icons"
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -53,6 +58,74 @@ Future<Uint8List> _icon(
   return bytes!.buffer.asUint8List();
 }
 
+/// The iOS app icon: a full-bleed square (iOS draws its own rounded mask) saved as an RGB PNG with no
+/// alpha channel, which App Store Connect requires of the 1024 px marketing icon and Xcode accepts
+/// for every size.
+Future<Uint8List> _iosIcon(int side, {required double scale, required Color ink, required Color tile}) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  final s = side.toDouble();
+  canvas.drawRect(Offset.zero & Size(s, s), Paint()..color = tile);
+  final markSide = s * scale;
+  canvas.translate((s - markSide) / 2, (s - markSide) / 2);
+  HisbahMarkPainter(color: ink).paint(canvas, Size.square(markSide));
+  final image = await recorder.endRecording().toImage(side, side);
+  final rgba = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer.asUint8List();
+  return _rgbPng(side, side, rgba);
+}
+
+/// Encodes opaque RGBA pixels as a colour-type-2 (RGB, 8 bit) PNG: the alpha byte is dropped.
+Uint8List _rgbPng(int width, int height, Uint8List rgba) {
+  final raw = BytesBuilder(copy: false);
+  for (var y = 0; y < height; y++) {
+    final row = Uint8List(1 + width * 3); // Filter byte 0 (none), then RGB triples.
+    for (var x = 0; x < width; x++) {
+      final i = (y * width + x) * 4;
+      row.setRange(1 + x * 3, 4 + x * 3, rgba, i);
+    }
+    raw.add(row);
+  }
+  final header = ByteData(13)
+    ..setUint32(0, width)
+    ..setUint32(4, height)
+    ..setUint8(8, 8) // Bit depth.
+    ..setUint8(9, 2) // Colour type: truecolour, no alpha.
+    ..setUint8(10, 0)
+    ..setUint8(11, 0)
+    ..setUint8(12, 0);
+  return (BytesBuilder()
+        ..add(const [137, 80, 78, 71, 13, 10, 26, 10])
+        ..add(_pngChunk('IHDR', header.buffer.asUint8List()))
+        ..add(_pngChunk('IDAT', ZLibCodec(level: 9).encode(raw.takeBytes())))
+        ..add(_pngChunk('IEND', const [])))
+      .takeBytes();
+}
+
+Uint8List _pngChunk(String type, List<int> data) {
+  final typed = [...ascii.encode(type), ...data];
+  return (BytesBuilder()
+        ..add((ByteData(4)..setUint32(0, data.length)).buffer.asUint8List())
+        ..add(typed)
+        ..add((ByteData(4)..setUint32(0, _crc32(typed))).buffer.asUint8List()))
+      .takeBytes();
+}
+
+final _crcTable = List<int>.generate(256, (n) {
+  var c = n;
+  for (var k = 0; k < 8; k++) {
+    c = c & 1 == 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+  }
+  return c;
+});
+
+int _crc32(List<int> bytes) {
+  var c = 0xFFFFFFFF;
+  for (final b in bytes) {
+    c = _crcTable[(c ^ b) & 0xFF] ^ (c >>> 8);
+  }
+  return c ^ 0xFFFFFFFF;
+}
+
 /// PNG-compressed .ico (Windows Vista+).
 Uint8List _ico(List<(int, Uint8List)> images) {
   final header = BytesBuilder()
@@ -94,6 +167,28 @@ String _markPaths(String stroke) =>
     '  </g>';
 
 void main() {
+  // iOS: every size listed in the app icon set (iPhone and the iPad slots Xcode expects), mark at the
+  // same share of the square as on the Android tile and the brand master icon.
+  testWidgets('render iOS app icons', (tester) async {
+    const set = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
+    final contents = jsonDecode(File('$set/Contents.json').readAsStringSync()) as Map<String, dynamic>;
+    await tester.runAsync(() async {
+      for (final entry in (contents['images'] as List).cast<Map<String, dynamic>>()) {
+        final points = double.parse((entry['size'] as String).split('x').first);
+        final scale = double.parse((entry['scale'] as String).replaceAll('x', ''));
+        _write(
+          '$set/${entry['filename']}',
+          await _iosIcon(
+            (points * scale).round(),
+            scale: 1 - 2 * HisbahMarkPainter.tileInset,
+            ink: HisbahColors.surface,
+            tile: HisbahColors.primary,
+          ),
+        );
+      }
+    });
+  });
+
   testWidgets('render brand assets', (tester) async {
     const teal = HisbahColors.primary;
     const ivory = HisbahColors.surface;

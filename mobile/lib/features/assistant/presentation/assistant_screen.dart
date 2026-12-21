@@ -14,10 +14,16 @@ import '../application/assistant_controller.dart';
 import '../application/voice.dart';
 import '../domain/assistant.dart';
 import '../domain/voice_commands.dart';
+import 'assistant_consent.dart';
 import 'haseeb_mascot.dart';
 
-Future<void> openAssistant(BuildContext context) =>
-    Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => const AssistantScreen()));
+/// The only way into the assistant: the first time, the user is asked whether their questions and
+/// the shop data a reply needs may go to Google Gemini ([ensureAssistantConsent]); without a yes the
+/// chat does not open and nothing is sent.
+Future<void> openAssistant(BuildContext context) async {
+  if (!await ensureAssistantConsent(context) || !context.mounted) return;
+  await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(builder: (_) => const AssistantScreen()));
+}
 
 /// The smart assistant: ask by typing or speaking; anything that would change the shop comes back
 /// as a card that does nothing until «تأكيد» (tapped, typed or said).
@@ -120,6 +126,19 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     }
   });
 
+  /// Takes back the yes to Google Gemini: the chat ends and closes, and the next opening asks again.
+  Future<void> _withdrawConsent() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final navigator = Navigator.of(context);
+    final done = AppLocalizations.of(context).asConsentWithdrawn;
+    _handsFree = false;
+    await _voice.stop();
+    await withdrawAssistantConsent(ref);
+    await ref.read(assistantControllerProvider.notifier).reset();
+    messenger?.showSnackBar(SnackBar(content: Text(done)));
+    if (mounted) unawaited(navigator.maybePop());
+  }
+
   Future<void> _send([String? text]) async {
     final message = (text ?? _input.text).trim();
     if (message.isEmpty) return;
@@ -128,6 +147,10 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     setState(() {});
     final command = parseVoiceCommand(message);
     if (command != null && await _answerCard(command)) return;
+    // Nothing goes to Gemini without the user's yes, however the screen was opened (5.1.2(i)).
+    if (!await hasAssistantConsent(ref)) {
+      if (!mounted || !await ensureAssistantConsent(context) || !mounted) return;
+    }
     _toBottom();
     final reply = await ref.read(assistantControllerProvider.notifier).send(message);
     _toBottom();
@@ -351,6 +374,16 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               onPressed: state.busy ? null : () => ref.read(assistantControllerProvider.notifier).reset(),
               icon: const Icon(Icons.add_comment_outlined),
             ),
+          PopupMenuButton<void>(
+            key: const Key('assistant.menu'),
+            itemBuilder: (_) => [
+              PopupMenuItem<void>(
+                key: const Key('assistant.withdrawConsent'),
+                onTap: _withdrawConsent,
+                child: Text(t.asConsentWithdraw),
+              ),
+            ],
+          ),
         ],
       ),
       body: SafeArea(

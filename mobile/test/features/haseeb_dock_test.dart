@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smartshop/app.dart';
 import 'package:smartshop/core/providers.dart';
 import 'package:smartshop/core/storage/key_value_store.dart';
+import 'package:smartshop/features/assistant/presentation/assistant_consent.dart';
 import 'package:smartshop/features/assistant/presentation/assistant_screen.dart';
 import 'package:smartshop/features/assistant/presentation/haseeb_dock.dart';
 import 'package:smartshop/features/assistant/presentation/haseeb_mascot.dart';
@@ -48,7 +49,10 @@ void main() {
       ProviderScope(
         retry: (_, _) => null,
         overrides: [
-          keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore({AuthRepository.tokenKey: '1|tok'})),
+          // Already agreed to the assistant sending data to Google (assistant_consent_test.dart asks).
+          keyValueStoreProvider.overrideWithValue(
+            MemoryKeyValueStore({AuthRepository.tokenKey: '1|tok', assistantConsentKey(1): '2026-12-21T00:00:00Z'}),
+          ),
           httpAdapterProvider.overrideWithValue(api),
         ],
         child: const SmartShopApp(),

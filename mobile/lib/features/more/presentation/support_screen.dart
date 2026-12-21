@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../core/api/api_failure.dart';
+import '../../../core/config/store_rules.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/state_views.dart';
@@ -22,7 +23,8 @@ const _types = ['technical', 'account', 'suggestion', 'other'];
 
 String _typeLabel(AppLocalizations t, String type) => switch (type) {
   'technical' => t.supportTypeTechnical,
-  'account' => t.supportTypeAccount,
+  // App Store 3.1.1: «الحساب والاشتراك» says «subscription»; iOS reads «الحساب».
+  'account' => StoreRules.appleReviewSafe ? t.iosSupportTypeAccount : t.supportTypeAccount,
   'suggestion' => t.supportTypeSuggestion,
   _ => t.supportTypeOther,
 };

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_failure.dart';
+import '../../../core/config/store_rules.dart';
 import '../../../core/providers.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/hisbah_tokens.dart';
@@ -470,7 +471,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                     child: Text(t.registerTitle, style: theme.textTheme.headlineMedium),
                                   ),
                                   Text(
-                                    t.registerHelper,
+                                    // App Store 3.1.1: iOS does not announce a free trial.
+                                    StoreRules.appleReviewSafe ? t.iosRegisterHelper : t.registerHelper,
                                     style: const TextStyle(fontSize: 15, color: HisbahColors.inkMuted),
                                   ),
                                   const SizedBox(height: 20),

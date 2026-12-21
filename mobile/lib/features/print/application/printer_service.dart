@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -53,9 +54,16 @@ class DevicePrinterPort implements PrinterPort {
   /// permissions are granted (it then reports Bluetooth as off), so both are asked in one prompt.
   /// The scan permission is declared `neverForLocation` in the manifest. Older Android reports both
   /// as granted.
+  ///
+  /// iOS has no «Nearby devices» pair (permission_handler answers «permanently denied» for both), only
+  /// the one Bluetooth prompt (NSBluetoothAlwaysUsageDescription), and the plugin talks to BLE
+  /// printers there.
   @override
   Future<bool> requestBluetooth() async {
-    final statuses = await [Permission.bluetoothConnect, Permission.bluetoothScan].request();
+    final permissions = defaultTargetPlatform == TargetPlatform.iOS
+        ? [Permission.bluetooth]
+        : [Permission.bluetoothConnect, Permission.bluetoothScan];
+    final statuses = await permissions.request();
     return statuses.values.every((status) => status.isGranted);
   }
 

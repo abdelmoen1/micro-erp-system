@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/store_rules.dart';
 import '../../../core/providers.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/hisbah_tokens.dart';
@@ -234,7 +235,8 @@ class _LocalRows extends ConsumerWidget {
           tone: stock.outCount > 0 ? StatusTone.error : StatusTone.warning,
           onTap: () => pushScreen<void>(context, const LowStockScreen()),
         ),
-      if (a?.subscription case final sub? when sub.expiring)
+      // App Store 3.1.1: no «days left in the subscription» reminder on iOS.
+      if (a?.subscription case final sub? when sub.expiring && !StoreRules.appleReviewSafe)
         _AlertRow(
           key: const Key('alerts.subscription'),
           icon: Icons.workspace_premium_outlined,
