@@ -1,0 +1,147 @@
+# iOS builds of the Flutter app (mobile/) on Codemagic: the team has no Mac.
+# Owner's guide (Arabic): docs/release-readiness/IOS_APP_STORE_GUIDE_AR.md
+#
+#   ios-release  Full release through Shorebird, signed for the App Store, uploaded to TestFlight.
+#                The baseline for iOS OTA patches. Needed for the first upload and for any change
+#                that cannot ship as a patch (native code, plugins, Flutter version, Info.plist).
+#   ios-patch    Shorebird OTA patch (Dart-only changes) for the iOS release in mobile/pubspec.yaml.
+#
+# Both start by hand from the Codemagic UI (no triggering block): the free plan has 500 macOS
+# minutes a month and a release takes roughly 25-35 of them.
+#
+# Secrets live only in Codemagic environment variable groups (Team/App settings > Environment
+# variables), never in this file:
+#   app_store   APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
+#               APP_STORE_CONNECT_PRIVATE_KEY (the .p8 file's text), CERTIFICATE_PRIVATE_KEY
+#               (RSA 2048 key of the distribution certificate; see the guide). These names are
+#               read directly by Codemagic's app-store-connect CLI and by the publishing step.
+#   shorebird   SHOREBIRD_TOKEN (a Shorebird Console service-account or API key; `shorebird
+#               login:ci` tokens stopped working on 1 Oct 2026), SHOREBIRD_PATCH_PRIVATE_KEY (the
+#               same patch-signing private key as the Android patches; ios-patch only).
+#   hisbah      API_BASE_URL (production API, e.g. https://<render-host>/api/v1; not secret, kept
+#               out of git like the Android build's MOBILE_API_BASE_URL variable).
+#
+# Apple has required Xcode 26 / the iOS 26 SDK for every upload since 28 April 2026. Keep the
+# Xcode and Flutter versions below fixed between a release and its patches: a different Xcode makes
+# a patch look like a native change. Change them only together with a new full release.
+
+definitions:
+  environment: &environment
+    groups:
+      - app_store
+      - shorebird
+      - hisbah
+    vars:
+      BUNDLE_ID: com.hisbah.smartshop
+      # Same Flutter as the Android release workflow (.github/workflows/mobile-release.yml), so the
+      # iOS release can join the Shorebird release of the same version.
+      FLUTTER_VERSION: 3.47.7
+      # permission_handler is a Swift package here: it compiles in only the permissions it is told
+      # about (it also reads the usage keys in ios/Runner/Info.plist). Camera = barcode scanner,
+      # Bluetooth = receipt printers. Microphone/speech go through speech_to_text itself.
+      PERMISSION_CAMERA: 1
+      PERMISSION_BLUETOOTH: 1
+    flutter: 3.47.7
+    xcode: 26.6
+    cocoapods: default
+    # Signing comes from the API key in the app_store group (signing script below), not from
+    # certificates uploaded to Codemagic, so there is no ios_signing block.
+
+  scripts:
+    - &shorebird_install
+      name: Install Shorebird
+      script: |
+        curl -fsSL https://shorebird.dev/install.sh | bash
+        echo PATH="$HOME/.shorebird/bin:$PATH" >> $CM_ENV
+    - &preflight
+      name: Preflight (names what is missing; prints no secret)
+      script: |
+        #!/usr/bin/env bash
+        set +x
+        fail=0
+        for v in APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY SHOREBIRD_TOKEN API_BASE_URL; do
+          if [ -z "${!v:-}" ]; then echo "Missing environment variable $v (see the header of codemagic.yaml)."; fail=1; fi
+        done
+        cd mobile
+        grep -Eq '^app_id:[[:space:]]*[0-9a-fA-F-]{8,}' shorebird.yaml || { echo "mobile/shorebird.yaml has no app_id."; fail=1; }
+        grep -q 'BEGIN PUBLIC KEY' shorebird-patch-public.pem || { echo "mobile/shorebird-patch-public.pem is missing."; fail=1; }
+        bash tool/ci/check_api_url.sh "$API_BASE_URL" || fail=1
+        exit $fail
+    - &production_env
+      name: Write env/production.json (git-ignored)
+      script: |
+        cd mobile
+        jq -n --arg url "$API_BASE_URL" '{API_BASE_URL: $url}' > env/production.json
+    - &fetch_dependencies
+      name: Flutter packages
+      script: |
+        cd mobile
+        flutter pub get
+    - &signing
+      name: App Store signing (certificate and profile from the API key)
+      script: |
+        keychain initialize
+        app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+        keychain add-certificates
+        # Shorebird refuses an export plist that lets Xcode rewrite the build number: patches only
+        # install on the exact build Shorebird released.
+        xcode-project use-profiles --custom-export-options='{"manageAppVersionAndBuildNumber": false}'
+
+workflows:
+  ios-release:
+    name: iOS release (Shorebird) to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment: *environment
+    scripts:
+      - *shorebird_install
+      - *preflight
+      - *production_env
+      - *fetch_dependencies
+      - *signing
+      - name: Shorebird release (signed IPA)
+        script: |
+          cd mobile
+          shorebird release ios \
+            --flutter-version="$FLUTTER_VERSION" \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --public-key-path=shorebird-patch-public.pem \
+            -- --no-tree-shake-icons --dart-define-from-file=env/production.json
+    artifacts:
+      - mobile/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true
+
+  ios-patch:
+    name: iOS OTA patch (Shorebird)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment: *environment
+    scripts:
+      - *shorebird_install
+      - *preflight
+      - *production_env
+      - *fetch_dependencies
+      - *signing
+      - name: Shorebird patch (the release named in pubspec.yaml)
+        script: |
+          #!/usr/bin/env bash
+          set +x
+          cd mobile
+          if [ -z "${SHOREBIRD_PATCH_PRIVATE_KEY:-}" ]; then echo "Missing SHOREBIRD_PATCH_PRIVATE_KEY."; exit 1; fi
+          key="$CM_BUILD_DIR/../shorebird-patch-private.pem"
+          printf '%s\n' "$SHOREBIRD_PATCH_PRIVATE_KEY" | tr -d '\r' > "$key"
+          chmod 600 "$key"
+          version=$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | tr -d '[:space:]')
+          shorebird patch ios \
+            --release-version="$version" \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --public-key-path=shorebird-patch-public.pem \
+            --private-key-path="$key" \
+            -- --no-tree-shake-icons --dart-define-from-file=env/production.json
+          rm -f "$key"

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/motion/motion.dart';
 import '../../../core/api/api_failure.dart';
+import '../../../core/config/store_rules.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/ltr_value.dart';
@@ -125,7 +126,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                   key: const Key('customers.notebookBanner'),
                   icon: Icons.menu_book_rounded,
                   tone: StatusTone.paid,
-                  text: t.notebookBanner,
+                  text: StoreRules.appleReviewSafe ? t.iosNotebookBanner : t.notebookBanner,
                 ),
                 const SizedBox(height: 12),
               ],

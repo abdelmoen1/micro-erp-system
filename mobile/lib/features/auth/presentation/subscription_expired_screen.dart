@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_failure.dart';
+import '../../../core/config/store_rules.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/hisbah_logo.dart';
@@ -29,6 +30,10 @@ final _date = DateFormat('dd/MM/yyyy', 'en');
 /// Google Play payments policy: this screen never offers a way to buy or pay and never links to a
 /// payment method. Its only contact is a neutral «تواصل مع الدعم» WhatsApp button (no renewal, price
 /// or payment wording in the label or the pre-filled message), shown when the server has a number.
+///
+/// App Store (Guideline 3.1.1, [StoreRules.appleReviewSafe]): stricter still. No support button, no
+/// end date, and neutral texts that never say subscription, trial or renewal: the store's sections are
+/// simply not active, the data is safe, and «تحقق من جديد» brings it back once it is.
 class SubscriptionExpiredScreen extends ConsumerStatefulWidget {
   const SubscriptionExpiredScreen({super.key});
 
@@ -92,7 +97,8 @@ class _SubscriptionExpiredScreenState extends ConsumerState<SubscriptionExpiredS
     final summary = _summary;
     final paid = summary?.paidExpired ?? user?.subscriptionState == 'expired';
     final endedOn = paid ? summary?.subscriptionExpiresAt : (summary?.trialEndsAt ?? user?.trialEndsAt);
-    final supportNumber = summary?.supportWhatsapp ?? lapsed?.supportWhatsapp;
+    final apple = StoreRules.appleReviewSafe;
+    final supportNumber = apple ? null : summary?.supportWhatsapp ?? lapsed?.supportWhatsapp;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -125,11 +131,17 @@ class _SubscriptionExpiredScreenState extends ConsumerState<SubscriptionExpiredS
                             Icon(Icons.lock_clock_outlined, size: 44, color: StatusTone.pending.fg),
                             const SizedBox(height: 12),
                             Text(
-                              paid ? t.subscriptionPaidEndedTitle : t.subscriptionTrialEndedTitle,
+                              apple
+                                  ? t.iosStoreInactiveTitle
+                                  : paid
+                                  ? t.subscriptionPaidEndedTitle
+                                  : t.subscriptionTrialEndedTitle,
                               key: const Key('subscription.title'),
                               style: theme.textTheme.headlineMedium,
                             ),
-                            if (user != null && endedOn != null)
+                            if (user != null && apple)
+                              Text(user.storeName, style: const TextStyle(fontSize: 15, color: HisbahColors.inkMuted))
+                            else if (user != null && endedOn != null)
                               Text(
                                 t.subscriptionEndedOn(user.storeName, _date.format(endedOn.toLocal())),
                                 style: const TextStyle(fontSize: 15, color: HisbahColors.inkMuted),
@@ -144,13 +156,21 @@ class _SubscriptionExpiredScreenState extends ConsumerState<SubscriptionExpiredS
                               const SizedBox(height: 12),
                             ],
                             if (_stillInactive) ...[
-                              MessageBanner(icon: Icons.schedule, tone: StatusTone.pending, text: t.subscriptionStillInactive),
+                              MessageBanner(
+                                icon: Icons.schedule,
+                                tone: StatusTone.pending,
+                                text: apple ? t.iosStillInactive : t.subscriptionStillInactive,
+                              ),
                               const SizedBox(height: 12),
                             ],
-                            MessageBanner(icon: Icons.verified_user_outlined, tone: StatusTone.paid, text: t.subscriptionDataSafe),
+                            MessageBanner(
+                              icon: Icons.verified_user_outlined,
+                              tone: StatusTone.paid,
+                              text: apple ? t.iosDataSafe : t.subscriptionDataSafe,
+                            ),
                             const SizedBox(height: 16),
                             Text(
-                              t.subscriptionHowTo,
+                              apple ? t.iosHowTo : t.subscriptionHowTo,
                               key: const Key('subscription.howTo'),
                               style: const TextStyle(fontSize: 14, height: 1.6, color: HisbahColors.inkMuted),
                             ),

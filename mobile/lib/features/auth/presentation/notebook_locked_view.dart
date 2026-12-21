@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_failure.dart';
+import '../../../core/config/store_rules.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/hisbah_tokens.dart';
 import '../../../core/widgets/message_banner.dart';
@@ -21,6 +22,9 @@ final _summaryProvider = FutureProvider.autoDispose<SubscriptionSummary>(
 ///
 /// Google Play payments policy: no price, plan, payment or renewal wording or link here. The only
 /// contact is the neutral «تواصل مع الدعم» WhatsApp button, as on the renewal screen.
+///
+/// App Store (Guideline 3.1.1, [StoreRules.appleReviewSafe]): no support button and no trial or
+/// subscription wording; the notebook still opens exactly as on Android.
 class NotebookLockedView extends ConsumerStatefulWidget {
   const NotebookLockedView({super.key, required this.user});
 
@@ -71,14 +75,19 @@ class _NotebookLockedViewState extends ConsumerState<NotebookLockedView> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final paid = widget.user.subscriptionState == 'expired';
-    final support = ref.watch(_summaryProvider).value?.supportWhatsapp;
+    final apple = StoreRules.appleReviewSafe;
+    final support = apple ? null : ref.watch(_summaryProvider).value?.supportWhatsapp;
 
     return Column(
       key: const Key('notebook.locked'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          paid ? t.subscriptionPaidEndedTitle : t.subscriptionTrialEndedTitle,
+          apple
+              ? t.iosStoreInactiveTitle
+              : paid
+              ? t.subscriptionPaidEndedTitle
+              : t.subscriptionTrialEndedTitle,
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 14),
@@ -98,7 +107,11 @@ class _NotebookLockedViewState extends ConsumerState<NotebookLockedView> {
           label: Text(t.notebookOpen),
         ),
         const SizedBox(height: 18),
-        MessageBanner(icon: Icons.verified_user_outlined, tone: StatusTone.paid, text: t.subscriptionDataSafe),
+        MessageBanner(
+          icon: Icons.verified_user_outlined,
+          tone: StatusTone.paid,
+          text: apple ? t.iosDataSafe : t.subscriptionDataSafe,
+        ),
         if (_failure != null) ...[
           const SizedBox(height: 12),
           MessageBanner(
@@ -108,10 +121,14 @@ class _NotebookLockedViewState extends ConsumerState<NotebookLockedView> {
         ],
         if (_stillInactive) ...[
           const SizedBox(height: 12),
-          MessageBanner(icon: Icons.schedule, tone: StatusTone.pending, text: t.subscriptionStillInactive),
+          MessageBanner(
+            icon: Icons.schedule,
+            tone: StatusTone.pending,
+            text: apple ? t.iosStillInactive : t.subscriptionStillInactive,
+          ),
         ],
         const SizedBox(height: 12),
-        Text(t.subscriptionHowTo, style: const TextStyle(fontSize: 14, height: 1.6, color: HisbahColors.inkMuted)),
+        Text(apple ? t.iosHowTo : t.subscriptionHowTo, style: const TextStyle(fontSize: 14, height: 1.6, color: HisbahColors.inkMuted)),
         const SizedBox(height: 12),
         OutlinedButton(
           key: const Key('notebook.checkAgain'),

@@ -6080,4 +6080,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String cloFactoryFailed(String label, String reason) {
     return 'The barcode of $label was not saved: $reason';
   }
+
+  @override
+  String get iosStoreInactiveTitle => 'Store sections are not active now';
+
+  @override
+  String get iosDataSafe =>
+      'Your data is kept as it is: customers, debts, sales and products.';
+
+  @override
+  String get iosHowTo =>
+      'Once your store is active, tap «Check again» to return to it.';
+
+  @override
+  String get iosStillInactive => 'The store is not active yet.';
+
+  @override
+  String get iosNotebookBanner => 'The debt notebook is open for you, free.';
+
+  @override
+  String get iosRegisterHelper => 'Three steps, and your store is ready.';
+
+  @override
+  String get iosSupportTypeAccount => 'Account';
+
+  @override
+  String get asConsentTitle => 'Before you ask the assistant';
+
+  @override
+  String get asConsentLead =>
+      'The assistant runs on Google Gemini. When you use it, Hisbah sends Google:';
+
+  @override
+  String get asConsentText =>
+      'What you type or say to the assistant (sent as text; your voice is not sent).';
+
+  @override
+  String get asConsentShopData =>
+      'The shop data a reply needs: item names, prices and quantities, a sales summary, customer names, phone numbers and debts, and supplier balances.';
+
+  @override
+  String get asConsentGoogle =>
+      'Google processes this data under the Gemini API terms and may use it to improve its services. Nothing is sent before you agree, the assistant does nothing until you confirm it, and the rest of Hisbah works without the assistant.';
+
+  @override
+  String get asConsentPrivacy => 'Privacy policy';
+
+  @override
+  String get asConsentAgree => 'Agree, use the assistant';
+
+  @override
+  String get asConsentDecline => 'No, thanks';
+
+  @override
+  String get asConsentWithdraw =>
+      'Withdraw my consent to sending data to Google';
+
+  @override
+  String get asConsentWithdrawn =>
+      'Consent withdrawn; nothing is sent to Google. You will be asked again if you open the assistant.';
 }

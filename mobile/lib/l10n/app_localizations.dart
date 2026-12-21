@@ -10566,6 +10566,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ما انحفظ باركود {label}: {reason}'**
   String cloFactoryFailed(String label, String reason);
+
+  /// iOS only (App Store 3.1.1): neutral wording that never mentions a subscription, trial or renewal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقسام المتجر غير مفعّلة الآن'**
+  String get iosStoreInactiveTitle;
+
+  /// No description provided for @iosDataSafe.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك محفوظة كما هي: الزبائن والديون والمبيعات والمخزن.'**
+  String get iosDataSafe;
+
+  /// No description provided for @iosHowTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندما يُفعَّل متجرك اضغط «تحقق من جديد» لتعود إليه.'**
+  String get iosHowTo;
+
+  /// No description provided for @iosStillInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُفعَّل المتجر بعد.'**
+  String get iosStillInactive;
+
+  /// No description provided for @iosNotebookBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر الديون مفتوح لك مجاناً.'**
+  String get iosNotebookBanner;
+
+  /// No description provided for @iosRegisterHelper.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاث خطوات، ويصبح متجرك جاهزاً.'**
+  String get iosRegisterHelper;
+
+  /// No description provided for @iosSupportTypeAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get iosSupportTypeAccount;
+
+  /// Assistant consent sheet (App Store 5.1.2(i)): what goes to Google Gemini, asked before the first use.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل أن تسأل المساعد'**
+  String get asConsentTitle;
+
+  /// No description provided for @asConsentLead.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعد يعمل بخدمة Gemini من Google. عندما تستخدمه، ترسل حسبة إلى Google:'**
+  String get asConsentLead;
+
+  /// No description provided for @asConsentText.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تكتبه أو تقوله للمساعد (يُرسل نصاً، والصوت لا يُرسل).'**
+  String get asConsentText;
+
+  /// No description provided for @asConsentShopData.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات متجرك التي يحتاجها الجواب: أسماء الأصناف وأسعارها وكمياتها، ملخص المبيعات، أسماء الزبائن وأرقام جوالاتهم وديونهم، وأرصدة المورّدين.'**
+  String get asConsentShopData;
+
+  /// No description provided for @asConsentGoogle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالج Google هذه البيانات وفق شروط Gemini API، وقد تستخدمها لتحسين خدماتها. لا يُرسل شيء قبل موافقتك، ولا ينفّذ المساعد أي عملية إلا بعد تأكيدك، وبقية حسبة تعمل بدون المساعد.'**
+  String get asConsentGoogle;
+
+  /// No description provided for @asConsentPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get asConsentPrivacy;
+
+  /// No description provided for @asConsentAgree.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق، استخدم المساعد'**
+  String get asConsentAgree;
+
+  /// No description provided for @asConsentDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، شكراً'**
+  String get asConsentDecline;
+
+  /// No description provided for @asConsentWithdraw.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب موافقتي على إرسال البيانات إلى Google'**
+  String get asConsentWithdraw;
+
+  /// No description provided for @asConsentWithdrawn.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُحبت الموافقة، ولن يُرسل شيء إلى Google. سنسألك من جديد إن فتحت المساعد.'**
+  String get asConsentWithdrawn;
 }
 
 class _AppLocalizationsDelegate

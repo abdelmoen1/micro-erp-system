@@ -6,6 +6,7 @@ import 'package:smartshop/core/providers.dart';
 import 'package:smartshop/core/storage/key_value_store.dart';
 import 'package:smartshop/features/assistant/domain/assistant.dart';
 import 'package:smartshop/features/assistant/presentation/assistant_screen.dart';
+import 'package:smartshop/features/assistant/presentation/assistant_consent.dart';
 import 'package:smartshop/features/assistant/presentation/haseeb_mascot.dart';
 import 'package:smartshop/features/auth/data/auth_repository.dart';
 import 'package:smartshop/features/auth/domain/app_user.dart';
@@ -139,7 +140,8 @@ void main() {
   group('assistant screen', () {
     late FakeApi api;
 
-    setUp(() => api = FakeApi());
+    // Signed in, and already agreed to the assistant sending data to Google (assistant_consent_test.dart asks).
+    setUp(() => api = FakeApi()..on('GET /me', meOk()));
 
     Future<void> pump(WidgetTester tester) async {
       tester.view.physicalSize = const Size(1080, 2280);
@@ -149,7 +151,9 @@ void main() {
         ProviderScope(
           retry: (_, _) => null,
           overrides: [
-            keyValueStoreProvider.overrideWithValue(MemoryKeyValueStore({AuthRepository.tokenKey: '1|tok'})),
+            keyValueStoreProvider.overrideWithValue(
+              MemoryKeyValueStore({AuthRepository.tokenKey: '1|tok', assistantConsentKey(1): '2026-12-21T00:00:00Z'}),
+            ),
             httpAdapterProvider.overrideWithValue(api),
           ],
           child: MaterialApp(

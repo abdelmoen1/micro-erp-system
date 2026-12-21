@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>حسبة</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ar</string>
+		<string>en</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>حسبة</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- Only HTTPS to the Hisbah API and the standard iOS encryption: exempt, so TestFlight and
+	     App Store Connect stop asking the export-compliance question on every build. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<!-- Permission prompts, in Arabic (the app's language). Each is asked only when its feature is
+	     used, and the app keeps working without it. permission_handler (Swift Package Manager) turns
+	     on only the permissions whose keys are listed here; codemagic.yaml also sets them explicitly. -->
+	<!-- mobile_scanner: the barcode scanner at the till, in goods receiving and in products. -->
+	<key>NSCameraUsageDescription</key>
+	<string>تستخدم حسبة الكاميرا لمسح باركود الأصناف عند البيع واستلام البضاعة. يمكنك كتابة الرمز يدوياً بدلاً من ذلك.</string>
+	<!-- speech_to_text: the assistant's microphone button only. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>يستمع المساعد إلى سؤالك فقط عندما تضغط زر الميكروفون. يمكنك كتابة السؤال بدلاً من ذلك.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>تحوّل حسبة كلامك إلى نص ليفهم المساعد طلبك، عبر خدمة التعرّف على الكلام من Apple. لا يُستخدم إلا عند الضغط على زر الميكروفون.</string>
+	<!-- print_bluetooth_thermal: receipt printers. The Peripheral key is for older iOS versions. -->
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>تتصل حسبة بطابعة الإيصالات عبر البلوتوث لطباعة الفواتير وكشوف الحساب.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>تتصل حسبة بطابعة الإيصالات عبر البلوتوث لطباعة الفواتير وكشوف الحساب.</string>
+	<!-- printing: Printing.layoutPdf opens the AirPrint sheet, which needs no permission; the app never
+	     calls sharePdf or picks images, so no photo-library key. -->
+	<!-- No UIBackgroundModes / BGTaskSchedulerPermittedIdentifiers yet: phone notices (workmanager +
+	     flutter_local_notifications) run on Android only (NoticeService.supported). Declaring background
+	     modes the app never uses invites a review question; they arrive with iOS notices. -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

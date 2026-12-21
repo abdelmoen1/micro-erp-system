@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/config/env.dart';
+import '../../core/config/store_rules.dart';
 import '../../core/providers.dart';
 import '../../core/theme/hisbah_tokens.dart';
 import '../../core/widgets/dashed_card.dart';
@@ -510,14 +511,18 @@ class _MoreTab extends ConsumerWidget {
                 onTap: () => openUsageGuide(context),
               )
             else ...[
-              const _SubscriptionTile(),
-              MoreTile(
-                key: const Key('more.notifications'),
-                icon: Icons.notifications_none_rounded,
-                title: t.moreNotifications,
-                subtitle: user.role == UserRole.employee ? null : t.moreNotificationsSub,
-                onTap: () => pushScreen<void>(context, const NoticeSettingsScreen()),
-              ),
+              // App Store 3.1.1: no subscription status on iOS. Phone notices are Android-only for
+              // now (NoticeService.supported), so their settings are hidden there too.
+              if (!StoreRules.appleReviewSafe) ...[
+                const _SubscriptionTile(),
+                MoreTile(
+                  key: const Key('more.notifications'),
+                  icon: Icons.notifications_none_rounded,
+                  title: t.moreNotifications,
+                  subtitle: user.role == UserRole.employee ? null : t.moreNotificationsSub,
+                  onTap: () => pushScreen<void>(context, const NoticeSettingsScreen()),
+                ),
+              ],
               MoreTile(
                 key: const Key('more.phone'),
                 icon: Icons.phone_iphone_rounded,
@@ -532,13 +537,15 @@ class _MoreTab extends ConsumerWidget {
                 title: t.morePassword,
                 onTap: () => pushScreen<void>(context, const ChangePasswordScreen()),
               ),
-              MoreTile(
-                key: const Key('more.web'),
-                icon: Icons.open_in_browser_rounded,
-                title: t.moreWeb,
-                // The browser keeps its own session: signed in it stays, otherwise it asks to sign in.
-                onTap: () => ref.read(externalLinkLauncherProvider)(Uri.parse('${Env.webBaseUrl}/dashboard')),
-              ),
+              // App Store 3.1.1: the web back office sells and renews the plans, so iOS never links to it.
+              if (!StoreRules.appleReviewSafe)
+                MoreTile(
+                  key: const Key('more.web'),
+                  icon: Icons.open_in_browser_rounded,
+                  title: t.moreWeb,
+                  // The browser keeps its own session: signed in it stays, otherwise it asks to sign in.
+                  onTap: () => ref.read(externalLinkLauncherProvider)(Uri.parse('${Env.webBaseUrl}/dashboard')),
+                ),
               MoreTile(
                 key: const Key('more.guide'),
                 icon: Icons.school_outlined,
@@ -762,7 +769,8 @@ class TrialCountdownCard extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final user = session is SignedIn ? session.user : null;
     final today = now ?? DateTime.now();
-    final days = user == null || user.isGuest ? null : user.trialDaysLeft(today);
+    // App Store 3.1.1: no trial countdown on iOS (it implies a purchase made outside the app).
+    final days = user == null || user.isGuest || StoreRules.appleReviewSafe ? null : user.trialDaysLeft(today);
     final ends = user?.trialEndsAt;
     if (days == null || ends == null) return const SizedBox.shrink();
 
